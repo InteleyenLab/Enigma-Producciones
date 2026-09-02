@@ -89,8 +89,8 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-gold/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} ENIGMA Producciones · {t.footer.rights}
+          <p className="text-xs text-muted-foreground" suppressHydrationWarning>
+            © 2026 ENIGMA Producciones · {t.footer.rights}
           </p>
           <AdminDialog />
         </div>

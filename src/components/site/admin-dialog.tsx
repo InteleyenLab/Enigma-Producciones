@@ -162,7 +162,10 @@ export function AdminDialog() {
           {t.footer.admin}
         </button>
       </DialogTrigger>
-      <DialogContent className="bg-[#12100a] border-gold/25 max-w-3xl max-h-[85vh] overflow-y-auto">
+      <DialogContent
+        aria-describedby={undefined}
+        className="bg-[#12100a] border-gold/25 max-w-3xl max-h-[85vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle className="font-display text-xl text-gold tracking-wide">{A.title}</DialogTitle>
         </DialogHeader>

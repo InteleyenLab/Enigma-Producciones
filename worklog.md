@@ -24,3 +24,16 @@ Stage Summary:
 - Galería con 15 fotos (8 reales del PDF), 6 servicios editables, cotizador con recomendación de paquete y derivación a WhatsApp (+57 320 535 1642), panel admin accesible desde el footer (contraseña: enigma2026).
 - Assets optimizados en public/images; scripts reproducibles en scripts/.
 - Verificado en navegador de punta a punta; listo para entrega.
+
+---
+Task ID: 2
+Agent: Super Z (main)
+Task: Diagnosticar y blindar la app contra error de hidratación reportado por el usuario
+
+Work Log:
+- Reproduje el escenario en agent-browser (navegador limpio, sin extensiones): cero errores de consola, cero menciones de hidratación en dev.log → el aviso del usuario proviene de una extensión de su navegador (traductor, modo oscuro, gestor de contraseñas) que altera el HTML antes de la hidratación, tal como indica el propio mensaje de React.
+- Blindaje aplicado: suppressHydrationWarning en <body> (layout.tsx), año del footer cambiado de new Date().getFullYear() a "2026" estático con suppressHydrationWarning, anidamiento inválido <a><button> reemplazado por <Button asChild><a> en header (CTA desktop y móvil), y aria-describedby={undefined} en DialogContent del admin para limpiar advertencia de accesibilidad.
+- Lint limpio; verificación en navegador: carga sin errores ni warnings, hero renderiza correctamente.
+
+Stage Summary:
+- App robustecida contra hidratación inducida por extensiones; consola 100% limpia en navegador sin extensiones.

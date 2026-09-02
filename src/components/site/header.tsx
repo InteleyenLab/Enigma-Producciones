@@ -77,17 +77,19 @@ export function SiteHeader() {
           </button>
 
           {/* CTA WhatsApp desktop */}
-          <a
-            href={waLink(lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden md:inline-flex"
+          <Button
+            asChild
+            className="hidden md:inline-flex bg-gold hover:bg-gold-light text-[#0b0a08] font-semibold rounded-full h-9 px-4 text-sm"
           >
-            <Button className="bg-gold hover:bg-gold-light text-[#0b0a08] font-semibold rounded-full h-9 px-4 text-sm">
+            <a
+              href={waLink(lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <MessageCircle className="w-4 h-4 mr-1.5" aria-hidden />
               {t.nav.cta}
-            </Button>
-          </a>
+            </a>
+          </Button>
 
           {/* Menú móvil */}
           <Sheet open={open} onOpenChange={setOpen}>
@@ -108,17 +110,21 @@ export function SiteHeader() {
                     {t.nav[n.key]}
                   </button>
                 ))}
-                <a
-                  href={waLink(lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4"
-                >
-                  <Button className="w-full bg-gold hover:bg-gold-light text-[#0b0a08] font-semibold rounded-full">
-                    <MessageCircle className="w-4 h-4 mr-1.5" aria-hidden />
-                    {t.nav.cta}
+                <div className="mt-4">
+                  <Button
+                    asChild
+                    className="w-full bg-gold hover:bg-gold-light text-[#0b0a08] font-semibold rounded-full"
+                  >
+                    <a
+                      href={waLink(lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="w-4 h-4 mr-1.5" aria-hidden />
+                      {t.nav.cta}
+                    </a>
                   </Button>
-                </a>
+                </div>
               </nav>
             </SheetContent>
           </Sheet>

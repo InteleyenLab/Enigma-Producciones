@@ -57,7 +57,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={`${display.variable} ${body.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}>
+      {/* suppressHydrationWarning en html y body: evita falsos positivos de
+          hidratación causados por extensiones del navegador del visitante
+          (traductores, modo oscuro, gestores de contraseñas) que alteran el
+          HTML antes de que React hidrate. */}
+      <body
+        suppressHydrationWarning
+        className={`${display.variable} ${body.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
+      >
         <LangProvider>{children}</LangProvider>
         <Toaster />
       </body>
