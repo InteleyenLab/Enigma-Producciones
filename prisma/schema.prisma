@@ -36,17 +36,3 @@ model GalleryItem {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 }
-
-// Servicios ofrecidos
-model Service {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  nameEs    String
-  nameEn    String
-  descEs    String
-  descEn    String
-  icon      String   @default("sparkles") // nombre de icono lucide
-  features  String   @default("[]") // JSON array
-  order     Int      @default(0)
-  active    Boolean  @default(true)
-}

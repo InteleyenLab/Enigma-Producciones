@@ -50,7 +50,7 @@ export function HomeHero() {
           {t.hero.badge}
         </motion.p>
 
-        <h1 className="max-w-4xl font-display text-[2.7rem] leading-[1.05] font-semibold sm:text-6xl lg:text-7xl">
+        <h1 className="max-w-4xl font-display text-[2.7rem] leading-[1.05] font-semibold text-scene-fg sm:text-6xl lg:text-7xl">
           {["1", "2"].map((line, li) => (
             <motion.span
               key={line}
@@ -61,7 +61,7 @@ export function HomeHero() {
             >
               {li === 0 ? (
                 <>
-                  {t.hero.title1} <span className="text-gradient-gold animate-gold-shimmer">{t.hero.title2}</span>
+                  {t.hero.title1} <span className="text-gradient-gold on-scene animate-gold-shimmer">{t.hero.title2}</span>
                 </>
               ) : (
                 t.hero.title3 || ""
@@ -74,7 +74,7 @@ export function HomeHero() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          className="mt-6 max-w-2xl text-base leading-relaxed text-foreground/80 sm:text-lg"
+          className="mt-6 max-w-2xl text-base leading-relaxed text-scene-fg/80 sm:text-lg"
         >
           {t.hero.subtitle}
         </motion.p>
@@ -88,7 +88,7 @@ export function HomeHero() {
           <Button
             asChild
             size="lg"
-            className="h-12 rounded-full bg-gold px-8 text-[#0b0a08] font-semibold shadow-[0_6px_30px_rgba(201,162,39,0.35)] hover:bg-gold-light hover:shadow-[0_6px_36px_rgba(201,162,39,0.5)]"
+            className="h-12 rounded-full bg-gold px-8 text-ink font-semibold shadow-[0_6px_30px_rgba(201,162,39,0.35)] hover:bg-gold-light hover:shadow-[0_6px_36px_rgba(201,162,39,0.5)]"
           >
             <Link href="/cotizador">
               {t.hero.ctaPrimary}
@@ -99,7 +99,7 @@ export function HomeHero() {
             asChild
             size="lg"
             variant="outline"
-            className="h-12 rounded-full border-foreground/25 bg-[#0b0a08]/30 px-8 text-foreground backdrop-blur-sm hover:border-gold/60 hover:text-gold"
+            className="h-12 rounded-full border-scene-fg/25 bg-[#0b0a08]/30 px-8 text-scene-fg backdrop-blur-sm hover:border-gold/60 hover:text-gold"
           >
             <Link href="/servicios">{t.hero.ctaSecondary}</Link>
           </Button>
@@ -114,9 +114,9 @@ export function HomeHero() {
         className="relative z-10 border-t border-gold/15 bg-[#0b0a08]/55 backdrop-blur-md"
       >
         <div className="container mx-auto grid grid-cols-1 gap-6 px-4 py-7 sm:grid-cols-3">
-          <StatCounter value={300} suffix="+" label={t.hero.stat1} compact />
-          <StatCounter value={6} suffix="" label={t.hero.stat2} compact />
-          <StatCounter value={24} suffix="h" label={t.hero.stat3} compact />
+          <StatCounter value={300} suffix="+" label={t.hero.stat1} compact onScene />
+          <StatCounter value={6} suffix="" label={t.hero.stat2} compact onScene />
+          <StatCounter value={24} suffix="h" label={t.hero.stat3} compact onScene />
         </div>
       </motion.div>
 
@@ -131,7 +131,7 @@ export function HomeHero() {
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.4, type: "spring", stiffness: 260, damping: 16 }}
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-[#0b0a08] shadow-[0_4px_24px_rgba(201,162,39,0.45)] transition-all hover:scale-105 hover:bg-gold-light"
+        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-ink shadow-[0_4px_24px_rgba(201,162,39,0.45)] transition-all hover:scale-105 hover:bg-gold-light"
       >
         <MessageCircle className="h-7 w-7" aria-hidden />
       </motion.a>

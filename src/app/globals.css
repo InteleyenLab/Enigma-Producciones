@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant light (&:is(.light *));
 
 @theme inline {
   --color-background: var(--background);
@@ -11,6 +12,11 @@
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-gold-dark: var(--gold-dark);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-scene: var(--scene);
+  --color-scene-fg: var(--scene-fg);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -59,17 +65,72 @@
   --accent: #2a2317;
   --accent-foreground: #e9dfc8;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: rgba(201, 162, 39, 0.22);
-  --input: rgba(201, 162, 39, 0.25);
-  --ring: #c9a227;
+  --border: color-mix(in srgb, var(--gold) 22%, transparent);
+  --input: color-mix(in srgb, var(--gold) 25%, transparent);
+  --ring: var(--gold);
   --gold: #c9a227;
   --gold-light: #e8cf7a;
   --gold-dark: #8f7117;
+  --surface: #0d0c09;
+  --surface-2: #080706;
+  --ink: #0b0a08;
+  --scene: #0b0a08;
+  --scene-fg: #f4efe4;
+  --gg1: #f3e3a5;
+  --gg2: #c9a227;
+  --gg3: #e8cf7a;
+  --gg4: #8f7117;
 }
 
 .dark {
   --background: #0b0a08;
   --foreground: #f4efe4;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Tema claro ENIGMA: marfil cálido + dorado profundo, misma elegancia */
+html.light {
+  color-scheme: light;
+  --background: #f8f4ea;
+  --foreground: #241d10;
+  --card: #fffdf6;
+  --card-foreground: #241d10;
+  --popover: #fffdf6;
+  --popover-foreground: #241d10;
+  --primary: #a9821b;
+  --primary-foreground: #0b0a08;
+  --secondary: #f0e7d0;
+  --secondary-foreground: #4a3d1e;
+  --muted: #efe8d6;
+  --muted-foreground: #6d6146;
+  --accent: #f2e9d3;
+  --accent-foreground: #4a3d1e;
+  --border: color-mix(in srgb, var(--gold) 30%, transparent);
+  --input: color-mix(in srgb, var(--gold) 38%, transparent);
+  --ring: var(--gold);
+  --gold: #a9821b;
+  --gold-light: #c9a227;
+  --gold-dark: #7a5f12;
+  --surface: #f1ead8;
+  --surface-2: #eae2cb;
+  --gg1: #8a6b0e;
+  --gg2: #a9821b;
+  --gg3: #c9a227;
+  --gg4: #6e5510;
+}
+
+/* Transición suave durante el cambio de tema (se aplica 400 ms) */
+html.theme-anim,
+html.theme-anim * {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease,
+    box-shadow 0.35s ease !important;
 }
 
 @layer base {
@@ -87,8 +148,8 @@
     font-family: var(--font-display), ui-serif, Georgia, serif;
   }
   ::selection {
-    background: #c9a227;
-    color: #0b0a08;
+    background: var(--gold);
+    color: var(--ink);
   }
 }
 
@@ -98,24 +159,31 @@
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0a08;
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #c9a227, #8f7117);
+  background: linear-gradient(180deg, var(--gold), var(--gold-dark));
   border-radius: 8px;
-  border: 2px solid #0b0a08;
+  border: 2px solid var(--background);
 }
 
 /* Detalles dorados utilitarios */
 .text-gradient-gold {
-  background: linear-gradient(115deg, #f3e3a5 0%, #c9a227 40%, #e8cf7a 65%, #8f7117 100%);
+  background: linear-gradient(115deg, var(--gg1) 0%, var(--gg2) 40%, var(--gg3) 65%, var(--gg4) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+/* Fuerza el degradado dorado claro (para texto sobre escenas fotográficas oscuras) */
+.on-scene {
+  --gg1: #f3e3a5;
+  --gg2: #c9a227;
+  --gg3: #e8cf7a;
+  --gg4: #8f7117;
+}
 .gold-line {
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c9a227 50%, transparent);
+  background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
 }
 .gold-ring-card {
   position: relative;
@@ -126,7 +194,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(201,162,39,0.55), rgba(201,162,39,0.08) 40%, rgba(201,162,39,0.35));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 55%, transparent), color-mix(in srgb, var(--gold) 8%, transparent) 40%, color-mix(in srgb, var(--gold) 35%, transparent));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -167,6 +235,6 @@
 
 /* Barra de progreso dorada del cotizador */
 .gold-progress {
-  background: linear-gradient(90deg, #8f7117, #c9a227 45%, #e8cf7a 80%, #c9a227);
-  box-shadow: 0 0 12px rgba(201, 162, 39, 0.45);
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold) 45%, var(--gold-light) 80%, var(--gold));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 45%, transparent);
 }

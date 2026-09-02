@@ -69,7 +69,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
                 </ul>
                 <Button
                   asChild
-                  className="mt-7 w-full rounded-full bg-gold font-semibold text-[#0b0a08] hover:bg-gold-light"
+                  className="mt-7 w-full rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
                 >
                   <Link href={`/cotizador?servicio=${service.slug}`}>{t.serviceDetail.ctaButton}</Link>
                 </Button>
@@ -79,7 +79,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
         </section>
 
         {/* Equipos con especificaciones */}
-        <section className="border-y border-gold/10 bg-[#0d0c09] py-16 sm:py-20">
+        <section className="border-y border-gold/10 bg-surface py-16 sm:py-20">
           <div className="container mx-auto px-4">
             <SectionHeading
               kicker={t.serviceDetail.equipmentKicker}
@@ -106,7 +106,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
                     <div className="flex flex-1 flex-col p-6">
                       <h3 className="font-display text-lg font-semibold leading-snug">{pick(eq.name, lang)}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-foreground/65">{pick(eq.desc, lang)}</p>
-                      <div className="mt-4 rounded-xl border border-gold/15 bg-[#0b0a08]/60 p-4">
+                      <div className="mt-4 rounded-xl border border-gold/15 bg-background/60 p-4">
                         <p className="mb-2.5 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-gold">
                           <Cpu className="h-3.5 w-3.5" aria-hidden />
                           {t.serviceDetail.specsLabel}
@@ -142,7 +142,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
         </section>
 
         {/* Servicios relacionados */}
-        <section className="border-t border-gold/10 bg-[#0d0c09] py-16 sm:py-20">
+        <section className="border-t border-gold/10 bg-surface py-16 sm:py-20">
           <div className="container mx-auto px-4">
             <SectionHeading
               kicker={t.serviceDetail.relatedKicker}

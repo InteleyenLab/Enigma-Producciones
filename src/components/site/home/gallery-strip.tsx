@@ -58,7 +58,7 @@ export function GalleryStrip() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/75 via-transparent to-transparent opacity-70 transition-opacity group-hover:opacity-100" />
               <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                <span className="translate-y-1 text-xs font-medium text-foreground/90 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="translate-y-1 text-xs font-medium text-scene-fg/90 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                   {lang === "es" ? it.titleEs : it.titleEn}
                 </span>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-[#0b0a08]/60 text-gold opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100">
@@ -72,7 +72,7 @@ export function GalleryStrip() {
       <Reveal className="mt-10 text-center" delay={0.1}>
         <Link
           href="/galeria"
-          className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-[#0b0a08]"
+          className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-ink"
         >
           {t.home.galleryCta}
           <ArrowRight className="h-4 w-4" aria-hidden />

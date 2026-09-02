@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Check,
   Crown,
+  GraduationCap,
   Heart,
   MapPin,
   MessageCircle,
@@ -35,6 +36,7 @@ import { SERVICES, pick } from "@/lib/services-data";
 const TYPE_ICONS: Record<string, typeof Heart> = {
   bodas: Heart,
   quinceaneras: Crown,
+  grados: GraduationCap,
   corporativos: Briefcase,
   fiesta: PartyPopper,
   otros: Sparkles,
@@ -102,7 +104,7 @@ function Chip({
       className={cn(
         "rounded-full border px-4 py-2 text-sm transition-all",
         active
-          ? "border-gold bg-gold font-semibold text-[#0b0a08] shadow-[0_2px_16px_rgba(201,162,39,0.3)]"
+          ? "border-gold bg-gold font-semibold text-ink shadow-[0_2px_16px_rgba(201,162,39,0.3)]"
           : "border-gold/25 text-foreground/70 hover:border-gold/60 hover:text-gold"
       )}
     >
@@ -265,7 +267,7 @@ export function QuoterPro() {
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <Button
             asChild
-            className="h-12 rounded-full bg-gold px-8 font-semibold text-[#0b0a08] hover:bg-gold-light"
+            className="h-12 rounded-full bg-gold px-8 font-semibold text-ink hover:bg-gold-light"
           >
             <a href={waLink(whatsappMessage)} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
@@ -313,7 +315,7 @@ export function QuoterPro() {
                 className={cn(
                   "flex h-6 w-6 items-center justify-center rounded-full border text-[10px]",
                   i === step
-                    ? "border-gold bg-gold font-bold text-[#0b0a08]"
+                    ? "border-gold bg-gold font-bold text-ink"
                     : i < step
                       ? "border-gold/50 text-gold"
                       : "border-gold/20"
@@ -354,13 +356,13 @@ export function QuoterPro() {
                             "group flex items-center gap-4 rounded-xl border p-5 text-left transition-all",
                             data.eventType === key
                               ? "border-gold bg-gold/10 shadow-[0_4px_24px_rgba(201,162,39,0.2)]"
-                              : "border-gold/20 bg-[#0b0a08]/40 hover:border-gold/50"
+                              : "border-gold/20 bg-background/40 hover:border-gold/50"
                           )}
                         >
                           <span
                             className={cn(
                               "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors",
-                              data.eventType === key ? "border-gold bg-gold text-[#0b0a08]" : "border-gold/30 text-gold"
+                              data.eventType === key ? "border-gold bg-gold text-ink" : "border-gold/30 text-gold"
                             )}
                           >
                             <Icon className="h-5 w-5" aria-hidden />
@@ -389,7 +391,7 @@ export function QuoterPro() {
                           value={data.date}
                           min={new Date().toISOString().slice(0, 10)}
                           onChange={(e) => set("date", e.target.value)}
-                          className="h-11 border-gold/25 bg-[#0b0a08]/60 [color-scheme:dark]"
+                          className="h-11 border-gold/25 bg-background/60"
                         />
                       </div>
                       <div className="space-y-2">
@@ -401,7 +403,7 @@ export function QuoterPro() {
                           value={data.city}
                           onChange={(e) => set("city", e.target.value)}
                           placeholder={t.quoter.cityPh}
-                          className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                          className="h-11 border-gold/25 bg-background/60"
                         />
                       </div>
                     </div>
@@ -465,7 +467,7 @@ export function QuoterPro() {
                           key={s.slug}
                           className={cn(
                             "rounded-xl border transition-all",
-                            active ? "border-gold/60 bg-gold/5" : "border-gold/15 bg-[#0b0a08]/40"
+                            active ? "border-gold/60 bg-gold/5" : "border-gold/15 bg-background/40"
                           )}
                         >
                           <button
@@ -476,7 +478,7 @@ export function QuoterPro() {
                             <span
                               className={cn(
                                 "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors",
-                                active ? "border-gold bg-gold text-[#0b0a08]" : "border-gold/30"
+                                active ? "border-gold bg-gold text-ink" : "border-gold/30"
                               )}
                             >
                               {active && <Check className="h-4 w-4" aria-hidden />}
@@ -608,7 +610,7 @@ export function QuoterPro() {
                         onChange={(e) => set("notes", e.target.value)}
                         placeholder={t.quoter.notesPh}
                         rows={4}
-                        className="border-gold/25 bg-[#0b0a08]/60"
+                        className="border-gold/25 bg-background/60"
                       />
                     </div>
                   </div>
@@ -626,7 +628,7 @@ export function QuoterPro() {
                         value={data.name}
                         onChange={(e) => set("name", e.target.value)}
                         placeholder={t.quoter.namePh}
-                        className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                        className="h-11 border-gold/25 bg-background/60"
                       />
                     </div>
                     <div className="space-y-2">
@@ -635,7 +637,7 @@ export function QuoterPro() {
                         value={data.phone}
                         onChange={(e) => set("phone", e.target.value)}
                         placeholder={t.quoter.phonePh}
-                        className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                        className="h-11 border-gold/25 bg-background/60"
                       />
                     </div>
                     <div className="space-y-2">
@@ -645,7 +647,7 @@ export function QuoterPro() {
                         value={data.email}
                         onChange={(e) => set("email", e.target.value)}
                         placeholder={t.quoter.emailPh}
-                        className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                        className="h-11 border-gold/25 bg-background/60"
                       />
                     </div>
                     <div className="space-y-2 sm:col-span-2">
@@ -658,7 +660,7 @@ export function QuoterPro() {
                         ))}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-gold/20 bg-[#0b0a08]/60 p-5 sm:col-span-2">
+                    <div className="rounded-xl border border-gold/20 bg-background/60 p-5 sm:col-span-2">
                       <p className="mb-3 text-xs font-medium uppercase tracking-[0.24em] text-gold">{t.quoter.summary}</p>
                       <ul className="space-y-1.5 text-sm text-foreground/70">
                         {summaryLines.map((l, i) => (
@@ -672,7 +674,7 @@ export function QuoterPro() {
 
               {/* Errores */}
               {errors.length > 0 && (
-                <p className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-red-300">
+                <p className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
                   {errors.includes("name")
                     ? t.quoter.errName
                     : errors.includes("phone")
@@ -699,7 +701,7 @@ export function QuoterPro() {
                 {step < stepKeys.length - 1 ? (
                   <Button
                     onClick={nextStep}
-                    className="h-11 rounded-full bg-gold px-7 font-semibold text-[#0b0a08] hover:bg-gold-light"
+                    className="h-11 rounded-full bg-gold px-7 font-semibold text-ink hover:bg-gold-light"
                   >
                     {t.quoter.next}
                     <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
@@ -708,7 +710,7 @@ export function QuoterPro() {
                   <Button
                     onClick={submit}
                     disabled={sending}
-                    className="h-11 rounded-full bg-gold px-6 font-semibold text-[#0b0a08] hover:bg-gold-light"
+                    className="h-11 rounded-full bg-gold px-6 font-semibold text-ink hover:bg-gold-light"
                   >
                     {sending ? (
                       t.quoter.sending

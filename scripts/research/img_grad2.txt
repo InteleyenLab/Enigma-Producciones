@@ -1,0 +1,82 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "graduation party celebration confetti crowd night event"
+✅ Got 10 images
+{
+  "success": true,
+  "query": "graduation party celebration confetti crowd night event",
+  "count": 10,
+  "ranked": true,
+  "captioned_count": 8,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/52658d6614c6.png",
+      "caption": "Elegant gala ballroom with suspended pink and white cherry blossoms, formally dressed guests dancing before a live band, no text. Suitable for background image.",
+      "source": "PartySlate",
+      "original_width": "1902px",
+      "original_height": "1276px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf33a0bf015.jpg",
+      "caption": "A collage of five graduation party decoration photos featuring balloons, \"GRAD\" letter signs, \"CLASS OF 2024\" bead necklaces, and snack displays.",
+      "source": "Your Teen Magazine",
+      "original_width": "1280px",
+      "original_height": "720px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c4c630784f3a.jpg",
+      "caption": "The image shows raised hands throwing colorful confetti against a blue sky. It contains watermarks (\"shutterstock\", \"WorldStockStudio\") and text \"shutterstock IMAGE ID: 2588457705 www.shutterstock.com\". Due to watermarks, not suitable for background image.",
+      "source": "Shutterstock",
+      "original_width": "1500px",
+      "original_height": "944px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/056a474cb166.jpg",
+      "caption": "A graduation balloon bouquet reading \"You did it! GRAD\" with a cap balloon, green leaves, and gold star balloons on white background; suitable for background image.",
+      "source": "Party Expert",
+      "original_width": "1500px",
+      "original_height": "844px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c5eb74ab4f1a.jpg",
+      "caption": "",
+      "source": "Alamy",
+      "original_width": "1300px",
+      "original_height": "885px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0a6a8d03d8fd.jpg",
+      "caption": "An elegant outdoor graduation party with navy-blue tablescape, graduation caps, balloon arch, string lights, cake, and floral centerpieces; suitable for background image",
+      "source": "Graduation Party Photo Booth Alternative",
+      "original_width": "1672px",
+      "original_height": "941px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fb0589135bdc.jpg",
+      "caption": "",
+      "source": "Cut Out Image",
+      "original_width": "1200px",
+      "original_height": "801px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2183b4a34da0.jpg",
+      "caption": "Text-heavy collage: \"50 graduation Party IDEAS,\" balloon arch photos, \"GRADUATION\" banner, \"EVERYDAYWHOLESOME.COM\" watermark.",
+      "source": "Pinterest",
+      "original_width": "736px",
+      "original_height": "1472px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/522db52bb190.jpg",
+      "caption": "A \"Graduate Class of 2026\" orange and black backdrop banner with balloons, silhouettes, and hanging bulbs; clear image, suitable for background image.",
+      "source": "Amazon.com",
+      "original_width": "894px",
+      "original_height": "894px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/73b630358b9f.jpg",
+      "caption": "Collage of graduation-themed bingo game cards with calling chips and matching icons; contains a large amount of text, not suitable as background image.",
+      "source": "Celebrations Dothan",
+      "original_width": "2560px",
+      "original_height": "2560px"
+    }
+  ]
+}

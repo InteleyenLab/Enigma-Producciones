@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/reveal";
 import { useLang } from "@/components/lang-provider";
-import { SITE, waLink } from "@/lib/site-config";
+import { waLink, SITE } from "@/lib/site-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -103,7 +103,7 @@ export default function ContactoPage() {
                   rel={c.external ? "noopener noreferrer" : undefined}
                   className="gold-ring-card group flex h-full flex-col items-center gap-3 rounded-2xl bg-card p-7 text-center transition-transform hover:-translate-y-1.5"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-[#0b0a08]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-ink">
                     <c.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="text-sm uppercase tracking-[0.18em] text-foreground/55">{c.label}</span>
@@ -127,7 +127,7 @@ export default function ContactoPage() {
                       id="c-name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                      className="h-11 border-gold/25 bg-background/60"
                       placeholder={lang === "es" ? "Tu nombre" : "Your name"}
                     />
                   </div>
@@ -139,7 +139,7 @@ export default function ContactoPage() {
                       id="c-phone"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="h-11 border-gold/25 bg-[#0b0a08]/60"
+                      className="h-11 border-gold/25 bg-background/60"
                       placeholder="+57 300 000 0000"
                     />
                   </div>
@@ -152,14 +152,14 @@ export default function ContactoPage() {
                       value={msg}
                       onChange={(e) => setMsg(e.target.value)}
                       rows={5}
-                      className="border-gold/25 bg-[#0b0a08]/60"
+                      className="border-gold/25 bg-background/60"
                       placeholder={lang === "es" ? "Cuéntanos de tu evento..." : "Tell us about your event..."}
                     />
                   </div>
                   <Button
                     type="submit"
                     disabled={sending}
-                    className="h-12 w-full rounded-full bg-gold font-semibold text-[#0b0a08] hover:bg-gold-light"
+                    className="h-12 w-full rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
                   >
                     {sending ? (
                       t.contact.sending
@@ -181,7 +181,7 @@ export default function ContactoPage() {
                   <iframe
                     title="Cartagena"
                     src="https://www.google.com/maps?q=Cartagena+de+Indias,+Colombia&z=12&output=embed"
-                    className="h-[280px] w-full grayscale-[35%] invert-[88%] hue-rotate-180 contrast-[0.92] lg:h-full lg:min-h-[340px]"
+                    className="h-[280px] w-full grayscale-[35%] dark:invert-[88%] dark:hue-rotate-180 dark:contrast-[0.92] lg:h-full lg:min-h-[340px]"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                   />

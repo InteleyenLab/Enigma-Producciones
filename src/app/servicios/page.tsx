@@ -39,7 +39,7 @@ export default function ServiciosPage() {
           </Stagger>
         </section>
 
-        <div className="border-y border-gold/10 bg-[#0d0c09]">
+        <div className="border-y border-gold/10 bg-surface">
           <ProcessSteps
             kicker={t.services.processKicker}
             title={t.services.processTitle}

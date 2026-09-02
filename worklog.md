@@ -57,3 +57,160 @@ Stage Summary:
 - Webapp multi-página (7 rutas) con contenido editorial bilingüe rico, equipos con especificaciones técnicas reales investigadas, cotizador profesional de 5 pasos con opciones por servicio, FAQs generales y por servicio, página Nosotros, animaciones premium (parallax, stagger+blur, contadores, marquee).
 - Hero reemplazado por foto elegante sin el efecto de partículas (lo opuesto solicitado por el usuario); la textura dorada quedó solo como fondo sutil del banner CTA.
 - Datos: 12 imágenes nuevas (hero + equipos). Lead de prueba QA eliminado; queda 1 lead real de demo.
+
+---
+Task ID: 4
+Agent: Super Z (main)
+Task: Interruptor de modo oscuro/claro + textos "XV Años" + categoría "Grados" en portafolio
+
+Work Log:
+- globals.css: tokens nuevos (--surface, --surface-2, --ink, --scene, --scene-fg, --gg1..4 para degradado dorado), variante @custom-variant light, bloque html.light con paleta marfil+dorado profundo (fondo #f8f4ea, tarjetas #fffdf6, gold #a9821b), color-scheme por tema, scrollbar adaptable, .text-gradient-gold con variables + clase .on-scene (degradado claro forzado sobre fotos), transición .theme-anim (400 ms).
+- theme-toggle.tsx nuevo: íconos sol/luna manejados por CSS (clases light: de Tailwind), sin estado React (cero mismatch de hidratación); aplica clase, colorScheme, persiste en localStorage "enigma-theme" y anima con .theme-anim.
+- layout.tsx: script inline pre-paint que aplica el tema guardado antes del primer pintado (sin parpadeo) + metadata con "XV Años, grados".
+- header.tsx: ThemeToggle en desktop y menú móvil (con etiqueta "Modo claro/oscuro"); header scene-aware (texto claro sobre hero, texto foreground al hacer scroll con bg-background/92); sheet bg-card.
+- Adaptación de tema en TODAS las secciones: hero (texto scene-fg, stats on-scene), page-hero, cta-banner (bg-scene siempre cinematográfico), footer (bg-surface-2), marquee (bg-surface), galería (labels scene-fg sobre overlays), tarjetas servicios/equipos (bg-background/60 en specs), contacto (inputs bg-background/60 + mapa invertido solo en dark), cotizador (chips, inputs, tipo de evento, resumen), admin (bg-card/muted/popover), process-steps; error de quoter text-destructive.
+- StatCounter: prop onScene para hero (número degradado claro + label claro).
+- Textos: "Quinceañeras"→"XV Años" (filtros, cotizador, marquee, subtítulos hero/galería/home, about) en ES; EN mantiene "Quinceañeras" (préstamo correcto) + "Graduations"; fix "quinceañeros"→"XV Años" en services-data; metadata ES/OG/keywords.
+- Grados: filtro en /galeria, icono GraduationCap en cotizador (tipos: Boda, XV Años, Grado, ...), opción en admin, marquee ES/EN.
+- Fotos grados: image-search con filtro anti-bancos-con-watermark (alamy/unsplash/youtube...); 3 fotos verificadas visualmente (PROM 2024 con esferas de espejo, gala con banda, Class of 2024 con DJ y globos negro+dorado) optimizadas 1600px/82q; insertadas en DB (scripts/add_grados.ts idempotente). Galería: 18 fotos.
+- BUG resuelto: Turbopack servía CSS stale (chunk persistente) tras editar globals.css → rm -rf .next + reinicio de dev server.
+- QA agent-browser: dark/light home (desktop 1440 y móvil 390), persistencia tras recarga, toggle desde menú móvil, galería filtro Grados con 3 fotos, cotizador con XV Años/Grado, detalle servicio y specs en claro, footer/CTA claros; consola sin errores (solo warnings pre-existentes); lint limpio; tsc limpio en src.
+
+Stage Summary:
+- Webapp con interruptor de modo oscuro/claro (persistente, sin parpadeo, animado), tema claro marfil+dorado configurado en toda la app manteniendo escenas fotográficas cinematográficas.
+- Textos "XV Años" y categoría "Grados" integrada en portafolio (filtro + 3 fotos), cotizador, marquee, admin y SEO.
+
+---
+Task ID: 5
+Agent: Super Z (main)
+Task: Preparar y documentar el despliegue en producción de la webapp
+
+Work Log:
+- Verifiqué la compilación de producción: bun run build OK (7 rutas + 7 APIs, standalone).
+- Probé el servidor standalone real (puerto 3100): / y /galeria HTTP 200, /api/services y /api/gallery devuelven datos de SQLite. Next copia .env al standalone (variables de entorno del sistema tienen prioridad).
+- Detecté que los ítems "grados" solo estaban en scripts/add_grados.ts → los consolidé en scripts/seed.ts (ahora siembra 18 fotos; idempotente verificado).
+- package.json: añadí postinstall "prisma generate" para despliegues (Railway/Render/VPS).
+- Creé Dockerfile multi-stage (deps→build→runtime, oven/bun 1.2, standalone, usuario no-root, VOLUME /app/db, CMD que copia la DB inicial al volumen si está vacío) y .dockerignore.
+- Creé DEPLOY.md: guía completa en español con 4 opciones (VPS systemd + Caddy/HTTPS [recomendada], VPS con Docker + docker-compose.yml de ejemplo, Railway con volumen, Render con disco) + opción Vercel con advertencia SQLite, variables de entorno (DATABASE_URL absoluta, ADMIN_PASSWORD), checklist post-despliegue y comandos de actualización/backup.
+
+Stage Summary:
+- App 100% desplegable: build verificado, servidor standalone probado end-to-end, Dockerfile + guía DEPLOY.md listos.
+- Sin cambios de código de la app; el despliegue recomendado mantiene SQLite tal cual (VPS o Railway).
+
+---
+Task ID: 6
+Agent: Super Z (main)
+Task: Guía básica de despliegue en Hostinger (solo chat)
+
+Work Log:
+- El usuario pausó los preparativos de despliegue (sitio aún en edición). No se creó ZIP ni guía en archivo.
+- Se entregó en el chat una guía básica Hostinger VPS: plan VPS KVM (no hosting compartido), Ubuntu 24.04, SSH, instalar Bun, subir proyecto, bun install + db:push + seed + build, servicio systemd, Caddy con HTTPS, y comandos de actualización.
+- Pendiente para cuando el sitio esté terminado: empaquetar ZIP descargable y revisar DEPLOY.md según cambios finales.
+
+Stage Summary:
+- Despliegue diferido; guía básica entregada como referencia. Artefactos de despliegue existentes: DEPLOY.md, Dockerfile, .dockerignore.
+
+---
+Task ID: 7
+Agent: Super Z (main)
+Task: Proponer sistema de edición visual tipo WordPress/Hostinger
+
+Work Log:
+- El usuario desea editar el sitio directamente sobre las páginas (estilo WordPress/Hostinger) sin depender de pedir cambios por IA.
+- Propuesta entregada en chat: "Modo Edición en Vivo" (botón Editar sitio en admin → textos contentEditable sobre las páginas reales → guardado en BD con pestañas ES/EN; fases: 1 textos, 2 imágenes hero/servicios, 3 servicios/FAQs). Descartado constructor drag&drop tipo Elementor (sobre-ingeniería).
+- Base aprovechable: admin-dialog existente (auth + tabs), APIs CRUD, LangProvider. Textos hoy en i18n.ts/services-data.ts deberían migrarse a BD (modelo SiteText key→es/en) con seed desde los dicts actuales.
+- Pendiente confirmación del usuario: enfoque (en vivo vs panel), alcance y momento (sitio aún en edición).
+
+Stage Summary:
+- Decisión de arquitectura en espera: sistema de edición en vivo propuesto; no se ha implementado nada aún.
+
+---
+Task ID: 8
+Agent: Super Z (main)
+Task: Sistema de "Modo Edición en Vivo" (estilo WordPress/Hostinger) para editar todo el sitio sin código
+
+Work Log:
+- BD: modelos Prisma SiteText (key punteada → es/en) y SiteSetting (key → value) + db:push.
+- APIs: /api/content (GET público, POST/DELETE admin con cookie httpOnly), /api/upload (multipart → public/uploads, máx 6MB), /api/admin/login ahora emite cookie enigma_admin (HMAC de ADMIN_PASSWORD) verificada por src/lib/admin-auth.ts.
+- ContentProvider (client): guarda overrides textos+ajustes, editMode en sessionStorage, saveText/saveSetting/reset*, refresh tras login; aplica diseño en runtime: acento (--cu-accent + derivados light/deep/gg1-4 por tema), fondos (--cu-bg-* y superficies derivadas con mixHex), tipografías (--font-display/body en document.body porque next/font declara las vars ahí — bug encontrado y resuelto) e inyección on-demand de Google Fonts.
+- LangProvider: t = deepMergeDict(dict[lang], buildNested(texts)) → TODOS los componentes existentes muestran overrides sin cambios; fusión de arrays por índice (faq.items.0.q).
+- editable.tsx: componente E (clona el elemento hijo en modo edición con contorno dorado + clic → sheet con campos Español/English + Restaurar), TextEditorSheet, ImageEditorSheet (URL + subida + grilla de imágenes del sitio), EditImageButton (botón cámara flotante), EditModePill (píldora flotante salir).
+- globals.css: todos los tokens (--gold, --gold-light/dark, gg1-4, backgrounds, card/surface/muted/secondary/accent, border/input/ring, scrollbar, gold-line, gold-ring-card, gold-progress, ::selection) ahora referencian vars --cu-* con fallbacks = valores originales (cero cambio visual por defecto) + clase .editable-live.
+- layout.tsx: force-dynamic + loadContentOverrides() server-side (Prisma directo, try/catch → defaults si BD no lista); orden ContentProvider > LangProvider + EditModePill.
+- Cableado de E en: header (nav + logo editable), footer (tagline/columnas/derechos + contacto dinámico via useSite()), home (hero+badge+títulos+stats+CTAs+imágenes intro/about, FAQ con baseKey, CTA final), gallery-strip, PageHero (kicker/título/subtítulo + imageSetting con cámara), ProcessSteps (kicker/título/steps), StatCounter (labelKey), nosotros completo (historia/misión/visión/valores/why/cifras), servicios index, service-detail (labels), galería, contacto (form/mapa + canales con getSite()), cotizador hero.
+- site-config.ts: overrides runtime + getSite()/applySiteOverrides(); waLink usa el número vigente.
+- admin-dialog.tsx: pestañas nuevas "Editar sitio" (activar/desactivar modo con instrucciones) y "Diseño" (DesignEditor: colores con input color+hex, selects de fuentes DISPLAY_FONTS/BODY_FONTS con carga Google Fonts, botones logo/hero con ImageEditorSheet, datos de contacto) — patrón ajuste-en-render para recargar formularios (lint-clean).
+- i18n.ts: claves admin.tabs.editor/design + editor.* + design.* en ES y EN.
+- QA agent-browser: login → activar modo → clic en nav "GALERÍA" abrió editor (no navegó) → editar a "Portafolio" → nav actualizado en vivo y persistido (SSR tras reload lo confirmó; /api/content mostró el override) → Restaurar volvió a original; Diseño: acento #c0392b aplicó en TODO el sitio al instante (título, botones, tabs) y se restauró; fuente Marcellus cargó vía Google Fonts y aplicó en h1 (document.fonts.check=true), restaurada; imagen hero cambiada a textura dorada y restaurada; salida del modo → navegación normal; tema claro OK; consola sin errores.
+- Bugs corregidos en el proceso: cliente Prisma stale tras db:push (reinicio dev), override de fuentes pisado por className de next/font en body, setState síncrono en efectos (lint), insert MultiEdit inválido (rehecho con marcador real).
+- bun run build OK (todas las rutas ƒ dinámicas por force-dynamic, necesario para ediciones instantáneas); lint limpio; tsc src limpio.
+
+Stage Summary:
+- Webapp con Modo Edición en Vivo completo: textos ES/EN editables clic-a-clic en todas las páginas, cambio de imágenes/logo con subida de archivos, personalización de color principal, fondos y tipografías, y datos de contacto dinámicos — todo persistido en SQLite y visible para visitantes al instante.
+- Admin: footer → candado → pestaña "Editar sitio" → "Activar modo edición" → navegar y hacer clic sobre textos con borde dorado.
+- Fase 2 pendiente (propuesta): edición profunda del contenido de servicios (name/tagline/long/features/equipment/faqs desde services-data.ts → BD) e íconos de servicios.
+
+---
+Task ID: 9
+Agent: Super Z (main)
+Task: Editor profesional en ventana independiente + guardado robusto + animaciones (presets e IA) + ocultar secciones
+
+Work Log:
+- DIAGNÓSTICO del "no guarda": backend OK (curl login→POST→200); la causa era sesión admin expirada (cookie 12 h) → POST devolvía 401 y el fallo era poco visible. Fixes: cookie ahora 7 días, /api/admin/session (GET) para verificar sesión, 401 detectado en cliente (ContentProvider marca sessionOk=false), barra de edición muestra punto verde/rojo de sesión con botón "Iniciar sesión".
+- VENTANA EDITOR INDEPENDIENTE /editor (server component que valida cookie; si no hay sesión muestra login propio). Reemplaza al admin-dialog (eliminado). Footer: botón "Editor del sitio" → window.open("/editor"). Dashboard con menú lateral + navegación móvil en chips: Inicio, Textos, Diseño, Animaciones, Secciones, Servicios, Galería, Cotizaciones. Botones "Ver sitio" y "Editar en vivo" (abre /?edit=1), "Salir" (nueva API /api/admin/logout DELETE).
+- GESTOR DE TEXTOS: diccionario i18n completo aplanado (flattenDict en content-utils) agrupado por namespace con etiquetas ES/EN, búsqueda, filtro "solo editados", AUTOGUARDADO con debounce 900 ms por fila + indicadores de estado (guardando/guardado/error) + "Guardar todo" vía batch.
+- ANIMACIONES: modelo Prisma SiteAnimation (CSS de animaciones IA); librería anim-presets.ts con 22 presets CSS (.eax-*), velocidades (lenta/normal/rápida), retardos (0–0,8 s) y bucle; anim-targets.ts con registro de 24 objetivos (data-anim-target cableados en hero (badge/título/subtítulo/CTAs/stats), marquee, secciones del home, section-heading, page-hero, grids de servicios/galería, formulario contacto, cotizador, footer, valores/why/proceso/CTAs). AnimationApplier (client, en layout) inyecta CSS, aplica clases con MutationObserver + firma por elemento, y aplica secciones ocultas ([data-section] → display:none).
+- IA REAL: /api/ai/animation usa z-ai-web-dev-sdk (chat completions) con prompt de sistema que obliga a devolver solo CSS (.eax-ai + keyframes eax-ai-kf-*); sanitizeAnimationCss valida (bloquea url(, @import, selectores globales, position:fixed; balance de llaves) y el servidor renombra clase+keyframes con el id único (namespaceKeyframes). Probado: "brillo dorado que recorre el texto" → CSS válido generado y aplicado.
+- EDITOR DE ANIMACIONES (editor window): generador IA con preview (replay), lista "Mis animaciones IA" (activar/desactivar/eliminar), asignación por objetivo con velocidad/retardo/bucle y preview por fila. En el MODO EN VIVO: el panel de cada texto editable (E con prop anim) incluye sección "Animación de este elemento" con presets + velocidad + retardo + bucle + "Crear animación nueva con IA" (genera→guarda→aplica automáticamente; probado end-to-end).
+- SECCIONES ("borrar"): HIDEABLE_SECTIONS (13 bloques en 5 páginas); gestor en editor con switches + panel rápido "Secciones" en la barra de edición en vivo; ocultar = hidden.<id> en SiteSetting → display:none para visitantes (probado: FAQ oculta y restaurada).
+- SINCRONÍA ENTRE VENTANAS: guardar en el editor hace ping por localStorage (enigma-content-version / enigma-anims-version); el sitio abierto en otra pestaña se recarga en vivo (storage events en ContentProvider y AnimationApplier).
+- APIs: /api/content POST type:"texts" (batch hasta 2000, transacción); /api/animations GET/POST/PATCH/DELETE (admin); /api/admin/session; /api/admin/logout. EditModePill → barra flotante completa (estado sesión, Editor, Secciones, salir; oculta en /editor vía usePathname).
+- BUGS corregidos: cliente Prisma stale tras db:push (siteAnimation undefined → reinicio dev server); animación IA no aplicaba clase cuando la lista de customs llegaba tarde (firma marcada prematuramente → ahora reintenta); errata en leads-manager del (id→lead.id); lint react-hooks/refs (refreshRef en useEffect); eslint-disable sobrante.
+- QA agent-browser end-to-end: /editor login+logout OK; textos autoguardado verificado en BD (hero.title1 editado→persistido→restaurado); animación preset "Flotar" aplicada a hero.badge (clases eax-float eax-normal eax-d0 en DOM); IA generada desde modo en vivo → guardada y aplicada (eax-ai-<id> en DOM tras fix); secciones ocultar/restaurar OK; pestañas Diseño/Galería(18)/Cotizaciones renderizan con datos; 8 rutas HTTP 200; consola sin errores; lint y tsc limpios. Capturas: editor escritorio/móvil, home con barra de edición.
+
+Stage Summary:
+- El sitio tiene EDITOR PROFESIONAL EN VENTANA PROPIA (/editor): contraseña → panel completo en pestaña aparte (no modal), con textos ES/EN autoguardados, diseño global, animaciones por elemento (22 presets + creación con IA real), secciones mostrables/ocultables, servicios, galería y cotizaciones.
+- El "no guarda" está resuelto de raíz: sesión de 7 días, verificación visual de sesión (punto verde/rojo), errores de guardado siempre visibles y sincronización en vivo entre editor y sitio.
+- Pendiente para despliegue (cuando el usuario termine de editar): ZIP + DEPLOY.md actualizado; la contraseña por defecto sigue siendo enigma2026 (cambiar ADMIN_PASSWORD en producción).
+
+---
+Task ID: 10
+Agent: Super Z (main)
+Task: Eliminar por completo el sistema de editor ("Modo Edición en Vivo" + /editor) y dejar el sitio como estaba antes
+
+Work Log:
+- ELIMINADOS archivos del editor: src/app/editor/, src/components/editor/ (9 archivos), content-provider.tsx, site/editable.tsx, animation-applier.tsx, libs anim-presets/anim-targets/anim-ai/content-utils/design-options/admin-auth.ts.
+- ELIMINADAS APIs del editor: /api/content, /api/animations, /api/upload, /api/ai/animation, /api/admin/logout, /api/admin/session.
+- BD: schema.prisma revertido (sin SiteText/SiteSetting/SiteAnimation) + db push --accept-data-loss; tablas del editor eliminadas; prisma generate regenerado. Quedan Lead/GalleryItem/Service (6 servicios, 17 fotos, 0 leads).
+- REVERTIDOS núcleo: layout.tsx (sin force-dynamic ni providers del editor; páginas estáticas de nuevo), lang-provider.tsx (t = dict[lang] directo), site-config.ts (SITE fijo + waLink), globals.css (tokens literales originales sin --cu-*, sin .editable-live), /api/admin/login (simple, sin cookie).
+- DESCABLEADO el componente E / EditImageButton / useImg / useSite / data-anim-target / data-section / props *Key de: header, footer, hero, page.tsx (home), gallery-strip, page-hero, section-heading, stat-counter, faq, cta-banner, process-steps, marquee, service-detail, nosotros, servicios, galeria, contacto, cotizador.
+- RESTAURADO panel admin original: nuevo admin-dialog.tsx (Dialog con login por contraseña enigma2026 + pestañas Cotizaciones/Servicios/Galería con CRUD); los managers leads/services/gallery se movieron a src/components/admin/; gallery-manager volvió a alta por URL (sin subida de archivos). Footer: botón candado "Administración" reabre el diálogo.
+- i18n.ts: eliminadas claves admin.editor/admin.design y editor/design de admin.tabs (ES y EN).
+- FIX durante QA: el ref del parallax del hero se había perdido al quitar data-section (error "Target ref is defined but not hydrated") → restaurado ref={ref} en el section del hero.
+- QA agent-browser: 7 rutas HTTP 200 + /editor=404 + APIs 200; DOM sin rastros del editor (sin editable-live/data-anim-target/píldora/aplicador); admin: contraseña incorrecta rechazada, enigma2026 entra, pestañas Cotizaciones(0)/Servicios(6)/Galería(17) renderizan; EN + tema claro OK; /servicios/sonido OK; móvil 390x844 OK; consola sin errores (solo warning benigno preexistente de Radix); lint limpio; tsc limpio en src; build de producción ✓ (19/19).
+
+Stage Summary:
+- El sitio quedó exactamente como antes del editor: multi-página bilingüe con tema oscuro/claro, galería, cotizador, WhatsApp y panel de administración original (footer → Administración → contraseña enigma2026).
+- Eliminado todo rastro del editor: ventana /editor, modo edición en vivo, animaciones personalizables/IA, ocultar secciones, textos en BD y personalización de diseño. Los textos vuelven a vivir en i18n.ts / services-data.ts.
+- Pendiente intacto: despliegue (ZIP + DEPLOY.md) cuando el usuario lo pida; cambiar ADMIN_PASSWORD en producción.
+
+---
+Task ID: 11
+Agent: Super Z (main)
+Task: Eliminar también el panel de administración (a petición del usuario)
+
+Work Log:
+- ELIMINADA UI del panel: src/components/site/admin-dialog.tsx y src/components/admin/ (leads-manager, services-manager, gallery-manager).
+- ELIMINADAS APIs exclusivas del panel: /api/admin/login, /api/services (ruta + [id]), /api/leads/[id], /api/gallery/[id]. Verificado: ambas devuelven 404.
+- RECORTADAS APIs públicas (solo lo que el sitio necesita): /api/leads quedó solo con POST (formularios contacto/cotizador siguen guardando) y /api/gallery solo con GET (portada y galería siguen cargando).
+- Footer: eliminado el botón candado "Administración", el estado y el AdminDialog; limpios imports (ShieldCheck, useState).
+- i18n.ts: eliminado el bloque admin.* completo (ES y EN) y la clave footer.admin.
+- BD: model Service eliminado del schema (su único consumidor era el panel) + db push; tablas restantes verificadas: Lead y GalleryItem (17 fotos intactas, leads=0).
+- scripts/seed.ts: reescrito para sembrar solo galería (sin model Service); scripts/check_tables.ts y cleanup_qa_lead.ts creados para QA.
+- Verificación: grep sin rastros de admin (solo palabras legítimas "administrativo/a" en textos Nosotros); lint limpio; tsc limpio (src y .next); build de producción OK (rutas: /, /servicios, /galeria, /nosotros, /contacto, /cotizador, /servicios/[slug], /api, /api/gallery, /api/leads).
+- QA navegador (servidor de producción): 6 páginas navegables; footer sin botón admin (captura qa-footer-sin-admin.png); /api/gallery devuelve 17 fotos; POST /api/leads crea lead y valida campos; lead de prueba eliminado después; consola sin errores (solo warning preexistente de fill position en una imagen).
+
+Stage Summary:
+- El sitio ya NO tiene panel de administración: sin botón de acceso, sin login, sin CRUD de servicios/galería/cotizaciones, sin modelo Service en la BD.
+- Lo que queda funcional: sitio bilingüe ES/EN multi-página, tema claro/oscuro, galería desde BD (solo lectura vía /api/gallery GET), cotizador y contacto guardan leads en BD vía /api/leads POST (revisables solo leyendo la BD directamente: sqlite/Prisma Studio).
+- Los servicios viven 100% en src/lib/services-data.ts (estático); la galería en la tabla GalleryItem.

@@ -68,7 +68,7 @@ export default function Home() {
         </section>
 
         {/* Servicios resumen */}
-        <section className="border-y border-gold/10 bg-[#0d0c09] py-20 sm:py-24">
+        <section className="border-y border-gold/10 bg-surface py-20 sm:py-24">
           <div className="container mx-auto px-4">
             <SectionHeading
               kicker={t.home.servicesKicker}
@@ -89,7 +89,7 @@ export default function Home() {
             <Reveal className="mt-10 text-center">
               <Link
                 href="/servicios"
-                className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-[#0b0a08]"
+                className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-ink"
               >
                 {t.home.servicesCta}
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -107,9 +107,7 @@ export default function Home() {
                   <span className="inline-block h-px w-8 bg-gold/60" aria-hidden />
                   {t.home.aboutKicker}
                 </p>
-                <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">
-                  {t.home.aboutTitle}
-                </h2>
+                <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">{t.home.aboutTitle}</h2>
                 <p className="mt-4 max-w-xl leading-relaxed text-foreground/70">{t.home.aboutText}</p>
                 <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
                   {SERVICES.slice(0, 4).map((s) => (
@@ -121,7 +119,7 @@ export default function Home() {
                 </div>
                 <Link
                   href="/nosotros"
-                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-[#0b0a08] transition-colors hover:bg-gold-light"
+                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-light"
                 >
                   {t.home.aboutCta}
                   <ArrowRight className="h-4 w-4" aria-hidden />
@@ -144,7 +142,7 @@ export default function Home() {
         <GalleryStrip />
 
         {/* FAQ general */}
-        <section className="border-y border-gold/10 bg-[#0d0c09] py-20 sm:py-24">
+        <section className="border-y border-gold/10 bg-surface py-20 sm:py-24">
           <div className="container mx-auto px-4">
             <SectionHeading
               kicker={t.home.faqKicker}
@@ -158,7 +156,11 @@ export default function Home() {
         </section>
 
         {/* CTA final */}
-        <CtaBanner title={t.home.finalTitle} text={t.home.finalText} primaryLabel={t.home.finalPrimary} />
+        <CtaBanner
+          title={t.home.finalTitle}
+          text={t.home.finalText}
+          primaryLabel={t.home.finalPrimary}
+        />
       </main>
       <SiteFooter />
     </div>

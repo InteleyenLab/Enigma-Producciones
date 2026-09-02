@@ -8,7 +8,8 @@ import { Menu, Languages, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useLang } from "@/components/lang-provider";
-import { SITE, waLink } from "@/lib/site-config";
+import { ThemeToggle } from "@/components/site/theme-toggle";
+import { waLink } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 /** Header con navegación por páginas, estado scrolled y ruta activa. */
@@ -43,17 +44,24 @@ export function SiteHeader() {
     <header
       className={cn(
         "fixed top-0 inset-x-0 z-50 transition-all duration-300",
-        scrolled ? "border-b border-gold/20 bg-[#0b0a08]/92 py-2 backdrop-blur-md" : "bg-transparent py-4"
+        scrolled ? "border-b border-gold/20 bg-background/92 py-2 backdrop-blur-md" : "bg-transparent py-4"
       )}
     >
       <div className="container mx-auto flex items-center justify-between gap-3 px-4">
         {/* Logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={SITE.name}>
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="ENIGMA Producciones">
           <span className="relative h-10 w-10 md:h-11 md:w-11">
             <Image src="/images/logo-e.png" alt="ENIGMA logo" fill className="object-contain" sizes="44px" />
           </span>
           <span className="hidden leading-tight sm:block">
-            <span className="block font-display text-lg font-semibold tracking-[0.22em] text-foreground">ENIGMA</span>
+            <span
+              className={cn(
+                "block font-display text-lg font-semibold tracking-[0.22em] transition-colors",
+                scrolled ? "text-foreground" : "text-scene-fg"
+              )}
+            >
+              ENIGMA
+            </span>
             <span className="block text-[10px] uppercase tracking-[0.3em] text-gold/80">Producciones</span>
           </span>
         </Link>
@@ -66,7 +74,11 @@ export function SiteHeader() {
               href={n.href}
               className={cn(
                 "text-sm uppercase tracking-wide transition-colors hover:text-gold",
-                pathname.startsWith(n.href) ? "text-gold" : "text-foreground/80"
+                pathname.startsWith(n.href)
+                  ? "text-gold"
+                  : scrolled
+                    ? "text-foreground/80"
+                    : "text-scene-fg/85"
               )}
             >
               {n.label}
@@ -75,6 +87,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Toggle tema oscuro/claro */}
+          <ThemeToggle />
+
           {/* Toggle idioma */}
           <button
             onClick={() => setLang(lang === "es" ? "en" : "es")}
@@ -88,7 +103,7 @@ export function SiteHeader() {
           {/* CTA Cotizador desktop */}
           <Button
             asChild
-            className="hidden h-9 rounded-full bg-gold px-4 text-sm font-semibold text-[#0b0a08] hover:bg-gold-light md:inline-flex"
+            className="hidden h-9 rounded-full bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-light md:inline-flex"
           >
             <Link href="/cotizador">
               <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
@@ -103,7 +118,7 @@ export function SiteHeader() {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 border-gold/20 bg-[#0b0a08]">
+            <SheetContent side="right" className="w-72 border-gold/20 bg-card">
               <SheetTitle className="font-display tracking-[0.25em] text-gold">ENIGMA</SheetTitle>
               <nav className="mt-8 flex flex-col gap-1" aria-label="Móvil">
                 {[{ href: "/", label: t.nav.home }, ...NAV, { href: "/cotizador", label: t.nav.quoter }].map((n) => (
@@ -118,8 +133,19 @@ export function SiteHeader() {
                     {n.label}
                   </Link>
                 ))}
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <ThemeToggle withLabel />
+                  <button
+                    onClick={() => setLang(lang === "es" ? "en" : "es")}
+                    className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
+                    aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}
+                  >
+                    <Languages className="h-4 w-4" aria-hidden />
+                    {lang === "es" ? "ES" : "EN"}
+                  </button>
+                </div>
                 <div className="mt-4">
-                  <Button asChild className="w-full rounded-full bg-gold font-semibold text-[#0b0a08] hover:bg-gold-light">
+                  <Button asChild className="w-full rounded-full bg-gold font-semibold text-ink hover:bg-gold-light">
                     <a
                       href={waLink(
                         lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event."

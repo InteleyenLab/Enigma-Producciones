@@ -45,6 +45,7 @@ export default function GaleriaPage() {
       { key: "todos", label: t.gallery.all },
       { key: "bodas", label: t.gallery.bodas },
       { key: "quinceaneras", label: t.gallery.quinceaneras },
+      { key: "grados", label: t.gallery.grados },
       { key: "corporativos", label: t.gallery.corporativos },
     ],
     [t]
@@ -107,7 +108,7 @@ export default function GaleriaPage() {
                 className={cn(
                   "rounded-full border px-5 py-2 text-sm transition-all",
                   filter === f.key
-                    ? "border-gold bg-gold font-semibold text-[#0b0a08]"
+                    ? "border-gold bg-gold font-semibold text-ink"
                     : "border-gold/30 text-foreground/70 hover:border-gold/60 hover:text-gold"
                 )}
               >
@@ -136,7 +137,7 @@ export default function GaleriaPage() {
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/80 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-100" />
-                    <span className="absolute bottom-3 left-3 right-3 translate-y-2 text-left text-xs font-medium text-foreground/90 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                    <span className="absolute bottom-3 left-3 right-3 translate-y-2 text-left text-xs font-medium text-scene-fg/90 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                       {lang === "es" ? it.titleEs : it.titleEn}
                     </span>
                   </button>
@@ -146,7 +147,11 @@ export default function GaleriaPage() {
           )}
         </section>
 
-        <CtaBanner title={t.gallery.ctaTitle} text={t.gallery.ctaText} primaryLabel={t.gallery.ctaButton} />
+        <CtaBanner
+          title={t.gallery.ctaTitle}
+          text={t.gallery.ctaText}
+          primaryLabel={t.gallery.ctaButton}
+        />
       </main>
       <SiteFooter />
 
@@ -163,7 +168,7 @@ export default function GaleriaPage() {
             aria-modal="true"
           >
             <button
-              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
+              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-ink"
               onClick={() => setLightbox(null)}
               aria-label={t.gallery.close}
             >
@@ -172,7 +177,7 @@ export default function GaleriaPage() {
             {shown.length > 1 && (
               <>
                 <button
-                  className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08] sm:left-6"
+                  className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-ink sm:left-6"
                   onClick={(e) => {
                     e.stopPropagation();
                     prev();
@@ -182,7 +187,7 @@ export default function GaleriaPage() {
                   <ChevronLeft className="h-5 w-5" aria-hidden />
                 </button>
                 <button
-                  className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08] sm:right-6"
+                  className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 text-gold transition-colors hover:bg-gold hover:text-ink sm:right-6"
                   onClick={(e) => {
                     e.stopPropagation();
                     next();
@@ -212,7 +217,7 @@ export default function GaleriaPage() {
                 />
               </div>
               <figcaption className="mt-4 flex items-center justify-between text-sm">
-                <span className="font-display text-foreground/90">
+                <span className="font-display text-scene-fg/90">
                   {lang === "es" ? current.titleEs : current.titleEn}
                 </span>
                 <span className="text-xs tracking-widest text-gold">

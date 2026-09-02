@@ -6,9 +6,9 @@ import { Sparkle } from "lucide-react";
 export function Marquee({ items }: { items: readonly string[] }) {
   const doubled = [...items, ...items];
   return (
-    <div className="relative overflow-hidden border-y border-gold/15 bg-[#0d0c09] py-5" aria-hidden>
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[#0b0a08] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[#0b0a08] to-transparent" />
+    <div className="relative overflow-hidden border-y border-gold/15 bg-surface py-5" aria-hidden>
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-surface to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-surface to-transparent" />
       <div className="flex w-max animate-marquee items-center gap-8">
         {doubled.map((it, i) => (
           <span key={i} className="flex items-center gap-8 whitespace-nowrap">

@@ -1,0 +1,82 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "ceremonia de graduación brindis celebración amigos copas noche"
+✅ Got 10 images
+{
+  "success": true,
+  "query": "ceremonia de graduación brindis celebración amigos copas noche",
+  "count": 10,
+  "ranked": true,
+  "captioned_count": 10,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c1bafdb74c34.jpg",
+      "caption": "Multiple hands toast with champagne flutes before a blurred Christmas tree; contains Dreamstime watermarks and ID 45817718 © Darya Petrenko.",
+      "source": "Dreamstime",
+      "original_width": "1600px",
+      "original_height": "1673px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4aa3faa2d08e.jpg",
+      "caption": "Hands toasting with champagne flutes in warm celebratory setting. Contains Dreamstime watermark, ID 29229105 © Darya Petrenko.",
+      "source": "Fotos e Imágenes y Vectores sin Royalties por Dreamstime",
+      "original_width": "1600px",
+      "original_height": "1536px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5bb4c7e96319.png",
+      "caption": "A lively graduation party with \"CLASS OF 2024\" backdrop, dancing graduates, balloons, string lights, and a DJ performing. Text: \"CLASS OF 2024\", \"Congrats Grad!\"",
+      "source": "Amiaire",
+      "original_width": "1536px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a9df906e4c37.png",
+      "caption": "A pink \"Murder At GlobalTalent\" mystery game box sits on a table in a vibrant, neon-lit party venue.",
+      "source": "Masters of Mystery",
+      "original_width": "1672px",
+      "original_height": "941px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0ebd367df190.jpg",
+      "caption": "A Spanish toast speech document titled \"Palabras de brindis\" celebrating primary school graduation; mostly text, not suitable for background.",
+      "source": "Scribd",
+      "original_width": "768px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ecc47c34345.jpg",
+      "caption": "A joyful family group photo of six people, an elderly woman seated in the center, others embracing her against a green curtain backdrop.",
+      "source": "eldiario.hn",
+      "original_width": "1150px",
+      "original_height": "767px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4f431d69c89b.jpg",
+      "caption": "Six smiling women in colorful dresses toast with champagne glasses at an indoor celebration event; clear, no watermark.",
+      "source": "eldiario.hn",
+      "original_width": "1150px",
+      "original_height": "767px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fc394be8beda.jpg",
+      "caption": "Young blonde graduate in cap and gown holds red-ribbon diploma; classmates blurred behind. Contains Dreamstime watermarks; not suitable for background.",
+      "source": "Dreamstime",
+      "original_width": "1600px",
+      "original_height": "1156px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e7a98165133c.jpg",
+      "caption": "Five formally dressed young people posing before a floral backdrop at an indoor formal event, clear image, no watermark.",
+      "source": "Revista Estilo",
+      "original_width": "1200px",
+      "original_height": "933px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/99e67779b8d1.jpg",
+      "caption": "Two bartenders in black uniforms mix drinks at an elegant white outdoor bar with string lights, flowers, and wine bottles.",
+      "source": "barradebebidasparaeventos.com",
+      "original_width": "1080px",
+      "original_height": "1080px"
+    }
+  ]
+}

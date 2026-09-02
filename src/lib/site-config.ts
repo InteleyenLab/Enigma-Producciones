@@ -1,4 +1,5 @@
 // Configuración del sitio ENIGMA Producciones
+
 export const SITE = {
   name: "ENIGMA Producciones",
   shortName: "ENIGMA",
@@ -11,6 +12,8 @@ export const SITE = {
   instagramUrl: "https://instagram.com/enigmaproduccionesctg",
   website: "www.enigmaproduccionesctg.com",
 };
+
+export type SiteConfig = typeof SITE;
 
 export function waLink(message: string) {
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;

@@ -1,0 +1,82 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "fiesta de graduación salón elegante baile luces jóvenes celebración"
+✅ Got 10 images
+{
+  "success": true,
+  "query": "fiesta de graduación salón elegante baile luces jóvenes celebración",
+  "count": 10,
+  "ranked": true,
+  "captioned_count": 10,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ec2df034a10d.jpg",
+      "caption": "A decorated graduation party venue: disco balls, drapes, string lights, neon sign \"Mi Promoción,\" and light-up letters \"PROMO 2024\".",
+      "source": "Pinterest",
+      "original_width": "720px",
+      "original_height": "1280px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4039615c7a02.jpg",
+      "caption": "Young people in formal attire dance at an elegant prom event with purple lighting and checkered floor.",
+      "source": "Park Hotel Bydgoszcz",
+      "original_width": "1280px",
+      "original_height": "853px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/919fcdc89ab1.jpg",
+      "caption": "Illuminated \"CLASS OF 2024\" letters surrounded by blue and white balloons, gold stars, moon, and silver sequin curtains; graduation backdrop; suitable for background image.",
+      "source": "Pinterest",
+      "original_width": "1440px",
+      "original_height": "1691px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/10749b5b2a04.jpeg",
+      "caption": "An elegantly decorated event venue with white drapes, fairy lights, pink ribbon chairs, round banquet tables, chandeliers, and a dance floor.",
+      "source": "TuFiesta",
+      "original_width": "1200px",
+      "original_height": "800px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b2954e83b5db.jpg",
+      "caption": "A young woman in a black sequined dress dances elegantly at a formal ball, surrounded by bowing couples under purple lighting.",
+      "source": "Park Hotel Bydgoszcz",
+      "original_width": "1280px",
+      "original_height": "853px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/64d3394cf393.jpg",
+      "caption": "Formally dressed young people in suits and gowns at an elegant indoor banquet event, with purple lighting and gold balloons.",
+      "source": "Park Hotel Bydgoszcz",
+      "original_width": "1280px",
+      "original_height": "853px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8d59911aab63.jpg",
+      "caption": "A quinceañera couple dances on a glowing LED dance floor with sparklers and guests, with the \"Dancing Glass - pista de crystal\" logo watermark; not suitable for background image.",
+      "source": "Dancinglass",
+      "original_width": "1600px",
+      "original_height": "1195px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6d78911b7799.jpg",
+      "caption": "A retro disco dance duo in red sequined dress and red shirt with sunglasses, posing energetically on a light blue background. Contains 123RF watermarks.",
+      "source": "123RF",
+      "original_width": "1300px",
+      "original_height": "867px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a32083e0778a.jpg",
+      "caption": "A performer wearing a glowing purple LED robot suit entertains a dark nightclub crowd, with a Red Bull logo visible.",
+      "source": "Tu Graduación Madrid",
+      "original_width": "1280px",
+      "original_height": "720px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c072bd0260b7.png",
+      "caption": "A black graduation cap with beige tassel sits on a decorated party table with napkins, cupcakes, and gold flowers. Contains watermark text \"Skada JARDIN\".",
+      "source": "Skada Jardin",
+      "original_width": "2240px",
+      "original_height": "1260px"
+    }
+  ]
+}

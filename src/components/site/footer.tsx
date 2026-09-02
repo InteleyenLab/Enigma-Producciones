@@ -4,15 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Instagram, MessageCircle, Phone, Globe } from "lucide-react";
 import { useLang } from "@/components/lang-provider";
-import { SITE, waLink } from "@/lib/site-config";
+import { waLink, SITE } from "@/lib/site-config";
 import { SERVICES, pick } from "@/lib/services-data";
-import { AdminDialog } from "@/components/site/admin-dialog";
 
 export function SiteFooter() {
   const { t, lang } = useLang();
 
   return (
-    <footer className="mt-auto border-t border-gold/15 bg-[#080706]">
+    <footer className="mt-auto border-t border-gold/15 bg-surface-2">
       <div className="container mx-auto px-4 py-12">
         <div className="grid gap-10 md:grid-cols-4">
           {/* Marca */}
@@ -33,7 +32,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden />
               </a>
@@ -42,14 +41,14 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
               >
                 <Instagram className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href={`tel:${SITE.phoneRaw}`}
                 aria-label={SITE.phone}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
               >
                 <Phone className="h-4 w-4" aria-hidden />
               </a>
@@ -58,7 +57,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={SITE.website}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
               >
                 <Globe className="h-4 w-4" aria-hidden />
               </a>
@@ -107,7 +106,6 @@ export function SiteFooter() {
             © 2026 ENIGMA Producciones · {t.footer.rights}
           </p>
           <p className="text-xs text-muted-foreground">{t.footer.madeIn}</p>
-          <AdminDialog />
         </div>
       </div>
     </footer>

@@ -24,7 +24,7 @@ export function CtaBanner({
   return (
     <section className="container mx-auto px-4 py-20 sm:py-24">
       <Reveal>
-        <div className="gold-ring-card relative overflow-hidden rounded-3xl bg-card px-6 py-14 text-center sm:px-12 sm:py-16">
+        <div className="gold-ring-card relative overflow-hidden rounded-3xl bg-scene px-6 py-14 text-center sm:px-12 sm:py-16">
           <div
             className="pointer-events-none absolute inset-0 opacity-25"
             style={{
@@ -45,15 +45,15 @@ export function CtaBanner({
             >
               <Sparkles className="h-6 w-6 text-gold" aria-hidden />
             </motion.div>
-            <h2 className="mx-auto max-w-2xl font-display text-3xl font-semibold leading-tight sm:text-4xl">
+            <h2 className="mx-auto max-w-2xl font-display text-3xl font-semibold leading-tight text-scene-fg sm:text-4xl">
               {title}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-foreground/70">{text}</p>
+            <p className="mx-auto mt-4 max-w-xl text-scene-fg/75">{text}</p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button
                 asChild
                 size="lg"
-                className="h-12 rounded-full bg-gold px-8 text-[#0b0a08] font-semibold hover:bg-gold-light"
+                className="h-12 rounded-full bg-gold px-8 text-ink font-semibold hover:bg-gold-light"
               >
                 <Link href={primaryHref}>{primaryLabel}</Link>
               </Button>

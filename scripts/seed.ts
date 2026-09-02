@@ -1,104 +1,7 @@
-// Datos iniciales: servicios del portafolio ENIGMA + galería con fotos reales
+// Datos iniciales: galería con fotos reales
 import { PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
-
-const services = [
-  {
-    slug: "iluminacion",
-    nameEs: "Iluminación Profesional",
-    nameEn: "Professional Lighting",
-    descEs: "Conceptos modernos de iluminación y ambientación manejados por personal capacitado. Show de luces que transforma cada espacio.",
-    descEn: "Modern lighting and ambience concepts handled by trained staff. Light shows that transform every space.",
-    icon: "lightbulb",
-    features: JSON.stringify([
-      "Luces móviles Chauvet",
-      "Barras LED y Par LED",
-      "Luces Edison y ferias",
-      "Cortinas de luces",
-      "Lámparas de mimbres",
-      "Show de luces",
-    ]),
-    order: 1,
-  },
-  {
-    slug: "sonido",
-    nameEs: "Sonido Profesional",
-    nameEn: "Professional Sound",
-    descEs: "Sistemas de audio de alta tecnología para que usted y sus invitados vivan la mejor experiencia sonora durante todo el evento.",
-    descEn: "High-tech audio systems so you and your guests enjoy the best sound experience throughout the event.",
-    icon: "speaker",
-    features: JSON.stringify([
-      "Sistema line array RFC",
-      "Subwoofers profesionales",
-      "Consolas digitales",
-      "Sistemas de monitoreo",
-      "Micrófonos Shure",
-      "DJs profesionales",
-    ]),
-    order: 2,
-  },
-  {
-    slug: "efectos",
-    nameEs: "Efectos Especiales",
-    nameEn: "Special Effects",
-    descEs: "Pioneros en la innovación de conceptos de efectos especiales. Momentos que sorprenden y se recuerdan para siempre.",
-    descEn: "Pioneers in innovative special effects concepts. Moments that surprise and are remembered forever.",
-    icon: "flame",
-    features: JSON.stringify([
-      "Cryo jets y pistolas CO2",
-      "Sparkular (chispas frías)",
-      "Máquinas de humo bajo",
-      "Hazer y humo convencional",
-    ]),
-    order: 3,
-  },
-  {
-    slug: "pantallas",
-    nameEs: "Pantallas LED",
-    nameEn: "LED Screens",
-    descEs: "Escenarios de gran impacto visual que hacen que sus eventos tengan un factor diferencial inolvidable.",
-    descEn: "High-impact visual stages that give your events an unforgettable differential factor.",
-    icon: "monitor",
-    features: JSON.stringify([
-      "Pantallas LED de gran formato",
-      "Visuales y animaciones",
-      "Transmisión en vivo",
-      "Scenografía digital",
-    ]),
-    order: 4,
-  },
-  {
-    slug: "tarimas",
-    nameEs: "Tarimas y Estructuras",
-    nameEn: "Stages & Structures",
-    descEs: "Estructuras certificadas y pasarelas montadas con los más altos estándares de seguridad y acabado.",
-    descEn: "Certified structures and runways built to the highest safety and finishing standards.",
-    icon: "layers",
-    features: JSON.stringify([
-      "Estructuras certificadas",
-      "Trimalla",
-      "Pasarelas y tarimas",
-      "Montaje seguro",
-    ]),
-    order: 5,
-  },
-  {
-    slug: "dj",
-    nameEs: "DJs Profesionales",
-    nameEn: "Professional DJs",
-    descEs: "DJs con experiencia en bodas, quinceañeras y eventos corporativos que leen el ambiente y mantienen la pista llena.",
-    descEn: "DJs experienced in weddings, quinceañeras and corporate events who read the room and keep the dance floor full.",
-    icon: "disc-3",
-    features: JSON.stringify([
-      "DJs con experiencia",
-      "Repertorio a tu medida",
-      "Mezcla en vivo",
-      "Cabina completa",
-    ]),
-    order: 6,
-  },
-];
 
 const gallery = [
   // Bodas
@@ -119,17 +22,13 @@ const gallery = [
   { url: "/images/gallery/stock_corp_1.jpg", category: "corporativos", titleEs: "Conferencia con producción integral", titleEn: "Conference with full production", order: 13 },
   { url: "/images/gallery/stock_corp_2.jpg", category: "corporativos", titleEs: "Gran formato en vivo", titleEn: "Large live format", order: 14 },
   { url: "/images/gallery/portafolio_p6_1.jpg", category: "corporativos", titleEs: "Haces de luz en vivo", titleEn: "Live light beams", order: 15 },
+  // Grados
+  { url: "/images/gallery/grad_1.jpg", category: "grados", titleEs: "Fiesta de promoción PROM 2024", titleEn: "Prom 2024 graduation party", order: 16 },
+  { url: "/images/gallery/grad_2.jpg", category: "grados", titleEs: "Gala de grados con banda en vivo", titleEn: "Graduation gala with live band", order: 17 },
+  { url: "/images/gallery/grad_3.jpg", category: "grados", titleEs: "Class of 2024: DJ, pista y globos dorados", titleEn: "Class of 2024: DJ, dance floor and gold balloons", order: 18 },
 ];
 
 async function main() {
-  const svcCount = await db.service.count();
-  if (svcCount === 0) {
-    for (const s of services) await db.service.create({ data: s });
-    console.log(`Servicios creados: ${services.length}`);
-  } else {
-    console.log(`Servicios ya existen: ${svcCount}`);
-  }
-
   const galCount = await db.galleryItem.count();
   if (galCount === 0) {
     for (const g of gallery) await db.galleryItem.create({ data: g });

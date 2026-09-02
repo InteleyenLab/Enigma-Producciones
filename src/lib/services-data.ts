@@ -2,10 +2,9 @@ import type { Lang } from "@/lib/i18n";
 
 /**
  * Contenido editorial rico por servicio (bilingüe).
- * Los datos base (nombre/desc/orden/activo) viven en la base de datos y son
- * editables desde el panel admin; el contenido de las páginas de detalle
- * (descripción larga, características, equipos con specs y FAQs) vive aquí
- * para garantizar SEO, rendimiento y consistencia.
+ * El contenido de las páginas de detalle (descripción larga, características,
+ * equipos con specs y FAQs) vive aquí para garantizar SEO, rendimiento y
+ * consistencia.
  */
 
 export interface Bilingual {
@@ -475,7 +474,7 @@ export const SERVICES: ServiceRich[] = [
       bi("Pitch P3.9: nítida incluso en primeros planos", "P3.9 pitch: sharp even in close-ups"),
       bi("Edición y curaduría de contenido incluida", "Included content editing and curation"),
       bi("Transmisión en vivo (livestream) opcional", "Optional live streaming"),
-      bi("Ideal para bodas, quinceañeros y corporativos", "Ideal for weddings, quinceañeras and corporate"),
+      bi("Ideal para bodas, XV Años y corporativos", "Ideal for weddings, quinceañeras and corporate"),
       bi("Montaje sobre tarima o colgada en truss", "Stage-mounted or truss-flown setup"),
     ],
     equipment: [

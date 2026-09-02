@@ -9,7 +9,15 @@ interface Step {
 }
 
 /** Proceso de trabajo: línea de tiempo horizontal (desktop) / vertical (móvil). */
-export function ProcessSteps({ kicker, title, steps }: { kicker: string; title: string; steps: readonly Step[] }) {
+export function ProcessSteps({
+  kicker,
+  title,
+  steps,
+}: {
+  kicker: string;
+  title: string;
+  steps: readonly Step[];
+}) {
   return (
     <section className="container mx-auto px-4 py-20 sm:py-24">
       <div className="mx-auto mb-14 max-w-3xl text-center">
@@ -41,7 +49,7 @@ export function ProcessSteps({ kicker, title, steps }: { kicker: string; title: 
         {steps.map((s, i) => (
           <StaggerItem key={i} className="relative">
             <div className="group flex flex-col items-start">
-              <div className="relative z-10 mb-5 flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-[#0b0a08] font-display text-sm font-semibold text-gold shadow-[0_0_24px_rgba(201,162,39,0.18)] transition-all duration-300 group-hover:bg-gold group-hover:text-[#0b0a08]">
+              <div className="relative z-10 mb-5 flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-background font-display text-sm font-semibold text-gold shadow-[0_0_24px_rgba(201,162,39,0.18)] transition-all duration-300 group-hover:bg-gold group-hover:text-ink">
                 {i + 1}
               </div>
               <h3 className="font-display text-lg font-medium leading-snug">{s.title}</h3>

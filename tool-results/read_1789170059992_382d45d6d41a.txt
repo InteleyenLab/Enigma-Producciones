@@ -1,0 +1,875 @@
+     1→"use client";
+     2→
+     3→import { useCallback, useEffect, useState } from "react";
+     4→import Image from "next/image";
+     5→import { Lock, LogOut, Plus, Pencil, Trash2, MessageCircle, RefreshCw, Palette, RotateCcw } from "lucide-react";
+     6→import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogHeader } from "@/components/ui/dialog";
+     7→import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+     8→import { Button } from "@/components/ui/button";
+     9→import { Input } from "@/components/ui/input";
+    10→import { Textarea } from "@/components/ui/textarea";
+    11→import { Label } from "@/components/ui/label";
+    12→import { Badge } from "@/components/ui/badge";
+    13→import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+    14→import { useToast } from "@/hooks/use-toast";
+    15→import { useLang } from "@/components/lang-provider";
+    16→import { waLink } from "@/lib/site-config";
+    17→import { cn } from "@/lib/utils";
+    18→import { useContent } from "@/components/content-provider";
+    19→import { ImageEditorSheet } from "@/components/site/editable";
+    20→import { BODY_FONTS, DISPLAY_FONTS } from "@/lib/design-options";
+    21→
+    22→interface LeadDto {
+    23→  id: string;
+    24→  name: string;
+    25→  phone: string;
+    26→  eventType: string;
+    27→  guests: number | null;
+    28→  eventDate: string | null;
+    29→  services: string;
+    30→  package: string | null;
+    31→  message: string | null;
+    32→  source: string;
+    33→  status: string;
+    34→  createdAt: string;
+    35→}
+    36→
+    37→interface ServiceDto {
+    38→  id: string;
+    39→  slug: string;
+    40→  nameEs: string;
+    41→  nameEn: string;
+    42→  descEs: string;
+    43→  descEn: string;
+    44→  icon: string;
+    45→  features: string;
+    46→  order: number;
+    47→}
+    48→
+    49→interface GalleryDto {
+    50→  id: string;
+    51→  url: string;
+    52→  category: string;
+    53→  titleEs: string;
+    54→  titleEn: string;
+    55→  order: number;
+    56→  active: boolean;
+    57→}
+    58→
+    59→export function AdminDialog() {
+    60→  const { t, lang } = useLang();
+    61→  const { toast } = useToast();
+    62→  const { editMode, setEditMode, refresh } = useContent();
+    63→  const [open, setOpen] = useState(false);
+    64→  const [authed, setAuthed] = useState(false);
+    65→  const [password, setPassword] = useState("");
+    66→  const [busy, setBusy] = useState(false);
+    67→
+    68→  const [leads, setLeads] = useState<LeadDto[]>([]);
+    69→  const [services, setServices] = useState<ServiceDto[]>([]);
+    70→  const [gallery, setGallery] = useState<GalleryDto[]>([]);
+    71→
+    72→  const A = t.admin;
+    73→
+    74→  const loadLeads = useCallback(async () => {
+    75→    try {
+    76→      const r = await fetch("/api/leads");
+    77→      const d = await r.json();
+    78→      if (Array.isArray(d.leads)) setLeads(d.leads);
+    79→    } catch {}
+    80→  }, []);
+    81→
+    82→  const loadServices = useCallback(async () => {
+    83→    try {
+    84→      const r = await fetch("/api/services");
+    85→      const d = await r.json();
+    86→      if (Array.isArray(d.services)) setServices(d.services);
+    87→    } catch {}
+    88→  }, []);
+    89→
+    90→  const loadGallery = useCallback(async () => {
+    91→    try {
+    92→      const r = await fetch("/api/gallery");
+    93→      const d = await r.json();
+    94→      if (Array.isArray(d.items)) setGallery(d.items);
+    95→    } catch {}
+    96→  }, []);
+    97→
+    98→  const login = async () => {
+    99→    if (!password) return;
+   100→    setBusy(true);
+   101→    try {
+   102→      const r = await fetch("/api/admin/login", {
+   103→        method: "POST",
+   104→        headers: { "Content-Type": "application/json" },
+   105→        body: JSON.stringify({ password }),
+   106→      });
+   107→      if (r.ok) {
+   108→        setAuthed(true);
+   109→        sessionStorage.setItem("enigma-admin", "1");
+   110→        await refresh(); // sincroniza overrides de contenido tras autenticar
+   111→        await Promise.all([loadLeads(), loadServices(), loadGallery()]);
+   112→      } else {
+   113→        toast({ description: A.wrongPass, variant: "destructive" });
+   114→      }
+   115→    } catch {
+   116→      toast({ description: A.wrongPass, variant: "destructive" });
+   117→    } finally {
+   118→      setBusy(false);
+   119→      setPassword("");
+   120→    }
+   121→  };
+   122→
+   123→  // Si ya se autenticó en esta sesión, entrar directo al abrir
+   124→  useEffect(() => {
+   125→    if (open && !authed && sessionStorage.getItem("enigma-admin") === "1") {
+   126→      setAuthed(true);
+   127→      Promise.all([loadLeads(), loadServices(), loadGallery()]);
+   128→    }
+   129→  }, [open, authed, loadLeads, loadServices, loadGallery]);
+   130→
+   131→  const logout = () => {
+   132→    setAuthed(false);
+   133→    sessionStorage.removeItem("enigma-admin");
+   134→  };
+   135→
+   136→  const setLeadStatus = async (id: string, status: string) => {
+   137→    await fetch(`/api/leads/${id}`, {
+   138→      method: "PATCH",
+   139→      headers: { "Content-Type": "application/json" },
+   140→      body: JSON.stringify({ status }),
+   141→    });
+   142→    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
+   143→  };
+   144→
+   145→  const delLead = async (id: string) => {
+   146→    if (!confirm(A.leads.delete + "?")) return;
+   147→    await fetch(`/api/leads/${id}`, { method: "DELETE" });
+   148→    setLeads((prev) => prev.filter((l) => l.id !== id));
+   149→  };
+   150→
+   151→  const delService = async (id: string) => {
+   152→    if (!confirm(A.servicesEditor.confirmDel)) return;
+   153→    await fetch(`/api/services/${id}`, { method: "DELETE" });
+   154→    setServices((prev) => prev.filter((s) => s.id !== id));
+   155→  };
+   156→
+   157→  const delGallery = async (id: string) => {
+   158→    if (!confirm(A.galleryEditor.confirmDel)) return;
+   159→    await fetch(`/api/gallery/${id}`, { method: "DELETE" });
+   160→    setGallery((prev) => prev.filter((g) => g.id !== id));
+   161→  };
+   162→
+   163→  return (
+   164→    <Dialog open={open} onOpenChange={setOpen}>
+   165→      <DialogTrigger asChild>
+   166→        <button className="text-xs text-muted-foreground/50 hover:text-gold transition-colors tracking-wide">
+   167→          {t.footer.admin}
+   168→        </button>
+   169→      </DialogTrigger>
+   170→      <DialogContent
+   171→        aria-describedby={undefined}
+   172→        className="bg-card border-gold/25 max-w-3xl max-h-[85vh] overflow-y-auto"
+   173→      >
+   174→        <DialogHeader>
+   175→          <DialogTitle className="font-display text-xl text-gold tracking-wide">{A.title}</DialogTitle>
+   176→        </DialogHeader>
+   177→
+   178→        {!authed ? (
+   179→          <div className="py-6">
+   180→            <div className="mx-auto w-14 h-14 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center text-gold">
+   181→              <Lock className="w-6 h-6" aria-hidden />
+   182→            </div>
+   183→            <div className="mt-5 max-w-xs mx-auto space-y-3">
+   184→              <Input
+   185→                type="password"
+   186→                value={password}
+   187→                onChange={(e) => setPassword(e.target.value)}
+   188→                onKeyDown={(e) => e.key === "Enter" && login()}
+   189→                placeholder={A.password}
+   190→                className="text-center border-gold/30"
+   191→                aria-label={A.password}
+   192→              />
+   193→              <Button onClick={login} disabled={busy} className="w-full rounded-full bg-gold hover:bg-gold-light text-ink font-semibold">
+   194→                {A.login}
+   195→              </Button>
+   196→            </div>
+   197→          </div>
+   198→        ) : (
+   199→          <div>
+   200→            <div className="flex items-center justify-between mb-3">
+   201→              <Button variant="outline" size="sm" onClick={logout} className="border-gold/30 text-gold hover:bg-gold/10">
+   202→                <LogOut className="w-4 h-4 mr-1.5" aria-hidden />
+   203→                {A.logout}
+   204→              </Button>
+   205→              <Button
+   206→                variant="outline"
+   207→                size="icon"
+   208→                className="border-gold/30 text-gold hover:bg-gold/10"
+   209→                aria-label="Refresh"
+   210→                onClick={() => Promise.all([loadLeads(), loadServices(), loadGallery()])}
+   211→              >
+   212→                <RefreshCw className="w-4 h-4" />
+   213→              </Button>
+   214→            </div>
+   215→
+   216→            <Tabs defaultValue="leads">
+   217→              <TabsList className="bg-muted border border-gold/20">
+   218→                <TabsTrigger value="leads" className="data-[state=active]:bg-gold data-[state=active]:text-ink">
+   219→                  {A.tabs.leads} ({leads.length})
+   220→                </TabsTrigger>
+   221→                <TabsTrigger value="services" className="data-[state=active]:bg-gold data-[state=active]:text-ink">
+   222→                  {A.tabs.services}
+   223→                </TabsTrigger>
+   224→                <TabsTrigger value="gallery" className="data-[state=active]:bg-gold data-[state=active]:text-ink">
+   225→                  {A.tabs.gallery}
+   226→                </TabsTrigger>
+   227→                <TabsTrigger value="editor" className="data-[state=active]:bg-gold data-[state=active]:text-ink">
+   228→                  <Pencil className="mr-1 inline h-3.5 w-3.5" aria-hidden />
+   229→                  {A.tabs.editor}
+   230→                </TabsTrigger>
+   231→                <TabsTrigger value="design" className="data-[state=active]:bg-gold data-[state=active]:text-ink">
+   232→                  <Palette className="mr-1 inline h-3.5 w-3.5" aria-hidden />
+   233→                  {A.tabs.design}
+   234→                </TabsTrigger>
+   235→              </TabsList>
+   236→
+   237→              {/* ===== Leads ===== */}
+   238→              <TabsContent value="leads" className="mt-4">
+   239→                {leads.length === 0 ? (
+   240→                  <p className="text-center text-muted-foreground py-10">{A.leads.empty}</p>
+   241→                ) : (
+   242→                  <div className="space-y-3">
+   243→                    {leads.map((l) => {
+   244→                      let svcs: string[] = [];
+   245→                      try { svcs = JSON.parse(l.services); } catch {}
+   246→                      return (
+   247→                        <div key={l.id} className="rounded-lg border border-gold/20 bg-muted p-4">
+   248→                          <div className="flex flex-wrap items-start justify-between gap-2">
+   249→                            <div>
+   250→                              <p className="font-medium text-foreground">{l.name}</p>
+   251→                              <p className="text-sm text-gold">{l.phone}</p>
+   252→                            </div>
+   253→                            <div className="flex items-center gap-2">
+   254→                              <Select value={l.status} onValueChange={(v) => setLeadStatus(l.id, v)}>
+   255→                                <SelectTrigger className="h-8 w-[130px] border-gold/30 text-xs">
+   256→                                  <SelectValue />
+   257→                                </SelectTrigger>
+   258→                                <SelectContent className="bg-muted border-gold/25">
+   259→                                  <SelectItem value="nuevo">{A.leads.statusNew}</SelectItem>
+   260→                                  <SelectItem value="contactado">{A.leads.statusContacted}</SelectItem>
+   261→                                  <SelectItem value="cerrado">{A.leads.statusClosed}</SelectItem>
+   262→                                </SelectContent>
+   263→                              </Select>
+   264→                              <a
+   265→                                href={waLink(lang === "es" ? `Hola ${l.name}, te escribimos de ENIGMA Producciones por tu cotización.` : `Hi ${l.name}, we're messaging from ENIGMA about your quote.`)}
+   266→                                target="_blank"
+   267→                                rel="noopener noreferrer"
+   268→                                aria-label={A.leads.whatsapp}
+   269→                                className="h-8 w-8 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-ink transition-colors"
+   270→                              >
+   271→                                <MessageCircle className="w-4 h-4" aria-hidden />
+   272→                              </a>
+   273→                              <button
+   274→                                onClick={() => delLead(l.id)}
+   275→                                aria-label={A.leads.delete}
+   276→                                className="h-8 w-8 rounded-full border border-red-900/50 flex items-center justify-center text-red-400/80 hover:bg-red-900/30 transition-colors"
+   277→                              >
+   278→                                <Trash2 className="w-4 h-4" aria-hidden />
+   279→                              </button>
+   280→                            </div>
+   281→                          </div>
+   282→                          <div className="mt-3 flex flex-wrap gap-1.5">
+   283→                            <Badge variant="outline" className="border-gold/40 text-gold text-[11px]">
+   284→                              {l.eventType}
+   285→                            </Badge>
+   286→                            {l.guests ? (
+   287→                              <Badge variant="outline" className="border-gold/25 text-foreground/70 text-[11px]">
+   288→                                ~{l.guests} pax
+   289→                              </Badge>
+   290→                            ) : null}
+   291→                            {l.package ? (
+   292→                              <Badge className="bg-gold/15 text-gold text-[11px] border-0">{l.package}</Badge>
+   293→                            ) : null}
+   294→                            <Badge variant="outline" className="border-gold/25 text-muted-foreground text-[11px]">
+   295→                              {l.source}
+   296→                            </Badge>
+   297→                          </div>
+   298→                          {svcs.length > 0 && (
+   299→                            <p className="mt-2 text-xs text-foreground/70">
+   300→                              <span className="text-gold/80">{A.leads.servicesLabel}:</span> {svcs.join(" · ")}
+   301→                            </p>
+   302→                          )}
+   303→                          {l.eventDate && (
+   304→                            <p className="mt-1 text-xs text-foreground/70">
+   305→                              <span className="text-gold/80">{A.leads.date}:</span> {l.eventDate}
+   306→                            </p>
+   307→                          )}
+   308→                          {l.message && <p className="mt-2 text-sm text-foreground/80 italic">“{l.message}”</p>}
+   309→                          <p className="mt-2 text-[11px] text-muted-foreground">
+   310→                            {new Date(l.createdAt).toLocaleString(lang === "es" ? "es-CO" : "en-US")}
+   311→                          </p>
+   312→                        </div>
+   313→                      );
+   314→                    })}
+   315→                  </div>
+   316→                )}
+   317→              </TabsContent>
+   318→
+   319→              {/* ===== Servicios ===== */}
+   320→              <TabsContent value="services" className="mt-4">
+   321→                <ServiceEditor
+   322→                  services={services}
+   323→                  onSaved={loadServices}
+   324→                  onDelete={delService}
+   325→                />
+   326→              </TabsContent>
+   327→
+   328→              {/* ===== Galería ===== */}
+   329→              <TabsContent value="gallery" className="mt-4">
+   330→                <GalleryEditor items={gallery} onSaved={loadGallery} onDelete={delGallery} />
+   331→              </TabsContent>
+   332→
+   333→              {/* ===== Editor en vivo ===== */}
+   334→              <TabsContent value="editor" className="mt-4">
+   335→                <div className="space-y-4">
+   336→                  <div className="rounded-lg border border-gold/25 bg-muted p-5">
+   337→                    <p className="text-sm leading-relaxed text-foreground/80">{A.editor.instructions}</p>
+   338→                    <p className="mt-3 text-sm leading-relaxed text-foreground/60">{A.editor.imagesHint}</p>
+   339→                  </div>
+   340→                  <Button
+   341→                    onClick={() => {
+   342→                      setEditMode(!editMode);
+   343→                      setOpen(false);
+   344→                      toast({ description: editMode ? "Modo edición desactivado" : "Modo edición activado ✓" });
+   345→                    }}
+   346→                    className={cn(
+   347→                      "w-full rounded-full font-semibold",
+   348→                      editMode ? "border border-gold/40 bg-transparent text-gold hover:bg-gold/10" : "bg-gold text-ink hover:bg-gold-light",
+   349→                    )}
+   350→                  >
+   351→                    <Pencil className="mr-1.5 h-4 w-4" aria-hidden />
+   352→                    {editMode ? A.editor.active : A.editor.activate}
+   353→                  </Button>
+   354→                </div>
+   355→              </TabsContent>
+   356→
+   357→              {/* ===== Diseño ===== */}
+   358→              <TabsContent value="design" className="mt-4">
+   359→                <DesignEditor open={open} />
+   360→              </TabsContent>
+   361→            </Tabs>
+   362→          </div>
+   363→        )}
+   364→      </DialogContent>
+   365→    </Dialog>
+   366→  );
+   367→}
+   368→
+   369→/* ================= Editor de diseño (pestaña Diseño) ================= */
+   370→function DesignEditor({ open }: { open: boolean }) {
+   371→  const { t } = useLang();
+   372→  const D = t.admin.design;
+   373→  const { settings, saveSetting, resetSetting } = useContent();
+   374→  const { toast } = useToast();
+   375→
+   376→  const [accent, setAccent] = useState(settings["design.accent"] ?? "");
+   377→  const [bgDark, setBgDark] = useState(settings["design.bgDark"] ?? "");
+   378→  const [bgLight, setBgLight] = useState(settings["design.bgLight"] ?? "");
+   379→  const [fontDisplay, setFontDisplay] = useState(settings["design.fontDisplay"] ?? "");
+   380→  const [fontBody, setFontBody] = useState(settings["design.fontBody"] ?? "");
+   381→  const [contact, setContact] = useState({
+   382→    "site.phone": settings["site.phone"] ?? "",
+   383→    "site.phoneRaw": settings["site.phoneRaw"] ?? "",
+   384→    "site.whatsapp": settings["site.whatsapp"] ?? "",
+   385→    "site.instagram": settings["site.instagram"] ?? "",
+   386→    "site.website": settings["site.website"] ?? "",
+   387→  });
+   388→  const [imgSheet, setImgSheet] = useState<null | "img.logo" | "img.hero">(null);
+   389→
+   390→  // Recarga los formularios con los valores vigentes al abrir el panel
+   391→  // (patrón ajuste-en-render: ajusta el estado cuando cambia la prop open)
+   392→  const [lastOpen, setLastOpen] = useState(false);
+   393→  if (open !== lastOpen) {
+   394→    setLastOpen(open);
+   395→    if (open) {
+   396→      setAccent(settings["design.accent"] ?? "");
+   397→      setBgDark(settings["design.bgDark"] ?? "");
+   398→      setBgLight(settings["design.bgLight"] ?? "");
+   399→      setFontDisplay(settings["design.fontDisplay"] ?? "");
+   400→      setFontBody(settings["design.fontBody"] ?? "");
+   401→      setContact({
+   402→        "site.phone": settings["site.phone"] ?? "",
+   403→        "site.phoneRaw": settings["site.phoneRaw"] ?? "",
+   404→        "site.whatsapp": settings["site.whatsapp"] ?? "",
+   405→        "site.instagram": settings["site.instagram"] ?? "",
+   406→        "site.website": settings["site.website"] ?? "",
+   407→      });
+   408→    }
+   409→  }
+   410→
+   411→  const saveKeys = async (pairs: Array<[string, string]>) => {
+   412→    let ok = true;
+   413→    for (const [k, v] of pairs) ok = (await saveSetting(k, v)) && ok;
+   414→    toast({ description: ok ? "Guardado ✓ · se aplica en todo el sitio" : "Error al guardar", variant: ok ? "default" : "destructive" });
+   415→  };
+   416→
+   417→  const resetKeys = async (keys: string[]) => {
+   418→    for (const k of keys) await resetSetting(k);
+   419→    toast({ description: "Restaurado ✓" });
+   420→  };
+   421→
+   422→  return (
+   423→    <div className="space-y-6">
+   424→      {/* Colores */}
+   425→      <section className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4">
+   426→        <h3 className="font-display text-lg font-semibold text-gold">{D.accent}</h3>
+   427→        <p className="text-sm text-foreground/60">{D.title}</p>
+   428→        <div className="grid gap-4 sm:grid-cols-3">
+   429→          <ColorField label={D.accent} value={accent} onChange={setAccent} />
+   430→          <ColorField label={D.bgDark} value={bgDark} onChange={setBgDark} />
+   431→          <ColorField label={D.bgLight} value={bgLight} onChange={setBgLight} />
+   432→        </div>
+   433→        <div className="flex flex-wrap gap-2">
+   434→          <Button
+   435→            size="sm"
+   436→            onClick={() => saveKeys([["design.accent", accent.trim()], ["design.bgDark", bgDark.trim()], ["design.bgLight", bgLight.trim()]])}
+   437→            className="rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
+   438→          >
+   439→            Guardar
+   440→          </Button>
+   441→          <Button
+   442→            size="sm"
+   443→            variant="outline"
+   444→            onClick={() => {
+   445→              setAccent("");
+   446→              setBgDark("");
+   447→              setBgLight("");
+   448→              void resetKeys(["design.accent", "design.bgDark", "design.bgLight"]);
+   449→            }}
+   450→            className="rounded-full border-gold/30 text-foreground/80"
+   451→          >
+   452→            <RotateCcw className="mr-1 h-3.5 w-3.5" aria-hidden /> Restaurar
+   453→          </Button>
+   454→        </div>
+   455→      </section>
+   456→
+   457→      {/* Tipografías */}
+   458→      <section className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4">
+   459→        <h3 className="font-display text-lg font-semibold text-gold">{D.fontDisplay}</h3>
+   460→        <div className="grid gap-4 sm:grid-cols-2">
+   461→          <div className="space-y-1.5">
+   462→            <Label className="text-sm text-foreground/70">{D.fontDisplay}</Label>
+   463→            <Select value={fontDisplay || "playfair"} onValueChange={(v) => setFontDisplay(v === "playfair" ? "" : v)}>
+   464→              <SelectTrigger className="border-gold/30"><SelectValue /></SelectTrigger>
+   465→              <SelectContent className="bg-popover border-gold/25">
+   466→                {DISPLAY_FONTS.map((f) => (
+   467→                  <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+   468→                ))}
+   469→              </SelectContent>
+   470→            </Select>
+   471→          </div>
+   472→          <div className="space-y-1.5">
+   473→            <Label className="text-sm text-foreground/70">{D.fontBody}</Label>
+   474→            <Select value={fontBody || "jost"} onValueChange={(v) => setFontBody(v === "jost" ? "" : v)}>
+   475→              <SelectTrigger className="border-gold/30"><SelectValue /></SelectTrigger>
+   476→              <SelectContent className="bg-popover border-gold/25">
+   477→                {BODY_FONTS.map((f) => (
+   478→                  <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+   479→                ))}
+   480→              </SelectContent>
+   481→            </Select>
+   482→          </div>
+   483→        </div>
+   484→        <div className="flex flex-wrap gap-2">
+   485→          <Button
+   486→            size="sm"
+   487→            onClick={() => saveKeys([["design.fontDisplay", fontDisplay.trim()], ["design.fontBody", fontBody.trim()]])}
+   488→            className="rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
+   489→          >
+   490→            Guardar
+   491→          </Button>
+   492→          <Button
+   493→            size="sm"
+   494→            variant="outline"
+   495→            onClick={() => {
+   496→              setFontDisplay("");
+   497→              setFontBody("");
+   498→              void resetKeys(["design.fontDisplay", "design.fontBody"]);
+   499→            }}
+   500→            className="rounded-full border-gold/30 text-foreground/80"
+   501→          >
+   502→            <RotateCcw className="mr-1 h-3.5 w-3.5" aria-hidden /> Restaurar
+   503→          </Button>
+   504→        </div>
+   505→      </section>
+   506→
+   507→      {/* Imágenes principales */}
+   508→      <section className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4">
+   509→        <h3 className="font-display text-lg font-semibold text-gold">{D.imagesTitle}</h3>
+   510→        <div className="flex flex-wrap gap-3">
+   511→          <Button size="sm" variant="outline" onClick={() => setImgSheet("img.logo")} className="rounded-full border-gold/30 text-foreground/80">
+   512→            <Palette className="mr-1 h-3.5 w-3.5" aria-hidden /> {D.changeLogo}
+   513→          </Button>
+   514→          <Button size="sm" variant="outline" onClick={() => setImgSheet("img.hero")} className="rounded-full border-gold/30 text-foreground/80">
+   515→            <Palette className="mr-1 h-3.5 w-3.5" aria-hidden /> {D.changeHero}
+   516→          </Button>
+   517→        </div>
+   518→        {imgSheet && <ImageEditorSheet setting={imgSheet} open={imgSheet !== null} onOpenChange={(v) => !v && setImgSheet(null)} />}
+   519→      </section>
+   520→
+   521→      {/* Contacto */}
+   522→      <section className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4">
+   523→        <h3 className="font-display text-lg font-semibold text-gold">{D.contactTitle}</h3>
+   524→        <div className="grid gap-4 sm:grid-cols-2">
+   525→          <div className="space-y-1.5">
+   526→            <Label className="text-sm text-foreground/70">{D.phone}</Label>
+   527→            <Input value={contact["site.phone"]} onChange={(e) => setContact({ ...contact, "site.phone": e.target.value })} className="border-gold/30" />
+   528→          </div>
+   529→          <div className="space-y-1.5">
+   530→            <Label className="text-sm text-foreground/70">{D.phoneRaw}</Label>
+   531→            <Input value={contact["site.phoneRaw"]} onChange={(e) => setContact({ ...contact, "site.phoneRaw": e.target.value })} className="border-gold/30" placeholder="+573205351642" />
+   532→          </div>
+   533→          <div className="space-y-1.5">
+   534→            <Label className="text-sm text-foreground/70">{D.whatsapp}</Label>
+   535→            <Input value={contact["site.whatsapp"]} onChange={(e) => setContact({ ...contact, "site.whatsapp": e.target.value })} className="border-gold/30" placeholder="573205351642" />
+   536→          </div>
+   537→          <div className="space-y-1.5">
+   538→            <Label className="text-sm text-foreground/70">{D.instagram}</Label>
+   539→            <Input value={contact["site.instagram"]} onChange={(e) => setContact({ ...contact, "site.instagram": e.target.value })} className="border-gold/30" />
+   540→          </div>
+   541→          <div className="space-y-1.5">
+   542→            <Label className="text-sm text-foreground/70">{D.website}</Label>
+   543→            <Input value={contact["site.website"]} onChange={(e) => setContact({ ...contact, "site.website": e.target.value })} className="border-gold/30" />
+   544→          </div>
+   545→        </div>
+   546→        <div className="flex flex-wrap gap-2">
+   547→          <Button
+   548→            size="sm"
+   549→            onClick={() => saveKeys(Object.entries(contact))}
+   550→            className="rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
+   551→          >
+   552→            Guardar
+   553→          </Button>
+   554→          <Button
+   555→            size="sm"
+   556→            variant="outline"
+   557→            onClick={() => {
+   558→              setContact({ "site.phone": "", "site.phoneRaw": "", "site.whatsapp": "", "site.instagram": "", "site.website": "" });
+   559→              void resetKeys(Object.keys(contact));
+   560→            }}
+   561→            className="rounded-full border-gold/30 text-foreground/80"
+   562→          >
+   563→            <RotateCcw className="mr-1 h-3.5 w-3.5" aria-hidden /> Restaurar
+   564→          </Button>
+   565→        </div>
+   566→      </section>
+   567→    </div>
+   568→  );
+   569→}
+   570→
+   571→function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+   572→  return (
+   573→    <div className="space-y-1.5">
+   574→      <Label className="text-sm text-foreground/70">{label}</Label>
+   575→      <div className="flex items-center gap-2">
+   576→        <input
+   577→          type="color"
+   578→          value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#c9a227"}
+   579→          onChange={(e) => onChange(e.target.value)}
+   580→          className="h-9 w-10 cursor-pointer rounded-md border border-gold/30 bg-transparent p-0.5"
+   581→          aria-label={label}
+   582→        />
+   583→        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="#c9a227" className="border-gold/30 font-mono text-xs" />
+   584→      </div>
+   585→    </div>
+   586→  );
+   587→}
+   588→
+   589→/* ================= Editor de servicios ================= */
+   590→function ServiceEditor({
+   591→  services,
+   592→  onSaved,
+   593→  onDelete,
+   594→}: {
+   595→  services: ServiceDto[];
+   596→  onSaved: () => Promise<void>;
+   597→  onDelete: (id: string) => void;
+   598→}) {
+   599→  const { t } = useLang();
+   600→  const E = t.admin.servicesEditor;
+   601→  const { toast } = useToast();
+   602→  const [editing, setEditing] = useState<ServiceDto | null>(null);
+   603→  const [creating, setCreating] = useState(false);
+   604→  const [form, setForm] = useState({ nameEs: "", nameEn: "", descEs: "", descEn: "", features: "" });
+   605→  const [busy, setBusy] = useState(false);
+   606→
+   607→  const startCreate = () => {
+   608→    setForm({ nameEs: "", nameEn: "", descEs: "", descEn: "", features: "" });
+   609→    setCreating(true);
+   610→    setEditing(null);
+   611→  };
+   612→
+   613→  const startEdit = (s: ServiceDto) => {
+   614→    let feats: string[] = [];
+   615→    try { feats = JSON.parse(s.features); } catch {}
+   616→    setForm({
+   617→      nameEs: s.nameEs,
+   618→      nameEn: s.nameEn,
+   619→      descEs: s.descEs,
+   620→      descEn: s.descEn,
+   621→      features: feats.join("\n"),
+   622→    });
+   623→    setEditing(s);
+   624→    setCreating(false);
+   625→  };
+   626→
+   627→  const save = async () => {
+   628→    if (!form.nameEs.trim() || !form.nameEn.trim()) {
+   629→      toast({ description: E.nameEs, variant: "destructive" });
+   630→      return;
+   631→    }
+   632→    setBusy(true);
+   633→    const payload = {
+   634→      nameEs: form.nameEs,
+   635→      nameEn: form.nameEn,
+   636→      descEs: form.descEs,
+   637→      descEn: form.descEn,
+   638→      features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
+   639→    };
+   640→    try {
+   641→      if (editing) {
+   642→        await fetch(`/api/services/${editing.id}`, {
+   643→          method: "PATCH",
+   644→          headers: { "Content-Type": "application/json" },
+   645→          body: JSON.stringify(payload),
+   646→        });
+   647→      } else {
+   648→        await fetch("/api/services", {
+   649→          method: "POST",
+   650→          headers: { "Content-Type": "application/json" },
+   651→          body: JSON.stringify(payload),
+   652→        });
+   653→      }
+   654→      await onSaved();
+   655→      setCreating(false);
+   656→      setEditing(null);
+   657→      toast({ description: E.save + " ✓" });
+   658→    } catch {
+   659→      toast({ description: "Error", variant: "destructive" });
+   660→    } finally {
+   661→      setBusy(false);
+   662→    }
+   663→  };
+   664→
+   665→  if (creating || editing) {
+   666→    return (
+   667→      <div className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4">
+   668→        <div className="grid sm:grid-cols-2 gap-4">
+   669→          <div className="space-y-1.5">
+   670→            <Label>{E.nameEs}</Label>
+   671→            <Input value={form.nameEs} onChange={(e) => setForm({ ...form, nameEs: e.target.value })} className="border-gold/30" />
+   672→          </div>
+   673→          <div className="space-y-1.5">
+   674→            <Label>{E.nameEn}</Label>
+   675→            <Input value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} className="border-gold/30" />
+   676→          </div>
+   677→          <div className="space-y-1.5">
+   678→            <Label>{E.descEs}</Label>
+   679→            <Textarea value={form.descEs} onChange={(e) => setForm({ ...form, descEs: e.target.value })} rows={3} className="border-gold/30" />
+   680→          </div>
+   681→          <div className="space-y-1.5">
+   682→            <Label>{E.descEn}</Label>
+   683→            <Textarea value={form.descEn} onChange={(e) => setForm({ ...form, descEn: e.target.value })} rows={3} className="border-gold/30" />
+   684→          </div>
+   685→        </div>
+   686→        <div className="space-y-1.5">
+   687→          <Label>{E.features}</Label>
+   688→          <Textarea value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} rows={4} className="border-gold/30" />
+   689→        </div>
+   690→        <div className="flex gap-3">
+   691→          <Button onClick={save} disabled={busy} className="bg-gold hover:bg-gold-light text-ink font-semibold rounded-full">
+   692→            {E.save}
+   693→          </Button>
+   694→          <Button
+   695→            variant="outline"
+   696→            onClick={() => {
+   697→              setCreating(false);
+   698→              setEditing(null);
+   699→            }}
+   700→            className="border-gold/30 text-foreground/80"
+   701→          >
+   702→            {E.cancel}
+   703→          </Button>
+   704→        </div>
+   705→      </div>
+   706→    );
+   707→  }
+   708→
+   709→  return (
+   710→    <div>
+   711→      <Button onClick={startCreate} size="sm" className="bg-gold hover:bg-gold-light text-ink font-semibold rounded-full mb-4">
+   712→        <Plus className="w-4 h-4 mr-1" aria-hidden />
+   713→        {E.add}
+   714→      </Button>
+   715→      {services.length === 0 ? (
+   716→        <p className="text-center text-muted-foreground py-10">{E.empty}</p>
+   717→      ) : (
+   718→        <div className="space-y-2.5">
+   719→          {services.map((s) => (
+   720→            <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-gold/20 bg-muted px-4 py-3">
+   721→              <div className="min-w-0">
+   722→                <p className="font-medium truncate">{s.nameEs} <span className="text-muted-foreground font-normal text-sm">/ {s.nameEn}</span></p>
+   723→                <p className="text-xs text-muted-foreground truncate">{s.descEs}</p>
+   724→              </div>
+   725→              <div className="flex gap-2 shrink-0">
+   726→                <button onClick={() => startEdit(s)} aria-label={E.edit} className="h-8 w-8 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold/10">
+   727→                  <Pencil className="w-4 h-4" aria-hidden />
+   728→                </button>
+   729→                <button onClick={() => onDelete(s.id)} aria-label={E.del} className="h-8 w-8 rounded-full border border-red-900/50 flex items-center justify-center text-red-400/80 hover:bg-red-900/30">
+   730→                  <Trash2 className="w-4 h-4" aria-hidden />
+   731→                </button>
+   732→              </div>
+   733→            </div>
+   734→          ))}
+   735→        </div>
+   736→      )}
+   737→    </div>
+   738→  );
+   739→}
+   740→
+   741→/* ================= Editor de galería ================= */
+   742→function GalleryEditor({
+   743→  items,
+   744→  onSaved,
+   745→  onDelete,
+   746→}: {
+   747→  items: GalleryDto[];
+   748→  onSaved: () => Promise<void>;
+   749→  onDelete: (id: string) => void;
+   750→}) {
+   751→  const { t } = useLang();
+   752→  const E = t.admin.galleryEditor;
+   753→  const { toast } = useToast();
+   754→  const [creating, setCreating] = useState(false);
+   755→  const [busy, setBusy] = useState(false);
+   756→  const [form, setForm] = useState({ url: "", category: "bodas", titleEs: "", titleEn: "" });
+   757→
+   758→  const save = async () => {
+   759→    if (!form.url.trim() || !form.titleEs.trim() || !form.titleEn.trim()) {
+   760→      toast({ description: E.url, variant: "destructive" });
+   761→      return;
+   762→    }
+   763→    setBusy(true);
+   764→    try {
+   765→      await fetch("/api/gallery", {
+   766→        method: "POST",
+   767→        headers: { "Content-Type": "application/json" },
+   768→        body: JSON.stringify(form),
+   769→      });
+   770→      await onSaved();
+   771→      setCreating(false);
+   772→      setForm({ url: "", category: "bodas", titleEs: "", titleEn: "" });
+   773→      toast({ description: E.save + " ✓" });
+   774→    } catch {
+   775→      toast({ description: "Error", variant: "destructive" });
+   776→    } finally {
+   777→      setBusy(false);
+   778→    }
+   779→  };
+   780→
+   781→  const toggleActive = async (item: GalleryDto) => {
+   782→    await fetch(`/api/gallery/${item.id}`, {
+   783→      method: "PATCH",
+   784→      headers: { "Content-Type": "application/json" },
+   785→      body: JSON.stringify({ active: !item.active }),
+   786→    });
+   787→    await onSaved();
+   788→  };
+   789→
+   790→  return (
+   791→    <div>
+   792→      {creating ? (
+   793→        <div className="rounded-lg border border-gold/25 bg-muted p-5 space-y-4 mb-4">
+   794→          <div className="grid sm:grid-cols-2 gap-4">
+   795→            <div className="space-y-1.5 sm:col-span-2">
+   796→              <Label>{E.url}</Label>
+   797→              <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} className="border-gold/30" placeholder="/images/gallery/foto.jpg" />
+   798→            </div>
+   799→            <div className="space-y-1.5">
+   800→              <Label>{E.cat}</Label>
+   801→              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+   802→                <SelectTrigger className="border-gold/30"><SelectValue /></SelectTrigger>
+   803→                <SelectContent className="bg-popover border-gold/25">
+   804→                  <SelectItem value="bodas">bodas</SelectItem>
+   805→                  <SelectItem value="quinceaneras">quinceaneras</SelectItem>
+   806→                  <SelectItem value="grados">grados</SelectItem>
+   807→                  <SelectItem value="corporativos">corporativos</SelectItem>
+   808→                </SelectContent>
+   809→              </Select>
+   810→            </div>
+   811→            <div className="space-y-1.5">
+   812→              <Label>{E.titleEs}</Label>
+   813→              <Input value={form.titleEs} onChange={(e) => setForm({ ...form, titleEs: e.target.value })} className="border-gold/30" />
+   814→            </div>
+   815→            <div className="space-y-1.5 sm:col-span-2">
+   816→              <Label>{E.titleEn}</Label>
+   817→              <Input value={form.titleEn} onChange={(e) => setForm({ ...form, titleEn: e.target.value })} className="border-gold/30" />
+   818→            </div>
+   819→          </div>
+   820→          <div className="flex gap-3">
+   821→            <Button onClick={save} disabled={busy} className="bg-gold hover:bg-gold-light text-ink font-semibold rounded-full">
+   822→              {E.save}
+   823→            </Button>
+   824→            <Button variant="outline" onClick={() => setCreating(false)} className="border-gold/30 text-foreground/80">
+   825→              {E.cancel}
+   826→            </Button>
+   827→          </div>
+   828→        </div>
+   829→      ) : (
+   830→        <Button onClick={() => setCreating(true)} size="sm" className="bg-gold hover:bg-gold-light text-ink font-semibold rounded-full mb-4">
+   831→          <Plus className="w-4 h-4 mr-1" aria-hidden />
+   832→          {E.add}
+   833→        </Button>
+   834→      )}
+   835→
+   836→      {items.length === 0 ? (
+   837→        <p className="text-center text-muted-foreground py-10">{E.empty}</p>
+   838→      ) : (
+   839→        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+   840→          {items.map((g) => (
+   841→            <div key={g.id} className={cn("rounded-lg overflow-hidden border border-gold/20 bg-muted", !g.active && "opacity-40")}>
+   842→              <div className="relative h-28">
+   843→                <Image src={g.url} alt={g.titleEs} fill className="object-cover" sizes="200px" unoptimized={g.url.startsWith("http")} />
+   844→              </div>
+   845→              <div className="p-2.5">
+   846→                <p className="text-xs font-medium truncate">{g.titleEs}</p>
+   847→                <p className="text-[10px] text-gold uppercase tracking-wider">{g.category}</p>
+   848→                <div className="mt-2 flex gap-1.5">
+   849→                  <button
+   850→                    onClick={() => toggleActive(g)}
+   851→                    aria-label={E.active}
+   852→                    className={cn(
+   853→                      "text-[10px] px-2 h-6 rounded-full border transition-colors",
+   854→                      g.active ? "border-gold/50 text-gold" : "border-muted text-muted-foreground"
+   855→                    )}
+   856→                  >
+   857→                    {g.active ? "● " + E.active : "○ " + E.active}
+   858→                  </button>
+   859→                  <button
+   860→                    onClick={() => onDelete(g.id)}
+   861→                    aria-label={E.del}
+   862→                    className="h-6 w-6 rounded-full border border-red-900/50 flex items-center justify-center text-red-400/80 hover:bg-red-900/30 ml-auto"
+   863→                  >
+   864→                    <Trash2 className="w-3 h-3" aria-hidden />
+   865→                  </button>
+   866→                </div>
+   867→              </div>
+   868→            </div>
+   869→          ))}
+   870→        </div>
+   871→      )}
+   872→    </div>
+   873→  );
+   874→}
+   875→

@@ -72,7 +72,7 @@ export default function NosotrosPage() {
         </section>
 
         {/* Valores */}
-        <section className="border-y border-gold/10 bg-[#0d0c09] py-16 sm:py-20">
+        <section className="border-y border-gold/10 bg-surface py-16 sm:py-20">
           <div className="container mx-auto px-4">
             <SectionHeading title={t.about.valuesTitle} kicker={t.about.kicker} />
             <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -81,7 +81,7 @@ export default function NosotrosPage() {
                 return (
                   <StaggerItem key={v.title} className="h-full">
                     <div className="gold-ring-card group h-full rounded-2xl bg-card p-7 text-center transition-transform hover:-translate-y-1.5">
-                      <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-[#0b0a08]">
+                      <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-ink">
                         <Icon className="h-5 w-5" aria-hidden />
                       </span>
                       <h3 className="font-display text-lg font-semibold">{v.title}</h3>
@@ -105,7 +105,7 @@ export default function NosotrosPage() {
         </section>
 
         {/* Proceso */}
-        <div className="border-y border-gold/10 bg-[#0d0c09]">
+        <div className="border-y border-gold/10 bg-surface">
           <ProcessSteps
             kicker={t.about.processKicker}
             title={t.about.processTitle}
@@ -133,7 +133,11 @@ export default function NosotrosPage() {
           </Stagger>
         </section>
 
-        <CtaBanner title={t.about.ctaTitle} text={t.about.ctaText} primaryLabel={t.about.ctaButton} />
+        <CtaBanner
+          title={t.about.ctaTitle}
+          text={t.about.ctaText}
+          primaryLabel={t.about.ctaButton}
+        />
       </main>
       <SiteFooter />
     </div>

@@ -63,14 +63,14 @@ export function PageHero({
           <span className="inline-block h-px w-8 bg-gold/60" aria-hidden />
           {kicker}
         </motion.p>
-        <h1 className="max-w-3xl font-display text-4xl leading-[1.08] font-semibold sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-3xl font-display text-4xl leading-[1.08] font-semibold text-scene-fg sm:text-5xl lg:text-6xl">
           <motion.span
             className="block"
             initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
           >
-            {title} {titleGold && <span className="text-gradient-gold animate-gold-shimmer">{titleGold}</span>}
+            {title} {titleGold && <span className="text-gradient-gold on-scene animate-gold-shimmer">{titleGold}</span>}
           </motion.span>
         </h1>
         {subtitle && (
@@ -78,7 +78,7 @@ export function PageHero({
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
-            className="mt-5 max-w-2xl text-base text-foreground/75 sm:text-lg"
+            className="mt-5 max-w-2xl text-base text-scene-fg/80 sm:text-lg"
           >
             {subtitle}
           </motion.p>
