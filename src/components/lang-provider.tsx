@@ -16,13 +16,15 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
   // Restaurar preferencia tras montar (evita hydration mismatch)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("enigma-lang");
-      if (saved === "en" || saved === "es") {
-        setLangState(saved);
-        document.documentElement.lang = saved;
-      }
-    } catch {}
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem("enigma-lang");
+        if (saved === "en" || saved === "es") {
+          setLangState(saved);
+          document.documentElement.lang = saved;
+        }
+      } catch {}
+    });
   }, []);
 
   const setLang = useCallback((l: Lang) => {

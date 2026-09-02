@@ -44,7 +44,7 @@ function recommendPackage(count: number, slugs: string[], guests: GuestSize): Pa
   return "esencial";
 }
 
-export function Quoter({ preselectSlug }: { preselectSlug?: string | null }) {
+export function Quoter() {
   const { lang, t } = useLang();
   const { toast } = useToast();
 
@@ -66,12 +66,15 @@ export function Quoter({ preselectSlug }: { preselectSlug?: string | null }) {
       .catch(() => {});
   }, []);
 
-  // Preselección desde la sección de servicios
+  // Preselección desde la sección de servicios vía evento de ventana
   useEffect(() => {
-    if (preselectSlug && allServices.some((s) => s.slug === preselectSlug)) {
-      setSelected((prev) => (prev.includes(preselectSlug) ? prev : [...prev, preselectSlug]));
-    }
-  }, [preselectSlug, allServices]);
+    const onPreselect = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      if (slug) setSelected((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
+    };
+    window.addEventListener("enigma-preselect-service", onPreselect);
+    return () => window.removeEventListener("enigma-preselect-service", onPreselect);
+  }, []);
 
   const toggle = (slug: string) =>
     setSelected((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));

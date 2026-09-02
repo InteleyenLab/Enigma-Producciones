@@ -69,8 +69,7 @@ export function Contact() {
             transition={{ duration: 0.5 }}
             className="gold-ring-card rounded-lg bg-card p-7 flex flex-col"
           >
-            <h3 className="font-display text-xl font-semibold">{t.contact.formTitle.split("O ")[1] ? t.contact.formTitle : t.contact.formTitle}</h3>
-            <div className="mt-6 space-y-4">
+            <div className="space-y-4">
               <a
                 href={waLink(lang === "es" ? "¡Hola ENIGMA! Quiero información sobre sus servicios." : "Hi ENIGMA! I'd like info about your services.")}
                 target="_blank"

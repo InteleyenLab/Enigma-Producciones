@@ -99,7 +99,7 @@ export function Gallery() {
                   : "border-gold/30 text-foreground/70 hover:border-gold/60 hover:text-gold"
               )}
             >
-              {t.gallery[c]}
+              {c === "todos" ? t.gallery.all : t.gallery[c]}
             </button>
           ))}
         </div>
