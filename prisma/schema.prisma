@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Cotizaciones / solicitudes de clientes
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  eventType String   // bodas | quinceaneras | corporativos | otros
+  guests    Int?
+  eventDate String?
+  services  String   @default("[]") // JSON array de ids de servicios
+  package   String?  // paquete recomendado por el cotizador
+  message   String?
+  source    String   @default("cotizador") // cotizador | contacto
+  status    String   @default("nuevo") // nuevo | contactado | cerrado
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Galería de eventos
+model GalleryItem {
+  id        String   @id @default(cuid())
+  url       String
+  category  String   // bodas | quinceaneras | corporativos
+  titleEs   String
+  titleEn   String
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// Servicios ofrecidos
+model Service {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameEs    String
+  nameEn    String
+  descEs    String
+  descEn    String
+  icon      String   @default("sparkles") // nombre de icono lucide
+  features  String   @default("[]") // JSON array
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+}

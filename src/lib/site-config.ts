@@ -1,0 +1,17 @@
+// Configuración del sitio ENIGMA Producciones
+export const SITE = {
+  name: "ENIGMA Producciones",
+  shortName: "ENIGMA",
+  city: "Cartagena de Indias",
+  country: "Colombia",
+  phone: "+57 320 535 1642",
+  phoneRaw: "+573205351642",
+  whatsapp: "573205351642",
+  instagram: "enigmaproduccionesctg",
+  instagramUrl: "https://instagram.com/enigmaproduccionesctg",
+  website: "www.enigmaproduccionesctg.com",
+};
+
+export function waLink(message: string) {
+  return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
+}
