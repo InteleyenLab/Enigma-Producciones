@@ -143,3 +143,30 @@
   background-size: 200% auto;
   animation: gold-shimmer 6s ease-in-out infinite;
 }
+
+/* Marquee infinito (cinta de tipos de evento) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Zoom lento (Ken Burns sutil) para el hero */
+@keyframes slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+.animate-slow-zoom {
+  animation: slow-zoom 22s ease-in-out infinite alternate;
+}
+
+/* Barra de progreso dorada del cotizador */
+.gold-progress {
+  background: linear-gradient(90deg, #8f7117, #c9a227 45%, #e8cf7a 80%, #c9a227);
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.45);
+}

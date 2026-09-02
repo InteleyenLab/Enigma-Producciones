@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "aluminum stage truss structure lighting rig event installation"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "aluminum stage truss structure lighting rig event installation",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a19c6b104f9f.jpg",
+      "caption": "",
+      "source": "The One Up Group",
+      "original_width": "1920px",
+      "original_height": "1280px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b93dfa513958.jpg",
+      "caption": "",
+      "source": "Aluminum Alloy Truss Manufacturer",
+      "original_width": "891px",
+      "original_height": "891px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9b521e30ac1f.jpeg",
+      "caption": "",
+      "source": "Tiffin Scenic Studios",
+      "original_width": "2560px",
+      "original_height": "1463px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3d2cda0bfcb3.jpg",
+      "caption": "",
+      "source": "Alibaba",
+      "original_width": "1000px",
+      "original_height": "1000px"
+    }
+  ]
+}

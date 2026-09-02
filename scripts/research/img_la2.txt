@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "line array speakers concert stage towers festival night crowd"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "line array speakers concert stage towers festival night crowd",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7a1c40db9ab8.jpeg",
+      "caption": "",
+      "source": "Arizona Stage Rental",
+      "original_width": "640px",
+      "original_height": "1560px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c0e2d7f48d46.jpg",
+      "caption": "",
+      "source": "InspiredByBeatz",
+      "original_width": "1880px",
+      "original_height": "1253px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/58f29592be60.jpg",
+      "caption": "",
+      "source": "Alamy",
+      "original_width": "1300px",
+      "original_height": "821px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d993449ff8a1.jpg",
+      "caption": "",
+      "source": "Audiocenter",
+      "original_width": "2560px",
+      "original_height": "1202px"
+    }
+  ]
+}

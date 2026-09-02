@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "CO2 jet cannon white plume stage effect party"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "CO2 jet cannon white plume stage effect party",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a44faf8810d8.jpg",
+      "caption": "",
+      "source": "eBay",
+      "original_width": "1200px",
+      "original_height": "1200px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d2bfb009ab60.jpg",
+      "caption": "",
+      "source": "Amazon.com",
+      "original_width": "1600px",
+      "original_height": "1600px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/49ecc497bf06.jpg",
+      "caption": "",
+      "source": "ElectronicsHub by Alibaba.com",
+      "original_width": "1000px",
+      "original_height": "1000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c7552305b70b.jpg",
+      "caption": "",
+      "source": "Amazon.in",
+      "original_width": "1500px",
+      "original_height": "1500px"
+    }
+  ]
+}

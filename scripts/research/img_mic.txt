@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "handheld wireless microphone singer performing on stage warm lights"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "handheld wireless microphone singer performing on stage warm lights",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/362e02d58c09.jpg",
+      "caption": "",
+      "source": "Amazon.com",
+      "original_width": "1500px",
+      "original_height": "1500px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f72c66928f01.jpg",
+      "caption": "",
+      "source": "Phenyx Pro",
+      "original_width": "1600px",
+      "original_height": "1600px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/17dae7d06100.jpg",
+      "caption": "",
+      "source": "Vintage King",
+      "original_width": "1280px",
+      "original_height": "720px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c17ba67ffe71.jpg",
+      "caption": "",
+      "source": "Monoprice.com",
+      "original_width": "1200px",
+      "original_height": "900px"
+    }
+  ]
+}

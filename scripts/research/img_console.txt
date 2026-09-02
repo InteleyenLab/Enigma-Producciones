@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "digital audio mixing console sound engineer faders live event"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "digital audio mixing console sound engineer faders live event",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/22b8564bd237.jpg",
+      "caption": "",
+      "source": "Alamy",
+      "original_width": "1300px",
+      "original_height": "956px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/30b1246af517.jpg",
+      "caption": "",
+      "source": "EMI Audio",
+      "original_width": "1280px",
+      "original_height": "1280px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fb334041a711.jpg",
+      "caption": "",
+      "source": "Waves Audio",
+      "original_width": "1946px",
+      "original_height": "1316px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/75bd5c3232ab.jpg",
+      "caption": "",
+      "source": "eBay",
+      "original_width": "1200px",
+      "original_height": "900px"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "singer holding microphone on stage spotlight performance silhouette"
+✅ Got 5 images
+{
+  "success": true,
+  "query": "singer holding microphone on stage spotlight performance silhouette",
+  "count": 5,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b455e17ec9e1.jpg",
+      "caption": "",
+      "source": "Alamy",
+      "original_width": "867px",
+      "original_height": "1390px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f8f6d97d7205.jpg",
+      "caption": "",
+      "source": "Dreamstime.com",
+      "original_width": "1600px",
+      "original_height": "1690px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0e1bb59b844a.jpeg",
+      "caption": "",
+      "source": "Pexels",
+      "original_width": "1556px",
+      "original_height": "2766px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9822264966b0.jpg",
+      "caption": "",
+      "source": "Alamy",
+      "original_width": "1300px",
+      "original_height": "956px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bc2a68b8a463.jpg",
+      "caption": "",
+      "source": "PresentationGO",
+      "original_width": "1285px",
+      "original_height": "720px"
+    }
+  ]
+}

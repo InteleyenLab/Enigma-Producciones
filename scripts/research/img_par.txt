@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "golden LED uplighting wash on wall elegant wedding reception"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "golden LED uplighting wash on wall elegant wedding reception",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3091ea6b8f69.jpeg",
+      "caption": "",
+      "source": "PartySlate",
+      "original_width": "1500px",
+      "original_height": "1001px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/767cf0d33db4.jpeg",
+      "caption": "",
+      "source": "Millennium Center",
+      "original_width": "1920px",
+      "original_height": "1280px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/22eb5a664042.jpg",
+      "caption": "",
+      "source": "eFavormart",
+      "original_width": "1500px",
+      "original_height": "1000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/afb3389a742e.png",
+      "caption": "",
+      "source": "EventWorks",
+      "original_width": "1600px",
+      "original_height": "900px"
+    }
+  ]
+}

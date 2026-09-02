@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "haze atmospheric light beams concert show stage"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "haze atmospheric light beams concert show stage",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b5eb234775e6.jpg",
+      "caption": "",
+      "source": "UKING",
+      "original_width": "1376px",
+      "original_height": "768px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f8dc0277ae69.jpg",
+      "caption": "",
+      "source": "NewFeellight",
+      "original_width": "1672px",
+      "original_height": "941px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/443838ce02d2.jpg",
+      "caption": "",
+      "source": "Starshine Lights",
+      "original_width": "1360px",
+      "original_height": "663px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cd528eff54a4.jpg",
+      "caption": "",
+      "source": "SHEHDS",
+      "original_width": "1200px",
+      "original_height": "802px"
+    }
+  ]
+}

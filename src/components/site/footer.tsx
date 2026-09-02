@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Instagram, MessageCircle, Phone, Globe } from "lucide-react";
 import { useLang } from "@/components/lang-provider";
 import { SITE, waLink } from "@/lib/site-config";
+import { SERVICES, pick } from "@/lib/services-data";
 import { AdminDialog } from "@/components/site/admin-dialog";
 
 export function SiteFooter() {
   const { t, lang } = useLang();
-
-  const go = (sel: string) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <footer className="mt-auto border-t border-gold/15 bg-[#080706]">
@@ -17,81 +17,96 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-4">
           {/* Marca */}
           <div className="md:col-span-2">
-            <div className="flex items-center gap-3">
-              <span className="relative w-11 h-11">
+            <Link href="/" className="flex items-center gap-3">
+              <span className="relative h-11 w-11">
                 <Image src="/images/logo-e.png" alt="ENIGMA logo" fill className="object-contain" sizes="44px" />
               </span>
               <span className="leading-tight">
-                <span className="block font-display text-xl tracking-[0.22em] font-semibold">ENIGMA</span>
-                <span className="block text-[10px] tracking-[0.3em] text-gold/80 uppercase">Producciones</span>
+                <span className="block font-display text-xl font-semibold tracking-[0.22em]">ENIGMA</span>
+                <span className="block text-[10px] uppercase tracking-[0.3em] text-gold/80">Producciones</span>
               </span>
-            </div>
-            <p className="mt-4 text-sm text-foreground/60 max-w-sm leading-relaxed">{t.footer.tagline}</p>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-foreground/60">{t.footer.tagline}</p>
             <div className="mt-5 flex items-center gap-3">
               <a
                 href={waLink(lang === "es" ? "¡Hola ENIGMA!" : "Hi ENIGMA!")}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="h-10 w-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-[#0b0a08] transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
               >
-                <MessageCircle className="w-4.5 h-4.5" aria-hidden />
+                <MessageCircle className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href={SITE.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="h-10 w-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-[#0b0a08] transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
               >
-                <Instagram className="w-4.5 h-4.5" aria-hidden />
+                <Instagram className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href={`tel:${SITE.phoneRaw}`}
                 aria-label={SITE.phone}
-                className="h-10 w-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-[#0b0a08] transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
               >
-                <Phone className="w-4.5 h-4.5" aria-hidden />
+                <Phone className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href={`https://${SITE.website}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={SITE.website}
-                className="h-10 w-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-[#0b0a08] transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-[#0b0a08]"
               >
-                <Globe className="w-4.5 h-4.5" aria-hidden />
+                <Globe className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>
 
           {/* Navegación */}
           <nav aria-label={t.footer.nav}>
-            <h4 className="text-xs uppercase tracking-[0.25em] text-gold">{t.footer.nav}</h4>
+            <h4 className="text-xs uppercase tracking-[0.25em] text-gold">{t.footer.explore}</h4>
             <ul className="mt-4 space-y-2.5 text-sm">
-              <li><button onClick={() => go("#servicios")} className="text-foreground/65 hover:text-gold transition-colors">{t.nav.services}</button></li>
-              <li><button onClick={() => go("#galeria")} className="text-foreground/65 hover:text-gold transition-colors">{t.nav.gallery}</button></li>
-              <li><button onClick={() => go("#cotiza")} className="text-foreground/65 hover:text-gold transition-colors">{t.nav.quoter}</button></li>
-              <li><button onClick={() => go("#contacto")} className="text-foreground/65 hover:text-gold transition-colors">{t.nav.contact}</button></li>
+              {[
+                { href: "/", label: t.nav.home },
+                { href: "/servicios", label: t.nav.services },
+                { href: "/galeria", label: t.nav.gallery },
+                { href: "/nosotros", label: t.nav.about },
+                { href: "/cotizador", label: t.nav.quoter },
+                { href: "/contacto", label: t.nav.contact },
+              ].map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className="text-foreground/65 transition-colors hover:text-gold">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
 
-          {/* Contacto */}
+          {/* Servicios + contacto */}
           <div>
-            <h4 className="text-xs uppercase tracking-[0.25em] text-gold">{t.footer.contact}</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-foreground/65">
-              <li>{SITE.phone}</li>
-              <li>@{SITE.instagram}</li>
-              <li>{SITE.website}</li>
-              <li>{SITE.city}, {SITE.country}</li>
+            <h4 className="text-xs uppercase tracking-[0.25em] text-gold">{t.footer.services}</h4>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {SERVICES.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/servicios/${s.slug}`} className="text-foreground/65 transition-colors hover:text-gold">
+                    {pick(s.name, lang)}
+                  </Link>
+                </li>
+              ))}
             </ul>
+            <p className="mt-4 text-xs text-foreground/45">{SITE.phone}</p>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-gold/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-gold/10 pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
             © 2026 ENIGMA Producciones · {t.footer.rights}
           </p>
+          <p className="text-xs text-muted-foreground">{t.footer.madeIn}</p>
           <AdminDialog />
         </div>
       </div>

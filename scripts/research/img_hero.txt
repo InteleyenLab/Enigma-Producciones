@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "elegant luxury wedding reception ballroom golden warm lights celebration night wide view"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "elegant luxury wedding reception ballroom golden warm lights celebration night wide view",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/325c6d0e28fa.jpg",
+      "caption": "",
+      "source": "Luciens Manor",
+      "original_width": "2000px",
+      "original_height": "1331px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4f043bf161a7.jpg",
+      "caption": "",
+      "source": "The Knot",
+      "original_width": "768px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e6291371a888.jpg",
+      "caption": "",
+      "source": "Tagvenue",
+      "original_width": "1920px",
+      "original_height": "1080px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/09d33d52b7d3.jpg",
+      "caption": "",
+      "source": "Dreamstime.com",
+      "original_width": "1600px",
+      "original_height": "987px"
+    }
+  ]
+}

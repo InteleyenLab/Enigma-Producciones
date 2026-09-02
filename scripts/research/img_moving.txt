@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "moving head beam lights concert stage lighting rig dark background"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "moving head beam lights concert stage lighting rig dark background",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/50d2e217764b.jpg",
+      "caption": "",
+      "source": "Betopper",
+      "original_width": "1500px",
+      "original_height": "750px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ac965ce38333.jpg",
+      "caption": "",
+      "source": "eBay",
+      "original_width": "1000px",
+      "original_height": "1000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/16dbdd3bbe92.jpg",
+      "caption": "",
+      "source": "Gear4music",
+      "original_width": "1330px",
+      "original_height": "665px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c8876d2ae52c.jpg",
+      "caption": "",
+      "source": "eBay",
+      "original_width": "1200px",
+      "original_height": "1200px"
+    }
+  ]
+}

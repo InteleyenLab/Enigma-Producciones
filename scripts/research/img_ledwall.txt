@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "large LED video wall screen concert stage backdrop bright visuals"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "large LED video wall screen concert stage backdrop bright visuals",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/303fbcc72413.jpg",
+      "caption": "",
+      "source": "LedInCloud",
+      "original_width": "1920px",
+      "original_height": "500px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9b59f8ed30e5.jpg",
+      "caption": "",
+      "source": "EagerLED",
+      "original_width": "1280px",
+      "original_height": "768px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/67283bfd51f2.jpg",
+      "caption": "",
+      "source": "chipshow",
+      "original_width": "1500px",
+      "original_height": "1125px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f28fc6356f9e.png",
+      "caption": "",
+      "source": "Pro Audio Visual",
+      "original_width": "1884px",
+      "original_height": "1420px"
+    }
+  ]
+}
