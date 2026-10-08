@@ -3,23 +3,22 @@ import { requireSession } from "@/lib/interno-auth";
 import { PanelTopbar } from "@/components/interno/panel-topbar";
 import { QuotesTable } from "@/components/interno/quotes-table";
 import type { QuoteRow } from "@/components/interno/quote-row";
+import { loadSettings } from "@/lib/interno-settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function PanelPage() {
   await requireSession();
 
-  let quotes: QuoteRow[] = [];
-  try {
-    const rows = await db.quote.findMany({ orderBy: [{ number: "desc" }] });
-    quotes = rows.map((q) => ({
-      ...q,
-      createdAt: q.createdAt.toISOString(),
-      updatedAt: q.updatedAt.toISOString(),
-    }));
-  } catch (e) {
-    console.error("Panel: error cargando cotizaciones", e);
-  }
+  const [rows, settings] = await Promise.all([
+    db.quote.findMany({ orderBy: [{ number: "desc" }] }).catch(() => []),
+    loadSettings(),
+  ]);
+  const quotes: QuoteRow[] = rows.map((q) => ({
+    ...q,
+    createdAt: q.createdAt.toISOString(),
+    updatedAt: q.updatedAt.toISOString(),
+  }));
 
   return (
     <>
@@ -35,7 +34,7 @@ export default async function PanelPage() {
             </p>
           </div>
         </div>
-        <QuotesTable quotes={quotes} />
+        <QuotesTable quotes={quotes} ivaRate={settings.ivaRate} />
       </main>
     </>
   );

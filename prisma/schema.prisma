@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Cotizaciones / solicitudes de clientes
+// Cotizaciones / solicitudes de clientes (sitio público)
 model Lead {
   id        String   @id @default(cuid())
   name      String
@@ -40,18 +40,44 @@ model GalleryItem {
 // Cotizaciones internas de la empresa (app privada /interno)
 model Quote {
   id          String   @id @default(cuid())
-  number      Int      @unique // número consecutivo de cotización
+  number      Int      @unique // número consecutivo (arranca en 1586)
+  clientCode  String   @default("") // identificador automático de cliente (CL-0001)
   clientName  String
   clientPhone String?
-  eventType   String?  // bodas | quinceaneras | grados | corporativos | otros
+  clientEmail String?
+  eventType   String?  // Bodas | XV Años | Grados | Corporativos | Otros
   eventDate   String   // texto visible: "19 de diciembre 2026"
   venue       String   // lugar del evento
-  serviceName String   @default("Sonido e Iluminación") // subtítulo del encabezado
-  items       String   @default("[]") // JSON: [{category, description, qty, unitPrice}]
-  extras      String   @default("[]") // JSON: adicionales (misma forma)
+  issueDate   String   // fecha/hora de expedición (texto es-CO, hora Bogotá)
+  dueDate     String?  // fecha de expiración de la cotización (texto es-CO)
+  items       String   @default("[]") // JSON: [{categoryKey, itemName, description, qty, unitPrice}]
+  extras      String   @default("[]") // JSON: adicionales (misma forma, hoja 2 del PDF)
   terms       String?  // términos y condiciones (bullets separados por \n)
   notes       String?  // notas internas (no salen en el PDF)
   status      String   @default("borrador") // borrador | enviada | aprobada | rechazada
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// Inventario de equipos de la empresa (categorías desplegables del cotizador)
+model InventoryItem {
+  id          String   @id @default(cuid())
+  category    String // clave de categoría (ilum-ambiental, sonido-profesional, …)
+  name        String // nombre del ítem que se despliega
+  description String   @default("") // descripción sugerida para la propuesta
+  unitPrice   Float    @default(0) // precio unitario sugerido (0 = por definir)
+  unit        String   @default("unidad")
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+// Configuración editable del cotizador (términos, IVA, validez, datos de empresa)
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

@@ -2,12 +2,15 @@
 export interface QuoteRow {
   id: string;
   number: number;
+  clientCode: string;
   clientName: string;
   clientPhone: string | null;
+  clientEmail: string | null;
   eventType: string | null;
   eventDate: string;
   venue: string;
-  serviceName: string;
+  issueDate: string;
+  dueDate: string | null;
   items: string; // JSON
   extras: string; // JSON
   terms: string | null;

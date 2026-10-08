@@ -1,25 +1,12 @@
-// Tipos, cálculos y datos fijos de la app interna de cotizaciones ENIGMA.
+// Tipos, cálculos y datos de la app interna de cotizaciones ENIGMA.
+// v1.0 optimizada: ítems con categoría + inventario, fechas Bogotá, numeración #1586.
 
 export interface QuoteItem {
-  category: string; // categoría agrupadora (opcional; se fusiona en el PDF)
-  description: string;
+  categoryKey: string; // clave de la categoría de inventario
+  itemName: string; // nombre del ítem (del inventario o libre)
+  description: string; // descripción en la propuesta
   qty: number;
   unitPrice: number;
-}
-
-export interface QuoteData {
-  number: number;
-  clientName: string;
-  clientPhone: string;
-  eventType: string;
-  eventDate: string;
-  venue: string;
-  serviceName: string;
-  items: QuoteItem[];
-  extras: QuoteItem[];
-  terms: string;
-  notes: string;
-  status: QuoteStatus;
 }
 
 export type QuoteStatus = "borrador" | "enviada" | "aprobada" | "rechazada";
@@ -35,6 +22,14 @@ export function statusMeta(s: string) {
   return QUOTE_STATUSES.find((x) => x.value === s) ?? QUOTE_STATUSES[0];
 }
 
+/** Primer número consecutivo de cotización (configurado por el usuario). */
+export const QUOTE_NUMBER_START = 1586;
+
+/** Etiqueta del número: #1586 */
+export function quoteNumberLabel(n: number): string {
+  return `#${String(n).padStart(4, "0")}`;
+}
+
 /** Parsea los ítems guardados como JSON en la BD. */
 export function parseItems(json: string): QuoteItem[] {
   try {
@@ -43,7 +38,8 @@ export function parseItems(json: string): QuoteItem[] {
     return arr
       .filter((x) => x && typeof x === "object")
       .map((x) => ({
-        category: typeof x.category === "string" ? x.category : "",
+        categoryKey: typeof x.categoryKey === "string" ? x.categoryKey : typeof x.category === "string" ? x.category : "",
+        itemName: typeof x.itemName === "string" ? x.itemName : "",
         description: typeof x.description === "string" ? x.description : "",
         qty: Number(x.qty) > 0 ? Number(x.qty) : 1,
         unitPrice: Number(x.unitPrice) >= 0 ? Number(x.unitPrice) : 0,
@@ -57,9 +53,11 @@ export function rowSubtotal(item: QuoteItem): number {
   return Math.round(item.qty * item.unitPrice);
 }
 
-export function quoteTotals(items: QuoteItem[]) {
+/** Totales con IVA discriminado (tarifa configurable, defecto 19%). */
+export function quoteTotals(items: QuoteItem[], ivaRate = 19) {
+  const rate = Math.max(0, ivaRate) / 100;
   const subtotal = items.reduce((acc, it) => acc + rowSubtotal(it), 0);
-  const iva = Math.round(subtotal * 0.19);
+  const iva = Math.round(subtotal * rate);
   return { subtotal, iva, total: subtotal + iva };
 }
 
@@ -68,43 +66,102 @@ export function cop(n: number): string {
   return new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(Math.round(n));
 }
 
-/** Fecha larga en español para el encabezado del PDF: "Cartagena, 13 de agosto de 2026". */
-export function todayLong(): string {
-  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+// ─── Fechas en hora de Colombia (America/Bogota) ────────────────────────────
+
+/** Fecha larga con hora en vivo: "9 de octubre de 2026, 3:45 p. m." */
+export function bogotaNowLong(): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date());
 }
 
-/** Términos y condiciones estándar de ENIGMA (editable por cotización). */
-export const DEFAULT_TERMS = [
-  "La propuesta se hará efectiva al cancelar el 30% inicial del valor total. El otro 70% se recibirá 7 días antes del evento.",
-  "Esta propuesta tiene validez de 15 días a partir de la fecha.",
-  "La cena de staff deberá ser suministrada por el contratante.",
-  "La propuesta cubre 8 horas de servicio.",
-  "Se requiere de un día previo de Montaje.",
-].join("\n");
+/** Fecha larga sin hora: "19 de diciembre de 2026" (para expiración). */
+export function bogotaDateLong(d: Date = new Date()): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}
 
-/** Pie de firma del PDF (ADN ENIGMA — datos del gerente). */
-export const SIGNATURE = {
-  name: "Carlos Antonio Puello Castellón",
-  role: "Gerente Enigma Producciones",
-  email: "Enigmaproduccionescartagena@hotmail.com",
-  phones: "3205351642-6565010-6530298",
-  city: "Cartagena – Colombia",
-  website: "www.enigmaproducciones.com",
-};
+/** Fecha corta: "19 dic 2026" (para listas). */
+export function bogotaDateShort(d: Date = new Date()): string {
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+}
 
-/** Sugerencias de categorías frecuentes (para el editor). */
-export const CATEGORY_SUGGESTIONS = [
-  "Sonido DJ",
-  "Sonido para cena",
-  "Dj Booth",
-  "Ambientación led",
-  "Iluminación escenario",
-  "Estructura",
-  "Efectos",
-  "Transporte",
-  "Logística",
-  "Energía",
-  "Dj",
+/** Fecha de expiración: hoy + N días (solo fecha). */
+export function expiryFromDays(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + Math.max(0, Math.round(days)));
+  return bogotaDateLong(d);
+}
+
+/** "Cartagena, 9 de octubre de 2026" para el PDF. */
+export function issueCityLine(city = "Cartagena"): string {
+  return `${city}, ${bogotaDateLong()}`;
+}
+
+// ─── Categorías del inventario (desplegables en cascada) ────────────────────
+
+export const INVENTORY_CATEGORIES: { key: string; label: string }[] = [
+  { key: "ilum-ambiental", label: "Iluminación ambiental" },
+  { key: "ilum-escenario", label: "Iluminación de escenario" },
+  { key: "sonido-profesional", label: "Sonido profesional" },
+  { key: "sonido-ambiental", label: "Sonido ambiental" },
+  { key: "dj-booth", label: "DJ Booth" },
+  { key: "estructuras", label: "Estructuras" },
+  { key: "efectos", label: "Efectos especiales" },
+  { key: "pantallas-led", label: "Pantallas LED" },
+  { key: "tarimas", label: "Tarimas y plataformas" },
+  { key: "backdrop", label: "Backdrop y cortinas" },
+  { key: "pistas", label: "Pistas de baile y pasarela" },
+  { key: "energia", label: "Energía" },
+  { key: "monitoreo", label: "Monitoreo e in-ear" },
+  { key: "otros", label: "Otros" },
 ];
+
+export function categoryLabel(key: string): string {
+  return INVENTORY_CATEGORIES.find((c) => c.key === key)?.label ?? key;
+}
+
+/** Entrada de inventario que recibe el editor (desde la BD). */
+export interface InventoryEntry {
+  id: string;
+  category: string;
+  name: string;
+  description: string;
+  unitPrice: number;
+  unit: string;
+  active: boolean;
+  order: number;
+}
+
+/** Configuración del cotizador que recibe el editor / PDF. */
+export interface CotizadorSettings {
+  ivaRate: number;
+  validityDays: number;
+  termsDefault: string;
+  company: {
+    name: string;
+    manager: string;
+    role: string;
+    phone: string;
+    email: string;
+    web: string;
+    city: string;
+  };
+}
 
 export const EVENT_TYPES = ["Bodas", "XV Años", "Grados", "Corporativos", "Otros"];

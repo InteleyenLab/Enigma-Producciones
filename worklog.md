@@ -253,3 +253,27 @@ Stage Summary:
 - DOS COTIZADORES CLAROS: (1) el público de clientes en /cotizador (QuoterPro, leads) — 100% intacto y accesible desde hero, CTA, servicios, footer y menú móvil; (2) el privado de la empresa en /interno — accesible con el botón "Iniciar sesión" de la esquina superior derecha desde cualquier dispositivo.
 - Credenciales privadas (en .env): usuario "enigma", contraseña "EnigmaCotizas2026" — sesiones de 7 días; el botón se convierte en "Cotizador privado" mientras la sesión esté activa.
 - Base lista para la iteración "180 grados" del cotizador privado.
+
+---
+Task ID: 14
+Agent: Super Z (main)
+Task: Optimización 180° del cotizador interno v1.0 (10 requerimientos del usuario)
+
+Work Log:
+- BD: Quote reescrito (clientCode, clientEmail, issueDate, dueDate; sin serviceName) + modelos InventoryItem y AppSetting; db push (reset de cotizaciones) y re-seed de galería (18 fotos). scripts/seed-interno.ts: 67 equipos en 14 categorías + 10 configuraciones.
+- Login /interno: logo ahora es link a la página principal; eliminadas las frases "Este espacio no está indexado…" y "Acceso privado de la empresa."; quedó solo "Ingresa tus credenciales para gestionar cotizaciones."
+- Numeración: QUOTE_NUMBER_START=1586; next = max(1586, max+1). Probado: primera #1586, duplicado #1587. Códigos de cliente automáticos CL-0001 (mismo teléfono reutiliza código).
+- Fechas: expedición automática en vivo (bogotaNowLong, reloj cada 1 s, hora Colombia) fijada al crear; expiración auto = hoy + validez configurada (15 días) y editable. En edición la expedición no cambia.
+- Editor nuevo (quote-editor.tsx): bloque Cliente y evento con los 9 datos pedidos; ítems con CATEGORÍA→ÍTEM desplegables en cascada desde el inventario (activa "Otro… escribir a mano" con vuelta atrás), descripción y precio se prellenan del inventario; columnas Categoría/Ítem/Cant/Descripción/V.Unitario/Subtotal; adicionales en sección aparte (hoja 2); términos prellenados desde configuración; totales vivos con IVA discriminado (tarifa configurable).
+- APIs nuevas: /api/interno/inventory (GET/POST), /api/interno/inventory/[id] (PUT/DELETE), /api/interno/settings (GET/PUT); quotes POST acepta duplicateOf; PUT ya no toca expedición.
+- Panel: tabla con N.º #1586, código cliente, expedición y botón DUPLICAR; topbar con botón Configuración ⚙.
+- Config (/interno/panel/config): 3 pestañas — Inventario (CRUD por categoría con acordeones: editar nombre/descripción/precio/unidad/activo, agregar, eliminar), Términos por defecto, General (IVA %, validez días, datos de empresa para el pie del PDF).
+- PDF nuevo diseño moderno: banda negra + cinta dorada, logo invertido visible, COTIZACIÓN #1586 grande en dorado, caja Expedida/Expira/Cliente, tarjeta Cliente y evento, tabla con encabezado negro y categorías en dorado, totales con IVA discriminado y TOTAL en bloque negro; hoja 2 = Adicionales (tabla+totales) + Términos (viñetas diamante doradas) + contacto + firma gerente; marca de agua y "ENIGMA PRODUCCIONES".
+- FIX QA: logo blanco invisible sobre hoja blanca → invert grayscale en encabezados; cliente Prisma obsoleto tras db push → reinicio dev server; artefacto del tool de test (select/fill en lote no disparaba onChange de React 19 — verificado con eventos nativos que el form SÍ responde; en navegador real no ocurre).
+- Limpieza: cotizaciones de prueba #1586/#1587 eliminadas → la primera cotización real del usuario será #1586.
+- QA: login→nueva→#1586+CL-0001+fechas correctas; cascada de categorías OK; totales 5.700.000+IVA=6.783.000 y adicionales 2.380.000 con IVA → total general 9.163.000; PDF 2 hojas verificado por DOM y capturas; config CRUD (agregar Par LED plug & play, editar precio 42.000, términos, general) OK; duplicar → #1587 OK; móvil sin scroll horizontal; lint+tsc limpios; sitio público intacto (/, /cotizador, /api/gallery = 200).
+
+Stage Summary:
+- Cotizador interno v1.0 completo: login limpio con logo a la web, numeración desde #1586, expedición en vivo hora Colombia, 9 datos de cliente/evento, inventario de 67 equipos en 14 categorías con desplegables en cascada, adicionales y términos en hoja 2 del PDF, configuración total (inventario/términos/IVA/validez/empresa) y duplicación de cotizaciones.
+- Pendientes marcados en el inventario como "(por confirmar)": potencia bajos AudioCenter, marca procesador BX100, referencia monitores Yorkville, referencia planta Fender.
+- Ideas sugeridas para próxima iteración: registro de clientes, envío WhatsApp/email del PDF, historial de versiones, prefijo de numeración configurable.
