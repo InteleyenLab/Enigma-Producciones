@@ -235,3 +235,21 @@ Stage Summary:
 - Credenciales privadas en .env: usuario "enigma", contraseña "EnigmaCotizas2026" (cambiables sin tocar código; en producción mover a variables de entorno del servidor).
 - El sitio público NO fue modificado (verificado con capturas y checks HTTP).
 - Base lista para la fase "180 grados": catálogo de equipos con precios, plantillas de paquetes, numeración configurable, logo/encabezados editables, más datos del cliente, historial de versiones, envío por WhatsApp/email.
+
+---
+Task ID: 13
+Agent: Super Z (main)
+Task: Acceso al cotizador privado desde la página pública — botón "Iniciar sesión" en el header (reemplaza al botón COTIZA de la esquina superior derecha); cotizador público de clientes se mantiene intacto
+
+Work Log:
+- header.tsx: el botón CTA superior derecha ya NO es "Cotiza" (ese sigue disponible para clientes en hero/CTA/footer/servicios/menú móvil); ahora es botón de INICIO DE SESIÓN → /interno (LogIn icon, dorado sólido).
+- Botón inteligente: al montar consulta GET /api/interno/session (nueva ruta, sin exponer datos); si hay sesión activa muestra "Cotizador privado" (LockKeyhole, outline) → /interno/panel; si no, "Iniciar sesión" → /interno.
+- Menú móvil: añadido acceso "Iniciar sesión"/"Cotizador privado" (border-gold) debajo de los enlaces; el ítem público "Cotiza" → /cotizador se mantiene.
+- i18n.ts: claves nav.login ("Iniciar sesión"/"Log in") y nav.privatePanel ("Cotizador privado"/"Private quoter") en ES y EN.
+- QA agent-browser: / muestra "Iniciar sesión" (dorado) arriba a la derecha → clic lleva a /interno; credenciales incorrectas rechazadas ("Credenciales incorrectas"); enigma/EnigmaCotizas2026 → /interno/panel (cotización #001 visible); de vuelta en / el botón cambia a "Cotizador privado"; hero "Cotiza tu evento" → /cotizador con QuoterPro de 5 pasos intacto; móvil 390x844 menú muestra COTIZA (público) y COTIZADOR PRIVADO (login); consola sin errores (solo warnings preexistentes). Capturas: qa-header-login.png, qa-header-panel-privado.png, qa-movil-menu-login.png.
+- lint limpio; tsc limpio en src; sitio público sin más cambios (solo header.tsx + i18n.ts + nueva API session).
+
+Stage Summary:
+- DOS COTIZADORES CLAROS: (1) el público de clientes en /cotizador (QuoterPro, leads) — 100% intacto y accesible desde hero, CTA, servicios, footer y menú móvil; (2) el privado de la empresa en /interno — accesible con el botón "Iniciar sesión" de la esquina superior derecha desde cualquier dispositivo.
+- Credenciales privadas (en .env): usuario "enigma", contraseña "EnigmaCotizas2026" — sesiones de 7 días; el botón se convierte en "Cotizador privado" mientras la sesión esté activa.
+- Base lista para la iteración "180 grados" del cotizador privado.

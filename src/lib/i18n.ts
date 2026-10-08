@@ -10,6 +10,8 @@ export const dict = {
       quoter: "Cotiza",
       contact: "Contacto",
       cta: "Cotiza tu evento",
+      login: "Iniciar sesión",
+      privatePanel: "Cotizador privado",
     },
     hero: {
       badge: "Producción de eventos · Cartagena, Colombia",
@@ -348,6 +350,8 @@ export const dict = {
       quoter: "Get a quote",
       contact: "Contact",
       cta: "Quote your event",
+      login: "Log in",
+      privatePanel: "Private quoter",
     },
     hero: {
       badge: "Event production · Cartagena, Colombia",

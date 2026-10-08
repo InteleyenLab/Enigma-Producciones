@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Languages, MessageCircle } from "lucide-react";
+import { Menu, Languages, MessageCircle, LogIn, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useLang } from "@/components/lang-provider";
@@ -17,7 +17,22 @@ export function SiteHeader() {
   const { lang, t, setLang } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [sessionOk, setSessionOk] = useState(false);
   const pathname = usePathname();
+
+  // ¿Hay sesión activa del cotizador privado? (botón inteligente)
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/interno/session", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { authenticated: false }))
+      .then((d) => {
+        if (alive) setSessionOk(Boolean(d?.authenticated));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -100,14 +115,23 @@ export function SiteHeader() {
             {lang === "es" ? "ES" : "EN"}
           </button>
 
-          {/* CTA Cotizador desktop */}
+          {/* Acceso Cotizador privado (login) — botón superior derecha */}
           <Button
             asChild
-            className="hidden h-9 rounded-full bg-gold px-4 text-sm font-semibold text-ink hover:bg-gold-light md:inline-flex"
+            className={cn(
+              "hidden h-9 rounded-full px-4 text-sm font-semibold md:inline-flex",
+              sessionOk
+                ? "border border-gold/50 bg-transparent text-gold hover:bg-gold/10"
+                : "bg-gold text-ink hover:bg-gold-light"
+            )}
           >
-            <Link href="/cotizador">
-              <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
-              {t.nav.quoter}
+            <Link href={sessionOk ? "/interno/panel" : "/interno"}>
+              {sessionOk ? (
+                <LockKeyhole className="mr-1.5 h-4 w-4" aria-hidden />
+              ) : (
+                <LogIn className="mr-1.5 h-4 w-4" aria-hidden />
+              )}
+              {sessionOk ? t.nav.privatePanel : t.nav.login}
             </Link>
           </Button>
 
@@ -133,6 +157,18 @@ export function SiteHeader() {
                     {n.label}
                   </Link>
                 ))}
+                {/* Acceso cotizador privado (login) — también en móvil */}
+                <Link
+                  href={sessionOk ? "/interno/panel" : "/interno"}
+                  className="mt-3 flex items-center gap-2 rounded-md border border-gold/25 px-3 py-3 text-sm uppercase tracking-wide text-gold transition-colors hover:bg-gold/5"
+                >
+                  {sessionOk ? (
+                    <LockKeyhole className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <LogIn className="h-4 w-4" aria-hidden />
+                  )}
+                  {sessionOk ? t.nav.privatePanel : t.nav.login}
+                </Link>
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <ThemeToggle withLabel />
                   <button
