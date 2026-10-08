@@ -36,3 +36,22 @@ model GalleryItem {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 }
+
+// Cotizaciones internas de la empresa (app privada /interno)
+model Quote {
+  id          String   @id @default(cuid())
+  number      Int      @unique // número consecutivo de cotización
+  clientName  String
+  clientPhone String?
+  eventType   String?  // bodas | quinceaneras | grados | corporativos | otros
+  eventDate   String   // texto visible: "19 de diciembre 2026"
+  venue       String   // lugar del evento
+  serviceName String   @default("Sonido e Iluminación") // subtítulo del encabezado
+  items       String   @default("[]") // JSON: [{category, description, qty, unitPrice}]
+  extras      String   @default("[]") // JSON: adicionales (misma forma)
+  terms       String?  // términos y condiciones (bullets separados por \n)
+  notes       String?  // notas internas (no salen en el PDF)
+  status      String   @default("borrador") // borrador | enviada | aprobada | rechazada
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

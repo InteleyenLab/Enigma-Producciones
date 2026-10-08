@@ -214,3 +214,24 @@ Stage Summary:
 - El sitio ya NO tiene panel de administración: sin botón de acceso, sin login, sin CRUD de servicios/galería/cotizaciones, sin modelo Service en la BD.
 - Lo que queda funcional: sitio bilingüe ES/EN multi-página, tema claro/oscuro, galería desde BD (solo lectura vía /api/gallery GET), cotizador y contacto guardan leads en BD vía /api/leads POST (revisables solo leyendo la BD directamente: sqlite/Prisma Studio).
 - Los servicios viven 100% en src/lib/services-data.ts (estático); la galería en la tabla GalleryItem.
+
+---
+Task ID: 12
+Agent: Super Z (main)
+Task: App interna privada de cotizaciones (fase base) con login privado y PDF
+
+Work Log:
+- INCIDENCIA RESUELTA: al reiniciar el sandbox, el init restauró un snapshot antiguo que hizo reaparecer archivos del editor/panel (src/app/editor, components/editor, content-provider, APIs content/animations/ai/admin/services, libs anim-*, admin-auth, componentes single-page muertos). Mis archivos editados sobrevivieron. Creado scripts/cleanup-editor-restore.sh (re-ejecutable) y limpieza verificada con grep = 0 rastros. APIs restantes: gallery, interno, leads.
+- BD: model Quote (number consecutivo, cliente, teléfono, tipo evento, eventDate texto, venue, serviceName, items JSON, extras JSON, terms, notes internas, status borrador/enviada/aprobada/rechazada) + db push.
+- AUTH PRIVADA: .env con APP_USER=enigma, APP_PASSWORD=EnigmaCotizas2026 (alfanumérica; la primera con '#' daba problemas de parseo dotenv), APP_SECRET aleatorio. src/lib/interno-auth.ts: verifyCredentials timing-safe, sesión = cookie httpOnly 'enigma_interno_session' con token HMAC-SHA256 + expiración 7 días; requireSession (redirect) y apiSession (401). Página /interno con robots noindex/nofollow verificado.
+- APIs internas: /api/interno/login (POST), /api/interno/logout (POST), /api/interno/quotes (GET/POST, numera automáticamente), /api/interno/quotes/[id] (GET/PUT/DELETE) — todas 401 sin sesión.
+- UI (ADN ENIGMA: #0b0a08 + #c9a227, Playfair/Jost, logo): /interno (login con mostrar/ocultar contraseña y error visible), /interno/panel (tabla desktop + tarjetas móvil, estado chip, acciones editar/PDF/eliminar, empty state), /interno/panel/nueva y /[id] (editor: cliente/evento, ítems con categoría sugerida por datalist, adicionales, términos prellenados con los 5 estándar, notas internas, estado, totales vivos subtotal/IVA 19%/total), /interno/panel/[id]/pdf (A4 210mm×297mm, 2 hojas).
+- PDF (réplica del original): logo invertido a negro + "Sonido e Iluminación", fecha larga "Cartagena, …", saludo, PROPUESTA DE SERVICIO + fecha + lugar, tabla Ítem/Descripción/Cantidad/Valor unitario/Sub total/IVA 19%/Valor Total con celdas de categoría FUSIONADAS (rowSpan) como el original, SUB TOTAL/IVA/TOTAL, banda amarilla "Adicionales", hoja 2 con Términos y condiciones + marca de agua del logo + "ENIGMA PRODUCCIONES", pie de firma Carlos Antonio Puello Castellón + contactos. Botón "Descargar PDF" (PrintButton client component con window.print(); oculta topbar y footer con print:hidden).
+- FIX durante QA: onClick en server component del PDF → extraído a components/interno/print-button.tsx; logo blanco invisible en hoja blanca → clase invert; footer del layout imprimía página 3 → print:hidden; import roto cop/quoteTotals en quotes-table → movidos a @/lib/quote; react-hooks/static-components (ItemsTable/SheetFooter dentro del render) → extraídos fuera del componente.
+- QA agent-browser: login incorrecto rechazado ("Credenciales incorrectas"), login correcto → panel; cotización #001 creada desde la UI con datos del PDF real (Jorge Ricardo, 19 dic 2026, Casa Volcán Punta Canoa; ítems Sonido DJ 2.100.000, Sonido para cena 700.000, Ambientación led 25×60.000, Pin spot 8×50.000; adicional Dj 2.000.000) → subtotal 4.700.000, IVA 893.000, TOTAL 5.593.000 ✓, adicionales 2.380.000 con IVA ✓; PDF generado (2 páginas exactas, texto y layout verificados); panel lista con total 7.973.000 (items+adicionales con IVA); robots meta noindex presente; APIs 401 sin sesión; logout y redirect de /interno/panel sin sesión a /interno ✓; sitio público intacto (/, /galeria, /servicios/sonido, /cotizador, /api/gallery = 200); lint y tsc limpios.
+
+Stage Summary:
+- NUEVA APP INTERNA en /interno (no indexada, no enlazada desde el sitio público): login privado → panel de cotizaciones → crear/editar → PDF imprimible idéntico al formato actual de ENIGMA.
+- Credenciales privadas en .env: usuario "enigma", contraseña "EnigmaCotizas2026" (cambiables sin tocar código; en producción mover a variables de entorno del servidor).
+- El sitio público NO fue modificado (verificado con capturas y checks HTTP).
+- Base lista para la fase "180 grados": catálogo de equipos con precios, plantillas de paquetes, numeración configurable, logo/encabezados editables, más datos del cliente, historial de versiones, envío por WhatsApp/email.
