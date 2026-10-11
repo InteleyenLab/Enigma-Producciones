@@ -277,3 +277,19 @@ Stage Summary:
 - Cotizador interno v1.0 completo: login limpio con logo a la web, numeración desde #1586, expedición en vivo hora Colombia, 9 datos de cliente/evento, inventario de 67 equipos en 14 categorías con desplegables en cascada, adicionales y términos en hoja 2 del PDF, configuración total (inventario/términos/IVA/validez/empresa) y duplicación de cotizaciones.
 - Pendientes marcados en el inventario como "(por confirmar)": potencia bajos AudioCenter, marca procesador BX100, referencia monitores Yorkville, referencia planta Fender.
 - Ideas sugeridas para próxima iteración: registro de clientes, envío WhatsApp/email del PDF, historial de versiones, prefijo de numeración configurable.
+
+---
+Task ID: fix-digitacion-items
+Agent: Super Z (main)
+Task: Corregir bug de digitación en los items de la propuesta — el cursor "se sale" de los campos (descripción, cantidad, valor unitario) al escribir
+
+Work Log:
+- INCIDENCIA DE ENTORNO DETECTADA: el sandbox restauró un snapshot antiguo (post-Task-14). Desaparecieron TODOS los archivos de las rondas PDF 2–6 (src/app/interno/panel/[id]/download/route.ts, src/lib/share.ts, src/app/cotizacion/[token]/, components download-button/description-cell/proposal-table/quote-sheet, scripts/print-quote.mjs, scripts/expand_pdf.py) y las entradas del worklog de esas rondas. Git HEAD (2026-10-11 03:46) tampoco las contiene (nunca se commitearon). El PDF actual está de vuelta en la plantilla v1.0 de 2 hojas. La cotización real #1586 (Jesus del rio moreno, CL-0001, total 2.856.000) SÍ está en la BD y se preservó intacta.
+- CAUSA RAÍZ DEL BUG: ItemsEditor estaba definido DENTRO de QuoteEditor (src/components/interno/quote-editor.tsx). En cada render (cada tecla) React veía una identidad de componente nueva → desmontaba y remontaba toda la tabla de filas → el input perdía el foco tras el primer carácter. Reproducido con agent-browser: teclear "PRUEBA" dejaba solo "P" y document.activeElement pasaba a BODY.
+- FIX: extraídos a nivel de módulo: setRow, removeRow, changeCategory, changeItem (+parámetro inventory) y ItemsEditor (+props inventory/ivaRate); los 2 usos pasan inventory={inventory} ivaRate={ivaRate}. Cirugía con scripts/extract-items-editor.mjs (persistido). Defensivo extra: grid de columnas unificado en constante ROW_COLS con minmax(0,Nfr) para evitar desbordes horizontales en xl angostas (1280–1350 px).
+- QA (agent-browser): teclear real "Prueba de digitacion continua 123" en descripción → valor completo Y foco permanece en el textarea ✓; cantidad "12" y valor "75000" completos ✓; subtotal en vivo 12×75.000=900.000 ✓; sección Adicionales digitación OK ✓; E2E completo: nueva cotización tecleada a mano (cliente/fecha/lugar + item 3×2.100.000) → subtotal 6.300.000 ✓ → guardada como #1587 → recargada con datos persistidos ✓ → eliminada (confirm dialog aceptado) para liberar el número ✓; cotización real #1586 intacta en panel ✓; sin scroll horizontal en móvil 390px ✓; sitio público /, /cotizador, /galeria = 200 ✓; tsc limpio en src (4 errores restantes son de examples/ y skills/, ajenos).
+
+Stage Summary:
+- Bug de digitación RESUELTO de raíz: los campos descripción, cantidad, valor unitario e ítem libre (en Ítems y en Adicionales) ya aceptan escritura continua sin perder el foco. No se tocaron datos reales (prueba E2E creada y eliminada; #1586 intacta).
+- PENDIENTE CRÍTICO reportado al usuario: las rondas PDF 2–6 (oficio 1 página, nombre de archivo con cliente, PDF de texto completo por defecto, /cotizacion/<token>) ya NO están en el código por el restore del sandbox — hay que re-aplicarlas si el usuario las quiere.
+- PENDIENTE Round 7: escala de grises, reducir "Cotización", ampliar logo, inventario de equipos en Word/Excel con especificaciones.

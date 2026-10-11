@@ -66,150 +66,64 @@ const inputCls =
   "w-full rounded-md border border-[var(--line)] bg-[#0f0d09] px-3 py-2 text-sm text-[#f4efe4] placeholder:text-[#f4efe4]/25 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
 const labelCls = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[#f4efe4]/50";
 
-export function QuoteEditor({
-  initial,
+/* Grid de columnas compartido por encabezado y filas. minmax(0, Nfr) permite
+   que las columnas encojan bajo su contenido mínimo y evita desbordes en
+   pantallas xl angostas (1280–1350 px). */
+const ROW_COLS =
+  "xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1.5fr)_58px_minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)_36px]";
+
+function setRow(list: Row[], setList: (v: Row[]) => void, i: number, patch: Partial<Row>) {
+  const next = [...list];
+  next[i] = { ...next[i], ...patch };
+  setList(next);
+}
+
+function removeRow(list: Row[], setList: (v: Row[]) => void, i: number) {
+  const next = list.filter((_, idx) => idx !== i);
+  setList(next.length ? next : [emptyRow()]);
+}
+
+function changeCategory(list: Row[], setList: (v: Row[]) => void, i: number, categoryKey: string) {
+  setRow(list, setList, i, { categoryKey, itemName: "", description: "", unitPrice: 0, free: false });
+}
+
+function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: string, inventory: InventoryEntry[]) {
+  if (invId === "__free__") {
+    setRow(list, setList, i, { free: true, itemName: "", description: "", unitPrice: 0 });
+    return;
+  }
+  const inv = inventory.find((x) => x.id === invId);
+  if (!inv) return;
+  setRow(list, setList, i, {
+    itemName: inv.name,
+    description: inv.description || "",
+    unitPrice: inv.unitPrice > 0 ? inv.unitPrice : 0,
+    free: false,
+  });
+}
+
+// ── Editor de filas (ítems o adicionales) ──
+// IMPORTANTE: este componente vive FUERA de QuoteEditor. Si se define dentro,
+// React lo remonta en cada render (cada tecla) y el cursor "se sale" de los
+// campos de escritura (descripción, cantidad, valor unitario) tras el primer
+// carácter. Fuera del componente, el árbol se conserva y el foco se mantiene.
+function ItemsEditor({
+  title,
+  hint,
+  list,
+  setList,
   inventory,
   ivaRate,
-  validityDays,
-  termsDefault,
+  accent,
 }: {
-  initial: EditorInitial;
+  title: string;
+  hint: string;
+  list: Row[];
+  setList: (v: Row[]) => void;
   inventory: InventoryEntry[];
   ivaRate: number;
-  validityDays: number;
-  termsDefault: string;
+  accent?: boolean;
 }) {
-  const router = useRouter();
-  const { toast } = useToast();
-  const isNew = initial.id === null;
-
-  // ── Cliente y evento ──
-  const [clientName, setClientName] = useState(initial.clientName);
-  const [clientPhone, setClientPhone] = useState(initial.clientPhone);
-  const [clientEmail, setClientEmail] = useState(initial.clientEmail);
-  const [eventType, setEventType] = useState(initial.eventType);
-  const [eventDate, setEventDate] = useState(initial.eventDate);
-  const [venue, setVenue] = useState(initial.venue);
-  const [dueDate, setDueDate] = useState(initial.dueDate || expiryFromDays(validityDays));
-
-  // ── Expedición en tiempo real (hora Colombia) ──
-  const [now, setNow] = useState(() => (isNew ? bogotaNowLong() : initial.issueDateLabel));
-  useEffect(() => {
-    if (!isNew) return;
-    const t = setInterval(() => setNow(bogotaNowLong()), 1000);
-    return () => clearInterval(t);
-  }, [isNew]);
-
-  // ── Ítems / adicionales / condiciones ──
-  const [items, setItems] = useState<Row[]>(toRows(initial.items));
-  const [extras, setExtras] = useState<Row[]>(toRows(initial.extras));
-  const [terms, setTerms] = useState(initial.terms || termsDefault);
-  const [notes, setNotes] = useState(initial.notes);
-  const [status, setStatus] = useState(initial.status);
-  const [saving, setSaving] = useState(false);
-
-  const itemsTotals = useMemo(() => quoteTotals(items, ivaRate), [items, ivaRate]);
-  const extrasTotals = useMemo(() => quoteTotals(extras, ivaRate), [extras, ivaRate]);
-
-  function setRow(list: Row[], setList: (v: Row[]) => void, i: number, patch: Partial<Row>) {
-    const next = [...list];
-    next[i] = { ...next[i], ...patch };
-    setList(next);
-  }
-
-  function removeRow(list: Row[], setList: (v: Row[]) => void, i: number) {
-    const next = list.filter((_, idx) => idx !== i);
-    setList(next.length ? next : [emptyRow()]);
-  }
-
-  function changeCategory(list: Row[], setList: (v: Row[]) => void, i: number, categoryKey: string) {
-    setRow(list, setList, i, { categoryKey, itemName: "", description: "", unitPrice: 0, free: false });
-  }
-
-  function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: string) {
-    if (invId === "__free__") {
-      setRow(list, setList, i, { free: true, itemName: "", description: "", unitPrice: 0 });
-      return;
-    }
-    const inv = inventory.find((x) => x.id === invId);
-    if (!inv) return;
-    setRow(list, setList, i, {
-      itemName: inv.name,
-      description: inv.description || "",
-      unitPrice: inv.unitPrice > 0 ? inv.unitPrice : 0,
-      free: false,
-    });
-  }
-
-  async function save(e?: React.FormEvent) {
-    e?.preventDefault();
-    if (!clientName.trim() || !eventDate.trim() || !venue.trim()) {
-      toast({ title: "Faltan datos", description: "Completa cliente, fecha del evento y lugar.", variant: "destructive" });
-      return;
-    }
-    const cleaned = (list: Row[]): QuoteItem[] =>
-      list
-        .filter((it) => it.itemName.trim() || it.description.trim() || it.unitPrice > 0)
-        .map((it) => ({
-          categoryKey: it.free ? "" : it.categoryKey.trim(),
-          itemName: it.itemName.trim(),
-          description: it.description.trim(),
-          qty: Math.max(1, Math.round(it.qty) || 1),
-          unitPrice: Math.max(0, it.unitPrice),
-        }));
-    const payload = {
-      clientName,
-      clientPhone,
-      clientEmail,
-      eventType,
-      eventDate,
-      venue,
-      dueDate,
-      items: cleaned(items),
-      extras: cleaned(extras),
-      terms,
-      notes,
-      status,
-    };
-    setSaving(true);
-    try {
-      const r = await fetch(isNew ? "/api/interno/quotes" : `/api/interno/quotes/${initial.id}`, {
-        method: isNew ? "POST" : "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        toast({ title: "Error al guardar", description: d.error || "Intenta de nuevo.", variant: "destructive" });
-        return;
-      }
-      toast({
-        title: isNew ? "Cotización creada" : "Cotización guardada",
-        description: `${quoteNumberLabel(d.quote.number)} · ${clientName}`,
-      });
-      if (isNew) router.replace(`/interno/panel/${d.quote.id}`);
-      else router.refresh();
-    } catch {
-      toast({ title: "Error de conexión", description: "No se pudo guardar. Intenta de nuevo.", variant: "destructive" });
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  // ── Editor de filas (ítems o adicionales) ──
-  function ItemsEditor({
-    title,
-    hint,
-    list,
-    setList,
-    accent,
-  }: {
-    title: string;
-    hint: string;
-    list: Row[];
-    setList: (v: Row[]) => void;
-    accent?: boolean;
-  }) {
     return (
       <section className={`rounded-xl border ${accent ? "border-[var(--gold)]/40" : "border-[var(--line)]"} bg-[var(--card)]`}>
         <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
@@ -228,7 +142,7 @@ export function QuoteEditor({
 
         <div className="divide-y divide-[var(--line)]/50">
           {/* Encabezado escritorio */}
-          <div className="hidden gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/40 xl:grid xl:grid-cols-[1.15fr_1.5fr_58px_1.7fr_1fr_1fr_36px]">
+          <div className={`hidden gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/40 xl:grid ${ROW_COLS}`}>
             <span>Categoría</span>
             <span>Ítem</span>
             <span className="text-right">Cant.</span>
@@ -244,7 +158,7 @@ export function QuoteEditor({
             return (
               <div
                 key={i}
-                className="grid gap-2 px-4 py-3 xl:grid-cols-[1.15fr_1.5fr_58px_1.7fr_1fr_1fr_36px] xl:items-start"
+                className={`grid gap-2 px-4 py-3 xl:items-start ${ROW_COLS}`}
               >
                 {/* Categoría (desplegable) */}
                 <div>
@@ -287,7 +201,7 @@ export function QuoteEditor({
                   ) : (
                     <select
                       value=""
-                      onChange={(e) => changeItem(list, setList, i, e.target.value)}
+                      onChange={(e) => changeItem(list, setList, i, e.target.value, inventory)}
                       className={inputCls}
                       disabled={!it.categoryKey}
                       aria-label={`Ítem de la fila ${i + 1}`}
@@ -380,6 +294,106 @@ export function QuoteEditor({
         </div>
       </section>
     );
+}
+
+export function QuoteEditor({
+  initial,
+  inventory,
+  ivaRate,
+  validityDays,
+  termsDefault,
+}: {
+  initial: EditorInitial;
+  inventory: InventoryEntry[];
+  ivaRate: number;
+  validityDays: number;
+  termsDefault: string;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const isNew = initial.id === null;
+
+  // ── Cliente y evento ──
+  const [clientName, setClientName] = useState(initial.clientName);
+  const [clientPhone, setClientPhone] = useState(initial.clientPhone);
+  const [clientEmail, setClientEmail] = useState(initial.clientEmail);
+  const [eventType, setEventType] = useState(initial.eventType);
+  const [eventDate, setEventDate] = useState(initial.eventDate);
+  const [venue, setVenue] = useState(initial.venue);
+  const [dueDate, setDueDate] = useState(initial.dueDate || expiryFromDays(validityDays));
+
+  // ── Expedición en tiempo real (hora Colombia) ──
+  const [now, setNow] = useState(() => (isNew ? bogotaNowLong() : initial.issueDateLabel));
+  useEffect(() => {
+    if (!isNew) return;
+    const t = setInterval(() => setNow(bogotaNowLong()), 1000);
+    return () => clearInterval(t);
+  }, [isNew]);
+
+  // ── Ítems / adicionales / condiciones ──
+  const [items, setItems] = useState<Row[]>(toRows(initial.items));
+  const [extras, setExtras] = useState<Row[]>(toRows(initial.extras));
+  const [terms, setTerms] = useState(initial.terms || termsDefault);
+  const [notes, setNotes] = useState(initial.notes);
+  const [status, setStatus] = useState(initial.status);
+  const [saving, setSaving] = useState(false);
+
+  const itemsTotals = useMemo(() => quoteTotals(items, ivaRate), [items, ivaRate]);
+  const extrasTotals = useMemo(() => quoteTotals(extras, ivaRate), [extras, ivaRate]);
+
+  async function save(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!clientName.trim() || !eventDate.trim() || !venue.trim()) {
+      toast({ title: "Faltan datos", description: "Completa cliente, fecha del evento y lugar.", variant: "destructive" });
+      return;
+    }
+    const cleaned = (list: Row[]): QuoteItem[] =>
+      list
+        .filter((it) => it.itemName.trim() || it.description.trim() || it.unitPrice > 0)
+        .map((it) => ({
+          categoryKey: it.free ? "" : it.categoryKey.trim(),
+          itemName: it.itemName.trim(),
+          description: it.description.trim(),
+          qty: Math.max(1, Math.round(it.qty) || 1),
+          unitPrice: Math.max(0, it.unitPrice),
+        }));
+    const payload = {
+      clientName,
+      clientPhone,
+      clientEmail,
+      eventType,
+      eventDate,
+      venue,
+      dueDate,
+      items: cleaned(items),
+      extras: cleaned(extras),
+      terms,
+      notes,
+      status,
+    };
+    setSaving(true);
+    try {
+      const r = await fetch(isNew ? "/api/interno/quotes" : `/api/interno/quotes/${initial.id}`, {
+        method: isNew ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        toast({ title: "Error al guardar", description: d.error || "Intenta de nuevo.", variant: "destructive" });
+        return;
+      }
+      toast({
+        title: isNew ? "Cotización creada" : "Cotización guardada",
+        description: `${quoteNumberLabel(d.quote.number)} · ${clientName}`,
+      });
+      if (isNew) router.replace(`/interno/panel/${d.quote.id}`);
+      else router.refresh();
+    } catch {
+      toast({ title: "Error de conexión", description: "No se pudo guardar. Intenta de nuevo.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -490,6 +504,8 @@ export function QuoteEditor({
           hint="Elige la categoría y luego el ítem del inventario; la descripción y el precio se sugieren automáticamente."
           list={items}
           setList={setItems}
+          inventory={inventory}
+          ivaRate={ivaRate}
         />
 
         {/* ── Adicionales (hoja 2) ── */}
@@ -498,6 +514,8 @@ export function QuoteEditor({
           hint="Se imprimen en la hoja 2 del PDF junto con los términos, para que la hoja 1 quede limpia."
           list={extras}
           setList={setExtras}
+          inventory={inventory}
+          ivaRate={ivaRate}
           accent
         />
 
