@@ -309,3 +309,20 @@ Work Log:
 Stage Summary:
 - Sitio ENIGMA nuevamente operativo y estable (causa del 500 eliminada de raíz). Fix anterior de digitación intacto (mismo código, servidor reciclado).
 - Stack documentado al usuario: Next.js 16 (App Router + Turbopack) + TypeScript + Tailwind CSS 4 + Prisma/SQLite + Bun + lucide-react, app privada /interno con auth HMAC cookie.
+
+---
+Task ID: hostinger-prep
+Agent: Super Z (main)
+Task: Preparar el proyecto para despliegue Node.js en Hostinger (npm, secretos, PDF, SQLite) tras el aviso del asesor de despliegue del usuario
+
+Work Log:
+- INCIDENCIA DE ENTORNO: reaparecieron archivos de las rondas PDF 2–6 por restauración diferida del sandbox (share.ts, cotizacion/[token], download route, quote-sheet/proposal-table/description-cell/download-button, print-quote.mjs, expand_pdf.py) Y también archivos del viejo editor/admin ya eliminados a petición del usuario. Ejecutado scripts/cleanup-editor-restore.sh → 0 rastros de editor/admin. Añadido shareToken String? @unique al modelo Quote + prisma db push (aditivo, sin pérdida) para que el código restaurado compile de nuevo.
+- PDF/CHROMIUM (pregunta clave del asesor): el flujo ACTIVO de PDF es cliente-side (página /pdf + window.print()), sin Chromium en el servidor ✓. La ruta /download (server-side con Playwright+Chromium vía scripts/print-quote.mjs) NO funcionará en el hosting compartido de Hostinger → mejorada su degradación: 503 JSON con mensaje claro y hint a la página PDF. Añadido generateMetadata a la página PDF: el título de la pestaña es «Cliente · Cotización #N», que es el nombre que sugiere el navegador al Guardar como PDF (recupera el requerimiento de nombre de archivo de la ronda 4 sin Chromium).
+- SECRETOS: interno-auth.ts tenía fallbacks hardcodeados (APP_USER/APP_PASSWORD/APP_SECRET con valores reales en el código) → eliminados; ahora falla con error claro si faltan las variables de entorno. .env restaurado con las 4 variables (gitignored ✓). Verificado que el historial de git NUNCA contuvo las credenciales (el .env commiteado solo tenía DATABASE_URL, una ruta). CRÍTICO: .env y db/custom.db estaban TRACKED por git (auto-commits de la plataforma) → git rm --cached + commit; ahora check-ignore los ignora. Recomendado al usuario: repo nuevo con commit inicial único al subir a GitHub (el historial incluye blobs antiguos de la BD con datos de clientes).
+- NPM/NODE (Hostinger): package.json → name enigma-producciones, engines.node >=20.9, build "next build", start "next start -p ${PORT:-3000}" (antes era bun + standalone), postinstall prisma generate (ya existía), dev conserva tee para depurar en sandbox. next.config.ts: eliminado output:"standalone" (incompatible con next start).Sin Puppeteer/Playwright en dependencies ✓.
+- SQLITE: mantenido para producción pequeña con advertencias (persistencia entre deploys) — recomendadas opciones MySQL/Supabase o DB fuera de la carpeta de release via DATABASE_URL absoluta; decisión pendiente del usuario.
+- QA: db push añadió solo el índice único de shareToken; tsc limpio en src; servidor reiniciado (doble fork); rutas /, /interno, /cotizador, /galeria = 200; login correcto con credenciales desde .env (ok + cookie) e incorrecto → 401; título PDF verificado «Jesus del rio moreno · Cotización #1586»; /download sin sesión → 401.
+
+Stage Summary:
+- Proyecto listo para despliegue Hostinger: npm install / npm run build / npm run start con Node 22, secretos solo por variables de entorno, PDF por impresión del navegador (sin Chromium servidor), base de datos y .env fuera del repositorio.
+- Pendientes de decisión del usuario: (1) migrar SQLite → MySQL/Supabase u usar SQLite con DB fuera del release; (2) repo GitHub limpio (commit inicial único); (3) continuar rondas pendientes (grises, logo, inventario Word).

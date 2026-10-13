@@ -52,3 +52,7 @@ prompt
 server.log
 # Skills directory
 /skills/
+# Base de datos SQLite con datos reales de clientes — NUNCA al repositorio
+/db/
+*.db
+*.db-journal

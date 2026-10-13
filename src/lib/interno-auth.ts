@@ -10,11 +10,17 @@ const COOKIE_NAME = "enigma_interno_session";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
 
 function credentials() {
-  return {
-    user: process.env.APP_USER || "enigma",
-    password: process.env.APP_PASSWORD || "EnigmaCotizas2026",
-    secret: process.env.APP_SECRET || "enigma-dev-secret-cambiar-en-produccion",
-  };
+  // SIN fallbacks hardcodeados: en producción las credenciales viven SOLO en
+  // variables de entorno del servidor (Hostinger: panel de variables de entorno).
+  const user = process.env.APP_USER;
+  const password = process.env.APP_PASSWORD;
+  const secret = process.env.APP_SECRET;
+  if (!user || !password || !secret) {
+    throw new Error(
+      "Faltan variables de entorno del login privado: define APP_USER, APP_PASSWORD y APP_SECRET en el servidor."
+    );
+  }
+  return { user, password, secret };
 }
 
 function sign(secret: string, payload: string) {

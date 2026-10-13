@@ -55,6 +55,7 @@ model Quote {
   terms       String?  // términos y condiciones (bullets separados por \n)
   notes       String?  // notas internas (no salen en el PDF)
   status      String   @default("borrador") // borrador | enviada | aprobada | rechazada
+  shareToken  String?  @unique // enlace público de solo lectura /cotizacion/<token>
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

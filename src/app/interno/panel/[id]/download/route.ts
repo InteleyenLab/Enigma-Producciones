@@ -108,9 +108,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     );
     if (print.code !== 0 || !existsSync(raw)) {
       console.error("[download] falló la impresión:\n", print.stdout, "\n", print.stderr);
-      return new Response("No se pudo generar el PDF (impresión). Revisa los logs del servidor.", {
-        status: 500,
-      });
+      // Degradación clara: en hostings sin Chromium (p. ej. Node.js compartido de
+      // Hostinger) la descarga por servidor no está disponible; el flujo oficial
+      // es la página PDF + Imprimir/Guardar como PDF del navegador.
+      return Response.json(
+        {
+          error:
+            "La descarga por servidor requiere Chromium (no disponible en este hosting). Usa la página PDF → botón Imprimir → «Guardar como PDF».",
+          hint: "/interno/panel/" + id + "/pdf",
+        },
+        { status: 503 },
+      );
     }
 
     // 2) Post-proceso: capas OCG (solo modo interactivo)

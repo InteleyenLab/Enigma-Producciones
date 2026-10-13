@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  // Sin "output: standalone": Hostinger usa npm run build + npm run start (next start).
   typescript: {
     ignoreBuildErrors: true,
   },

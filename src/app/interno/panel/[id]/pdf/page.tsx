@@ -114,6 +114,19 @@ function PageFooter({ company, page }: { company: { phone: string; email: string
   );
 }
 
+// Título de la pestaña = nombre del PDF guardado por el navegador al imprimir
+// (p. ej. «Carlos Puello · Cotización #1586.pdf»), sin necesidad de Chromium.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    const q = await db.quote.findUnique({ where: { id }, select: { clientName: true, number: true } });
+    if (q) return { title: `${q.clientName} · Cotización #${q.number}` };
+  } catch {
+    /* cae al título por defecto */
+  }
+  return { title: "ENIGMA · Cotización" };
+}
+
 export default async function QuotePdfPage({ params }: { params: Promise<{ id: string }> }) {
   await requireSession();
   const { id } = await params;
