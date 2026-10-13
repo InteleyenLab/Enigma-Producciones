@@ -107,6 +107,53 @@ def line_rect_in_pdf(page, hit, cell):
     return fitz.Rect(cell.x0, y0, cell.x1, y1)
 
 
+def _compact_find(page, needle_norm):
+    """Búsqueda a nivel de CARÁCTER tolerante al letter-spacing: el tracking
+    de CSS parte el texto en el PDF («mostra r má s...») y search_for() no lo
+    encuentra. Reconstruye el texto compacto de cada span (sin espacios) y
+    mapea la coincidencia de vuelta a los bbox reales de los caracteres."""
+    hits = []
+    for block in page.get_text("rawdict")["blocks"]:
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                chars = span.get("chars") or []
+                if not chars:
+                    continue
+                compact = []
+                keep = []  # char en la misma posición de `compact`
+                for ch in chars:
+                    if ch["c"].isspace():
+                        continue
+                    compact.append(ch["c"].lower())
+                    keep.append(ch)
+                text = "".join(compact)
+                start = 0
+                while True:
+                    i = text.find(needle_norm, start)
+                    if i < 0:
+                        break
+                    first, last = keep[i], keep[i + len(needle_norm) - 1]
+                    hits.append(
+                        fitz.Rect(
+                            min(first["bbox"][0], last["bbox"][0]),
+                            min(first["bbox"][1], last["bbox"][1]),
+                            max(first["bbox"][2], last["bbox"][2]),
+                            max(first["bbox"][3], last["bbox"][3]),
+                        )
+                    )
+                    start = i + len(needle_norm)
+    return hits
+
+
+def find_labels(page):
+    """Rects de las etiquetas «mostrar más...» impresas. Vía rápida: búsqueda
+    nativa de PyMuPDF; si el letter-spacing la rompe, escaneo compacto."""
+    hits = page.search_for(MAS)
+    if hits:
+        return hits
+    return _compact_find(page, MAS.replace(" ", "").replace("...", "").lower())  # «mostrarmás»
+
+
 def main():
     if len(sys.argv) < 5:
         print("uso: expand_pdf.py <raw.pdf> <out.pdf> <payload.json> <dir_fuentes>")
@@ -152,7 +199,7 @@ def main():
     # Pool de etiquetas «mostrar más...» impresas (todas las páginas).
     label_hits = []
     for pno in range(doc.page_count):
-        for r in doc[pno].search_for(MAS):
+        for r in find_labels(doc[pno]):
             label_hits.append({"pno": pno, "rect": r, "used": False})
     print(f"[expand] etiquetas «{MAS}» en el PDF: {len(label_hits)} · filas en payload: {len(rows)}")
 

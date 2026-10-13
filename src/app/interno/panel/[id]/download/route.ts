@@ -21,7 +21,11 @@ import { pdfFileName } from "@/lib/share";
 
 export const dynamic = "force-dynamic";
 
-const TMP = path.join(process.cwd(), ".pdf-tmp");
+// ⚠️ NUNCA dentro del proyecto: el antiguo <cwd>/.pdf-tmp era vigilado por el
+// watcher de Turbopack y un error de permisos sobre él tumbaba el sitio entero
+// (panic «Failed to write app endpoint /page»). /tmp queda fuera del árbol
+// vigilado → imposible que el watcher lo toque.
+const TMP = path.join(process.env.TMPDIR || "/tmp", "enigma-pdf");
 
 /** Ejecuta un proceso hijo SIN bloquear el event loop (spawnSync lo congelaría
  *  y el Chromium que imprime no podría pedir la página a este mismo server). */

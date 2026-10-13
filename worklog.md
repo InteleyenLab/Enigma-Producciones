@@ -326,3 +326,20 @@ Work Log:
 Stage Summary:
 - Proyecto listo para despliegue Hostinger: npm install / npm run build / npm run start con Node 22, secretos solo por variables de entorno, PDF por impresión del navegador (sin Chromium servidor), base de datos y .env fuera del repositorio.
 - Pendientes de decisión del usuario: (1) migrar SQLite → MySQL/Supabase u usar SQLite con DB fuera del release; (2) repo GitHub limpio (commit inicial único); (3) continuar rondas pendientes (grises, logo, inventario Word).
+
+---
+Task ID: fix-pdf-plantilla-nueva
+Agent: Super Z (main)
+Task: Restaurar la configuración PDF NUEVA (1 hoja oficio, escala de grises) — el usuario descargó #1586 y salió con la plantilla vieja v1.0 de 2 hojas doradas
+
+Work Log:
+- Diagnóstico: el restore diferido del sandbox trajo de vuelta los COMPONENTES nuevos (quote-sheet.tsx v2.3 oficio 216×356mm grises, proposal-table, description-cell, download-button, copy-link-button, share.ts, download route, print-quote.mjs, expand_pdf.py) PERO la página /interno/panel/[id]/pdf/page.tsx seguía conteniendo la plantilla vieja v1.0 (2 hojas A4, dorado, ItemsTable inline) — y es ESA la que imprime la ruta /download. Los botones DownloadButton/DownloadLayersLink/CopyLinkButton estaban huérfanos (su página contenedora se perdió).
+- FIX 1 (central): reescrita /interno/panel/[id]/pdf/page.tsx → renderiza QuoteSheet (v2.3) con variante «full» por defecto y «layers» con ?layers=1; barra de acciones con Volver a editar · Copiar enlace del cliente (ensureShareToken + originFromHeaders) · versión interactiva (?mode=layers) · Imprimir (window.print) · Descargar PDF (GET /download); @page 216mm 356mm; .font-pop definido como en la página del cliente; generateMetadata «Cliente · Cotización #N» conservado.
+- FIX 2 (seguridad Turbopack): la ruta /download creaba <cwd>/.pdf-tmp (el directorio que causó el panic de Turbopack) → TMP movido a ${TMPDIR||/tmp}/enigma-pdf, fuera del árbol vigilado. Verificado: .pdf-tmp ya no se crea.
+- FIX 3 (capas OCG): expand_pdf.py no encontraba las etiquetas «mostrar más...» porque el letter-spacing (tracking-wide) del enlace impreso parte el texto del PDF («mostra r má s...»). Fix doble: (a) eliminado tracking-wide de linkCls en description-cell.tsx; (b) nuevo buscador tolerante en expand_pdf.py (_compact_find: texto compacto por caracteres en rawdict + mapeo a bbox reales; find_labels usa search_for nativo y cae al escaneo).
+- Textos: PrintButton relabel «Imprimir»; hint de Adicionales en el editor ahora dice que salen como «Adicionales sugeridos» en su propia tabla (ya no «hoja 2»).
+- QA: (1) tsc limpio en src; (2) login → /pdf 200 con hoja nueva (pdf-calib, «Cotización No.», filas grises, sin dorado dentro de la hoja); (3) DESCARGA REAL #1586: 1 página, 215.9×355.9 mm (oficio), Content-Disposition «Jesus del rio moreno · Cotización #1586.pdf», texto verificado con PyMuPDF (cliente, CL-0001, categoría, 2.400.000 + IVA 456.000 = TOTAL 2.856.000, condiciones, validez); (4) modo layers E2E con cotización temporal: impresión detecta 1 fila desbordada → expand genera capa OCG «detalle-d-0» oculta + 2 acciones SetOCGState (ON/OFF) → 1 página; cotización de prueba ELIMINADA (#1586 intacta, BD final solo #1586 con shareToken pMa_6Rp_wFtBk4XA); (5) /cotizacion/<token> 200 con la misma hoja; (6) sin .pdf-tmp; (7) /, /cotizador 200; (8) capturas visuales: hoja gris con logo grande, título discreto, firma Carlos Antonio Puello Castellón, pie de contactos.
+
+Stage Summary:
+- El PDF VOLVIÓ a la configuración nueva en TODO el sistema: la descarga directa (archivo «Cliente · Cotización #N.pdf»), la vista previa /pdf, la impresión del navegador y la página del cliente /cotizacion/<token> usan la MISMA hoja única oficio en escala de grises.
+- Nada de la plantilla vieja (2 hojas, dorado) queda accesible. Round 7 (grises en el PDF) ya estaba aplicado en la hoja v2.3; falta Round 7 del sitio público (grises web, logo, inventario Word/Excel).

@@ -23,7 +23,7 @@ const btnCls =
 // anotación de enlace sobre «mostrar más...», que el post-proceso convierte en
 // el interruptor de la capa OCG de su fila.
 const linkCls =
-  "hidden shrink-0 border-0 bg-transparent p-0 text-[9px] font-semibold lowercase tracking-wide text-[#52525b] underline underline-offset-2 whitespace-nowrap print:inline";
+  "hidden shrink-0 border-0 bg-transparent p-0 text-[9px] font-semibold lowercase text-[#52525b] underline underline-offset-2 whitespace-nowrap print:inline";
 
 export type SheetVariant = "layers" | "full";
 

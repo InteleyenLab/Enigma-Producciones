@@ -508,10 +508,10 @@ export function QuoteEditor({
           ivaRate={ivaRate}
         />
 
-        {/* ── Adicionales (hoja 2) ── */}
+        {/* ── Adicionales sugeridos (tabla aparte en la hoja única) ── */}
         <ItemsEditor
           title="Adicionales"
-          hint="Se imprimen en la hoja 2 del PDF junto con los términos, para que la hoja 1 quede limpia."
+          hint="Salen en el PDF como «Adicionales sugeridos», en su propia tabla después del total: no suman al total ni llevan IVA."
           list={extras}
           setList={setExtras}
           inventory={inventory}
