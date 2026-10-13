@@ -343,3 +343,19 @@ Work Log:
 Stage Summary:
 - El PDF VOLVIÓ a la configuración nueva en TODO el sistema: la descarga directa (archivo «Cliente · Cotización #N.pdf»), la vista previa /pdf, la impresión del navegador y la página del cliente /cotizacion/<token> usan la MISMA hoja única oficio en escala de grises.
 - Nada de la plantilla vieja (2 hojas, dorado) queda accesible. Round 7 (grises en el PDF) ya estaba aplicado en la hoja v2.3; falta Round 7 del sitio público (grises web, logo, inventario Word/Excel).
+
+---
+Task ID: inventario-2025-excel
+Agent: Super Z (main)
+Task: Organizar el inventario 2025 del usuario (INVENTARIO 20 NOVIEMBRE 2025.xlsx) por categorías y entregar Excel diligenciable (precios) para mañana conectar cotizador + web
+
+Work Log:
+- Fuente leída: 3 hojas — Hoja1 (252 ítems, lista plana alfabética con Cant. + columnas 1–6 de desglose), 'pendiente en calle' (3 registros), 'DAÑADAS' (UPS + cargador pin spot bajo sección COMPRAS). Extraído a JSON completo (nombres sin truncar).
+- Clasificación: 257 registros mapeados 1 a 1 (scripts/inventario_mapping.json, fila → categoría/nombre sugerido/nota) a las 13 categorías usadas por el cotizador interno (seed-interno.ts): Sonido profesional 37, Monitoreo 12, Ilum. escenario 32, Ilum. ambiental 33, Pantallas LED 16, Efectos 15, DJ Booth 5, Pistas 3, Tarimas 6, Estructuras 35, Backdrop 6, Energía 17, Otros 40. Cada categoría etiquetada además con el servicio web que alimenta (Sonido/Iluminación/Pantallas/Efectos/DJ/Tarimas/Soporte).
+- Estados derivados: Disponible (cant>0), Sin stock (cant=0), Dañado ('(dañadas)/(malos)' en el nombre), Pendiente, En calle (hoja pendiente en calle), Por comprar (hoja DAÑADAS/COMPRAS). Nombres normalizados (bumper, arnés, Cannon/XLR, SM57/58, sE V7, Fender Rumble, Chauvet Intimidator, etc.) conservando el texto original en columna aparte.
+- Entregable (skill xlsx, paleta 'chanel' = negro tinta + champán ENIGMA): download/ENIGMA_Inventario_2025_por_categorias.xlsx con 3 hojas: (1) INVENTARIO 2025 — ID estable INV-001…257, Categoría (lista desplegable), Servicio web, Ítem sugerido, Nombre original, Cant., Estado (desplegable, coloreado por acento), Precio alquiler día COP (columna a llenar, sombreada, formato $#,##0), ¿En web? Sí/No (desplegable, Sí sugerido en disponibles), Notas; autofiltro, paneles congelados D5; (2) RESUMEN — fórmulas vivas COUNTIF/SUMIF/COUNTIFS/IFERROR por categoría + TOTAL (257 ítems / 457 unidades, % precios completos en vivo); (3) GUÍA — pasos, leyenda de estados, tabla categorías→web, qué se hará mañana (importar al cotizador + páginas de servicios con equipos reales), notas del original (fecha encabezado vs nombre, columnas 1–6, desglose Optiled 2+6).
+- QA (pipeline skill): recalc LibreOffice 0 errores/70 fórmulas; audit 0 errores (39 ceros = esperado: precios sin llenar); scan solo hallazgos esperados de la fila TOTAL; validate exit 0; conteos por categoría verificados contra expected ✓; unidades 457 = 449 fuente + 6 en calle + 2 por comprar ✓; 3 validaciones de datos intactas ✓; vista PDF de control OK.
+
+Stage Summary:
+- Excel entregable listo para que el usuario llene precios (y marque ¿En web?) y lo devuelva mañana: será la base para (a) importar inventario real con precios al cotizador interno y (b) reemplazar los equipos ficticios de las páginas de servicios por los reales.
+- IDs INV-### estables para trazabilidad en la importación futura.
