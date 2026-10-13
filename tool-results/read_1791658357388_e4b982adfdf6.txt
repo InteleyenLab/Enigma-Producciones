@@ -1,0 +1,303 @@
+     1→# Worklog
+     2→
+     3→---
+     4→Task ID: 1
+     5→Agent: Super Z (main)
+     6→Task: Analizar el portafolio ENIGMA (PDF) y crear una webapp funcional de captación de clientes
+     7→
+     8→Work Log:
+     9→- Leí y analicé el PDF "Portafolio enigma 2026_compressed.pdf" (9 páginas): empresa de producción de eventos en Cartagena, servicios (iluminación, sonido, efectos, pantallas LED, tarimas, DJs), identidad negro+dorado, contactos reales.
+    10→- Solicité requisitos al usuario vía AskUserQuestion: objetivo=captar clientes; módulos=galería+cotizador+WhatsApp+admin; imágenes=mixto; estilo=negro+dorado; precios=solo cotización vía WhatsApp; alcance=media (4-5 secciones); idioma=bilingüe ES/EN.
+    11→- Inicialicé entorno fullstack Next.js 16 (skill fullstack-dev).
+    12→- Extraje 17 imágenes del PDF con PyMuPDF (scripts/extract_pdf_images.py); identifiqué 8 fotos reales de eventos, 1 textura de partículas doradas y el logo "e" (convertido a PNG transparente).
+    13→- Busqué y descargué 7 imágenes stock (quinceañeras, bodas, corporativos) vía z-ai image-search; optimicé todas a máx 1600px/82q (scripts/optimize_images.py).
+    14→- Definí esquema Prisma (Lead, GalleryItem, Service) en SQLite y seed inicial (6 servicios, 15 fotos de galería) — scripts/seed.ts.
+    15→- Construí tema negro+dorado en globals.css (paleta gold, scrollbar dorada, utilidades .text-gradient-gold/.gold-ring-card), fuentes Playfair Display + Jost.
+    16→- Implementé i18n ES/EN completo (src/lib/i18n.ts + LangProvider con persistencia localStorage).
+    17→- Componentes: header (nav fija, toggle idioma, menú móvil Sheet), hero (foto real + partículas doradas + métricas), services (grid desde API), gallery (filtros por categoría, mosaico dinámico, lightbox con teclado), quoter (4 pasos, paquete recomendado Esencial/Premium/Signature, envío a WhatsApp con mensaje formateado + guardado de lead), contact (canales + formulario), footer, admin-dialog (login password, tabs: Cotizaciones/Servicios/Galería con CRUD completo).
+    18→- API routes: /api/services (GET/POST, PATCH/DELETE por id), /api/gallery (ídem), /api/leads (GET/POST, PATCH/DELETE por id), /api/admin/login (password enigma2026, configurable por env ADMIN_PASSWORD).
+    19→- Corregí bugs detectados: etiqueta "Todos" del filtro de galería, setState-en-effect (lint) refactorizado, encabezado duplicado en tarjeta de canales.
+    20→- Verificación end-to-end con agent-browser: hero desktop/móvil, servicios, filtros+lightbox, cotizador completo, WhatsApp con mensaje correcto, toggle EN/ES, admin login + CRUD, formulario contacto, viewport 390x844. Sin errores de consola. Lint limpio.
+    21→
+    22→Stage Summary:
+    23→- Webapp ENIGMA Producciones funcional en Next.js 16 + Prisma/SQLite + shadcn/ui.
+    24→- Galería con 15 fotos (8 reales del PDF), 6 servicios, cotizador con recomendación de paquete y derivación a WhatsApp (+57 320 535 1642), panel admin en footer (contraseña: enigma2026).
+    25→
+    26→---
+    27→Task ID: 2
+    28→Agent: Super Z (main)
+    29→Task: Diagnosticar y blindar la app contra error de hidratación reportado por el usuario
+    30→
+    31→Work Log:
+    32→- Reproduje el escenario en agent-browser: cero errores de consola; el aviso provenía de una extensión del navegador del usuario.
+    33→- Blindaje: suppressHydrationWarning en body/año, anidamiento <a><button> corregido con Button asChild, aria-describedby limpio en DialogContent.
+    34→
+    35→Stage Summary:
+    36→- App robustecida contra hidratación inducida por extensiones; consola limpia.
+    37→
+    38→---
+    39→Task ID: 3
+    40→Agent: Super Z (main)
+    41→Task: Reestructuración mayor por 10 requerimientos nuevos: multi-página, cotizador pro, nosotros, FAQs, equipos con specs, mejor animación
+    42→
+    43→Work Log:
+    44→- Extraje texto del PDF (scripts/extract_pdf_text.py → scripts/pdf_text.txt): identifica equipos reales (line array RFC, subwoofers, consolas digitales, Shure, luces móviles Chauvet, trimalla, sparkular, hazer, humo bajo, cryo jets, CO2, pantallas LED) y contenido institucional (quiénes somos, filosofía).
+    45→- Investigación web (scripts/research/*.json): sonic.com.co (referencia: portafolio integral AV en Envigado) + specs reales: dbTechnologies DVA K5 (129 dB, 70Hz-19kHz), RCF SUB 9006-AS (2x18", 7200W, 142 dB), Shure SLX-D (24-bit, 100 m, 470-937.5 MHz), Yamaha TF5 (48 canales, 32 pre, faders motorizados), Chauvet Intimidator 260X (75W) / Rogue R3 Beam (300W, 0.8°), Showven Sparkular (chispas hasta 5 m, DMX), LED P3.91 (65,536 px/m², gabinetes 500x500).
+    46→- Descargué 12 fotos nuevas (image-search + re-busqueda para evitar marcas de agua): hero-main.jpg (salón con lámparas doradas) + 11 equipos en public/images/equipment/ optimizadas 1600px/82q (scripts/download_equipment_images.py, redownload_equipment.py).
+    47→- RICO CONTENIDO: src/lib/services-data.ts con 6 servicios bilingües: name, tagline, short, long (3 párrafos), features (6), equipment (2-3 items c/u con foto+desc+specs técnicos reales) y faqs (4 c/u, bilingües).
+    48→- i18n.ts reescrito y ampliado: nav por páginas, home resumido, services index + process, serviceDetail, quoter profesional (5 pasos, opciones por servicio, presupuesto, cómo nos conoció), about (historia/misión/visión/valores/why), faq general (8), contacto con mapa, footer expandido. Dict ahora Widen<typeof dict.es> (strings ensanchados). Sección admin preservada intacta.
+    49→- Componentes nuevos: reveal.tsx (Reveal/Stagger con blur), page-hero.tsx (parallax), faq.tsx (acordeón), cta-banner.tsx, section-heading.tsx, service-card.tsx (usa name+tagline), process-steps.tsx (timeline 5 pasos), stat-counter.tsx (contador animado), marquee.tsx (cinta infinita). CSS: animate-marquee, gold-progress.
+    50→- Header reescrito: navegación por rutas con Link + ruta activa + cierre de menú móvil en cambio de ruta (patrón ajuste-en-render, lint-clean). Footer: sitemap completo con servicios desde SERVICES.
+    51→- NUEVAS PÁGINAS: / (hero nuevo: foto elegante SIN partículas, parallax sutil, stats; marquee; intro; 6 servicios; teaser nosotros; gallery strip; FAQ general; CTA), /servicios (índice + proceso), /servicios/[slug] (generateStaticParams; overview + sticky features + equipos con specs + FAQs del servicio + relacionados + CTA ?servicio=), /galeria (filtros, mosaico, lightbox teclado), /cotizador (wizard 5 pasos profesional: tipo→detalles(date/schedule/venue/guests slider/city)→servicios con opciones configurables→presupuesto/notas→contacto+resumen; sidebar sticky con paquete recomendado live; success con ref; WhatsApp estructurado), /contacto (canales, form, mapa Cartagena embebido), /nosotros (historia, misión/visión, valores, cifras, proceso, why us).
+    52→- Eliminados componentes v1 de landing (hero/services/gallery/quoter/contact.tsx).
+    53→- Bugs corregidos: /api/gallery devuelve {items:[...]} (galeria y gallery-strip), hover:scale-108 inexistente, errata "tu celebration", "XP completos", imports faltantes.
+    54→- Verificación agent-browser completa: 8 rutas 200; home hero/ES-EN; detalle sonido (specs visibles); cotizador flujo completo (lead "Laura y Andrés" premium guardado con servicios+opciones; WhatsApp abierto con mensaje estructurado); lightbox con contador 3/15; admin muestra lead nuevo con badges; contacto guarda lead; preselect ?servicio=iluminacion OK; móvil 390x844 (hero + menú); inglés OK. Consola limpia. Lint limpio. tsc limpio en src.
+    55→
+    56→Stage Summary:
+    57→- Webapp multi-página (7 rutas) con contenido editorial bilingüe rico, equipos con especificaciones técnicas reales investigadas, cotizador profesional de 5 pasos con opciones por servicio, FAQs generales y por servicio, página Nosotros, animaciones premium (parallax, stagger+blur, contadores, marquee).
+    58→- Hero reemplazado por foto elegante sin el efecto de partículas (lo opuesto solicitado por el usuario); la textura dorada quedó solo como fondo sutil del banner CTA.
+    59→- Datos: 12 imágenes nuevas (hero + equipos). Lead de prueba QA eliminado; queda 1 lead real de demo.
+    60→
+    61→---
+    62→Task ID: 4
+    63→Agent: Super Z (main)
+    64→Task: Interruptor de modo oscuro/claro + textos "XV Años" + categoría "Grados" en portafolio
+    65→
+    66→Work Log:
+    67→- globals.css: tokens nuevos (--surface, --surface-2, --ink, --scene, --scene-fg, --gg1..4 para degradado dorado), variante @custom-variant light, bloque html.light con paleta marfil+dorado profundo (fondo #f8f4ea, tarjetas #fffdf6, gold #a9821b), color-scheme por tema, scrollbar adaptable, .text-gradient-gold con variables + clase .on-scene (degradado claro forzado sobre fotos), transición .theme-anim (400 ms).
+    68→- theme-toggle.tsx nuevo: íconos sol/luna manejados por CSS (clases light: de Tailwind), sin estado React (cero mismatch de hidratación); aplica clase, colorScheme, persiste en localStorage "enigma-theme" y anima con .theme-anim.
+    69→- layout.tsx: script inline pre-paint que aplica el tema guardado antes del primer pintado (sin parpadeo) + metadata con "XV Años, grados".
+    70→- header.tsx: ThemeToggle en desktop y menú móvil (con etiqueta "Modo claro/oscuro"); header scene-aware (texto claro sobre hero, texto foreground al hacer scroll con bg-background/92); sheet bg-card.
+    71→- Adaptación de tema en TODAS las secciones: hero (texto scene-fg, stats on-scene), page-hero, cta-banner (bg-scene siempre cinematográfico), footer (bg-surface-2), marquee (bg-surface), galería (labels scene-fg sobre overlays), tarjetas servicios/equipos (bg-background/60 en specs), contacto (inputs bg-background/60 + mapa invertido solo en dark), cotizador (chips, inputs, tipo de evento, resumen), admin (bg-card/muted/popover), process-steps; error de quoter text-destructive.
+    72→- StatCounter: prop onScene para hero (número degradado claro + label claro).
+    73→- Textos: "Quinceañeras"→"XV Años" (filtros, cotizador, marquee, subtítulos hero/galería/home, about) en ES; EN mantiene "Quinceañeras" (préstamo correcto) + "Graduations"; fix "quinceañeros"→"XV Años" en services-data; metadata ES/OG/keywords.
+    74→- Grados: filtro en /galeria, icono GraduationCap en cotizador (tipos: Boda, XV Años, Grado, ...), opción en admin, marquee ES/EN.
+    75→- Fotos grados: image-search con filtro anti-bancos-con-watermark (alamy/unsplash/youtube...); 3 fotos verificadas visualmente (PROM 2024 con esferas de espejo, gala con banda, Class of 2024 con DJ y globos negro+dorado) optimizadas 1600px/82q; insertadas en DB (scripts/add_grados.ts idempotente). Galería: 18 fotos.
+    76→- BUG resuelto: Turbopack servía CSS stale (chunk persistente) tras editar globals.css → rm -rf .next + reinicio de dev server.
+    77→- QA agent-browser: dark/light home (desktop 1440 y móvil 390), persistencia tras recarga, toggle desde menú móvil, galería filtro Grados con 3 fotos, cotizador con XV Años/Grado, detalle servicio y specs en claro, footer/CTA claros; consola sin errores (solo warnings pre-existentes); lint limpio; tsc limpio en src.
+    78→
+    79→Stage Summary:
+    80→- Webapp con interruptor de modo oscuro/claro (persistente, sin parpadeo, animado), tema claro marfil+dorado configurado en toda la app manteniendo escenas fotográficas cinematográficas.
+    81→- Textos "XV Años" y categoría "Grados" integrada en portafolio (filtro + 3 fotos), cotizador, marquee, admin y SEO.
+    82→
+    83→---
+    84→Task ID: 5
+    85→Agent: Super Z (main)
+    86→Task: Preparar y documentar el despliegue en producción de la webapp
+    87→
+    88→Work Log:
+    89→- Verifiqué la compilación de producción: bun run build OK (7 rutas + 7 APIs, standalone).
+    90→- Probé el servidor standalone real (puerto 3100): / y /galeria HTTP 200, /api/services y /api/gallery devuelven datos de SQLite. Next copia .env al standalone (variables de entorno del sistema tienen prioridad).
+    91→- Detecté que los ítems "grados" solo estaban en scripts/add_grados.ts → los consolidé en scripts/seed.ts (ahora siembra 18 fotos; idempotente verificado).
+    92→- package.json: añadí postinstall "prisma generate" para despliegues (Railway/Render/VPS).
+    93→- Creé Dockerfile multi-stage (deps→build→runtime, oven/bun 1.2, standalone, usuario no-root, VOLUME /app/db, CMD que copia la DB inicial al volumen si está vacío) y .dockerignore.
+    94→- Creé DEPLOY.md: guía completa en español con 4 opciones (VPS systemd + Caddy/HTTPS [recomendada], VPS con Docker + docker-compose.yml de ejemplo, Railway con volumen, Render con disco) + opción Vercel con advertencia SQLite, variables de entorno (DATABASE_URL absoluta, ADMIN_PASSWORD), checklist post-despliegue y comandos de actualización/backup.
+    95→
+    96→Stage Summary:
+    97→- App 100% desplegable: build verificado, servidor standalone probado end-to-end, Dockerfile + guía DEPLOY.md listos.
+    98→- Sin cambios de código de la app; el despliegue recomendado mantiene SQLite tal cual (VPS o Railway).
+    99→
+   100→---
+   101→Task ID: 6
+   102→Agent: Super Z (main)
+   103→Task: Guía básica de despliegue en Hostinger (solo chat)
+   104→
+   105→Work Log:
+   106→- El usuario pausó los preparativos de despliegue (sitio aún en edición). No se creó ZIP ni guía en archivo.
+   107→- Se entregó en el chat una guía básica Hostinger VPS: plan VPS KVM (no hosting compartido), Ubuntu 24.04, SSH, instalar Bun, subir proyecto, bun install + db:push + seed + build, servicio systemd, Caddy con HTTPS, y comandos de actualización.
+   108→- Pendiente para cuando el sitio esté terminado: empaquetar ZIP descargable y revisar DEPLOY.md según cambios finales.
+   109→
+   110→Stage Summary:
+   111→- Despliegue diferido; guía básica entregada como referencia. Artefactos de despliegue existentes: DEPLOY.md, Dockerfile, .dockerignore.
+   112→
+   113→---
+   114→Task ID: 7
+   115→Agent: Super Z (main)
+   116→Task: Proponer sistema de edición visual tipo WordPress/Hostinger
+   117→
+   118→Work Log:
+   119→- El usuario desea editar el sitio directamente sobre las páginas (estilo WordPress/Hostinger) sin depender de pedir cambios por IA.
+   120→- Propuesta entregada en chat: "Modo Edición en Vivo" (botón Editar sitio en admin → textos contentEditable sobre las páginas reales → guardado en BD con pestañas ES/EN; fases: 1 textos, 2 imágenes hero/servicios, 3 servicios/FAQs). Descartado constructor drag&drop tipo Elementor (sobre-ingeniería).
+   121→- Base aprovechable: admin-dialog existente (auth + tabs), APIs CRUD, LangProvider. Textos hoy en i18n.ts/services-data.ts deberían migrarse a BD (modelo SiteText key→es/en) con seed desde los dicts actuales.
+   122→- Pendiente confirmación del usuario: enfoque (en vivo vs panel), alcance y momento (sitio aún en edición).
+   123→
+   124→Stage Summary:
+   125→- Decisión de arquitectura en espera: sistema de edición en vivo propuesto; no se ha implementado nada aún.
+   126→
+   127→---
+   128→Task ID: 8
+   129→Agent: Super Z (main)
+   130→Task: Sistema de "Modo Edición en Vivo" (estilo WordPress/Hostinger) para editar todo el sitio sin código
+   131→
+   132→Work Log:
+   133→- BD: modelos Prisma SiteText (key punteada → es/en) y SiteSetting (key → value) + db:push.
+   134→- APIs: /api/content (GET público, POST/DELETE admin con cookie httpOnly), /api/upload (multipart → public/uploads, máx 6MB), /api/admin/login ahora emite cookie enigma_admin (HMAC de ADMIN_PASSWORD) verificada por src/lib/admin-auth.ts.
+   135→- ContentProvider (client): guarda overrides textos+ajustes, editMode en sessionStorage, saveText/saveSetting/reset*, refresh tras login; aplica diseño en runtime: acento (--cu-accent + derivados light/deep/gg1-4 por tema), fondos (--cu-bg-* y superficies derivadas con mixHex), tipografías (--font-display/body en document.body porque next/font declara las vars ahí — bug encontrado y resuelto) e inyección on-demand de Google Fonts.
+   136→- LangProvider: t = deepMergeDict(dict[lang], buildNested(texts)) → TODOS los componentes existentes muestran overrides sin cambios; fusión de arrays por índice (faq.items.0.q).
+   137→- editable.tsx: componente E (clona el elemento hijo en modo edición con contorno dorado + clic → sheet con campos Español/English + Restaurar), TextEditorSheet, ImageEditorSheet (URL + subida + grilla de imágenes del sitio), EditImageButton (botón cámara flotante), EditModePill (píldora flotante salir).
+   138→- globals.css: todos los tokens (--gold, --gold-light/dark, gg1-4, backgrounds, card/surface/muted/secondary/accent, border/input/ring, scrollbar, gold-line, gold-ring-card, gold-progress, ::selection) ahora referencian vars --cu-* con fallbacks = valores originales (cero cambio visual por defecto) + clase .editable-live.
+   139→- layout.tsx: force-dynamic + loadContentOverrides() server-side (Prisma directo, try/catch → defaults si BD no lista); orden ContentProvider > LangProvider + EditModePill.
+   140→- Cableado de E en: header (nav + logo editable), footer (tagline/columnas/derechos + contacto dinámico via useSite()), home (hero+badge+títulos+stats+CTAs+imágenes intro/about, FAQ con baseKey, CTA final), gallery-strip, PageHero (kicker/título/subtítulo + imageSetting con cámara), ProcessSteps (kicker/título/steps), StatCounter (labelKey), nosotros completo (historia/misión/visión/valores/why/cifras), servicios index, service-detail (labels), galería, contacto (form/mapa + canales con getSite()), cotizador hero.
+   141→- site-config.ts: overrides runtime + getSite()/applySiteOverrides(); waLink usa el número vigente.
+   142→- admin-dialog.tsx: pestañas nuevas "Editar sitio" (activar/desactivar modo con instrucciones) y "Diseño" (DesignEditor: colores con input color+hex, selects de fuentes DISPLAY_FONTS/BODY_FONTS con carga Google Fonts, botones logo/hero con ImageEditorSheet, datos de contacto) — patrón ajuste-en-render para recargar formularios (lint-clean).
+   143→- i18n.ts: claves admin.tabs.editor/design + editor.* + design.* en ES y EN.
+   144→- QA agent-browser: login → activar modo → clic en nav "GALERÍA" abrió editor (no navegó) → editar a "Portafolio" → nav actualizado en vivo y persistido (SSR tras reload lo confirmó; /api/content mostró el override) → Restaurar volvió a original; Diseño: acento #c0392b aplicó en TODO el sitio al instante (título, botones, tabs) y se restauró; fuente Marcellus cargó vía Google Fonts y aplicó en h1 (document.fonts.check=true), restaurada; imagen hero cambiada a textura dorada y restaurada; salida del modo → navegación normal; tema claro OK; consola sin errores.
+   145→- Bugs corregidos en el proceso: cliente Prisma stale tras db:push (reinicio dev), override de fuentes pisado por className de next/font en body, setState síncrono en efectos (lint), insert MultiEdit inválido (rehecho con marcador real).
+   146→- bun run build OK (todas las rutas ƒ dinámicas por force-dynamic, necesario para ediciones instantáneas); lint limpio; tsc src limpio.
+   147→
+   148→Stage Summary:
+   149→- Webapp con Modo Edición en Vivo completo: textos ES/EN editables clic-a-clic en todas las páginas, cambio de imágenes/logo con subida de archivos, personalización de color principal, fondos y tipografías, y datos de contacto dinámicos — todo persistido en SQLite y visible para visitantes al instante.
+   150→- Admin: footer → candado → pestaña "Editar sitio" → "Activar modo edición" → navegar y hacer clic sobre textos con borde dorado.
+   151→- Fase 2 pendiente (propuesta): edición profunda del contenido de servicios (name/tagline/long/features/equipment/faqs desde services-data.ts → BD) e íconos de servicios.
+   152→
+   153→---
+   154→Task ID: 9
+   155→Agent: Super Z (main)
+   156→Task: Editor profesional en ventana independiente + guardado robusto + animaciones (presets e IA) + ocultar secciones
+   157→
+   158→Work Log:
+   159→- DIAGNÓSTICO del "no guarda": backend OK (curl login→POST→200); la causa era sesión admin expirada (cookie 12 h) → POST devolvía 401 y el fallo era poco visible. Fixes: cookie ahora 7 días, /api/admin/session (GET) para verificar sesión, 401 detectado en cliente (ContentProvider marca sessionOk=false), barra de edición muestra punto verde/rojo de sesión con botón "Iniciar sesión".
+   160→- VENTANA EDITOR INDEPENDIENTE /editor (server component que valida cookie; si no hay sesión muestra login propio). Reemplaza al admin-dialog (eliminado). Footer: botón "Editor del sitio" → window.open("/editor"). Dashboard con menú lateral + navegación móvil en chips: Inicio, Textos, Diseño, Animaciones, Secciones, Servicios, Galería, Cotizaciones. Botones "Ver sitio" y "Editar en vivo" (abre /?edit=1), "Salir" (nueva API /api/admin/logout DELETE).
+   161→- GESTOR DE TEXTOS: diccionario i18n completo aplanado (flattenDict en content-utils) agrupado por namespace con etiquetas ES/EN, búsqueda, filtro "solo editados", AUTOGUARDADO con debounce 900 ms por fila + indicadores de estado (guardando/guardado/error) + "Guardar todo" vía batch.
+   162→- ANIMACIONES: modelo Prisma SiteAnimation (CSS de animaciones IA); librería anim-presets.ts con 22 presets CSS (.eax-*), velocidades (lenta/normal/rápida), retardos (0–0,8 s) y bucle; anim-targets.ts con registro de 24 objetivos (data-anim-target cableados en hero (badge/título/subtítulo/CTAs/stats), marquee, secciones del home, section-heading, page-hero, grids de servicios/galería, formulario contacto, cotizador, footer, valores/why/proceso/CTAs). AnimationApplier (client, en layout) inyecta CSS, aplica clases con MutationObserver + firma por elemento, y aplica secciones ocultas ([data-section] → display:none).
+   163→- IA REAL: /api/ai/animation usa z-ai-web-dev-sdk (chat completions) con prompt de sistema que obliga a devolver solo CSS (.eax-ai + keyframes eax-ai-kf-*); sanitizeAnimationCss valida (bloquea url(, @import, selectores globales, position:fixed; balance de llaves) y el servidor renombra clase+keyframes con el id único (namespaceKeyframes). Probado: "brillo dorado que recorre el texto" → CSS válido generado y aplicado.
+   164→- EDITOR DE ANIMACIONES (editor window): generador IA con preview (replay), lista "Mis animaciones IA" (activar/desactivar/eliminar), asignación por objetivo con velocidad/retardo/bucle y preview por fila. En el MODO EN VIVO: el panel de cada texto editable (E con prop anim) incluye sección "Animación de este elemento" con presets + velocidad + retardo + bucle + "Crear animación nueva con IA" (genera→guarda→aplica automáticamente; probado end-to-end).
+   165→- SECCIONES ("borrar"): HIDEABLE_SECTIONS (13 bloques en 5 páginas); gestor en editor con switches + panel rápido "Secciones" en la barra de edición en vivo; ocultar = hidden.<id> en SiteSetting → display:none para visitantes (probado: FAQ oculta y restaurada).
+   166→- SINCRONÍA ENTRE VENTANAS: guardar en el editor hace ping por localStorage (enigma-content-version / enigma-anims-version); el sitio abierto en otra pestaña se recarga en vivo (storage events en ContentProvider y AnimationApplier).
+   167→- APIs: /api/content POST type:"texts" (batch hasta 2000, transacción); /api/animations GET/POST/PATCH/DELETE (admin); /api/admin/session; /api/admin/logout. EditModePill → barra flotante completa (estado sesión, Editor, Secciones, salir; oculta en /editor vía usePathname).
+   168→- BUGS corregidos: cliente Prisma stale tras db:push (siteAnimation undefined → reinicio dev server); animación IA no aplicaba clase cuando la lista de customs llegaba tarde (firma marcada prematuramente → ahora reintenta); errata en leads-manager del (id→lead.id); lint react-hooks/refs (refreshRef en useEffect); eslint-disable sobrante.
+   169→- QA agent-browser end-to-end: /editor login+logout OK; textos autoguardado verificado en BD (hero.title1 editado→persistido→restaurado); animación preset "Flotar" aplicada a hero.badge (clases eax-float eax-normal eax-d0 en DOM); IA generada desde modo en vivo → guardada y aplicada (eax-ai-<id> en DOM tras fix); secciones ocultar/restaurar OK; pestañas Diseño/Galería(18)/Cotizaciones renderizan con datos; 8 rutas HTTP 200; consola sin errores; lint y tsc limpios. Capturas: editor escritorio/móvil, home con barra de edición.
+   170→
+   171→Stage Summary:
+   172→- El sitio tiene EDITOR PROFESIONAL EN VENTANA PROPIA (/editor): contraseña → panel completo en pestaña aparte (no modal), con textos ES/EN autoguardados, diseño global, animaciones por elemento (22 presets + creación con IA real), secciones mostrables/ocultables, servicios, galería y cotizaciones.
+   173→- El "no guarda" está resuelto de raíz: sesión de 7 días, verificación visual de sesión (punto verde/rojo), errores de guardado siempre visibles y sincronización en vivo entre editor y sitio.
+   174→- Pendiente para despliegue (cuando el usuario termine de editar): ZIP + DEPLOY.md actualizado; la contraseña por defecto sigue siendo enigma2026 (cambiar ADMIN_PASSWORD en producción).
+   175→
+   176→---
+   177→Task ID: 10
+   178→Agent: Super Z (main)
+   179→Task: Eliminar por completo el sistema de editor ("Modo Edición en Vivo" + /editor) y dejar el sitio como estaba antes
+   180→
+   181→Work Log:
+   182→- ELIMINADOS archivos del editor: src/app/editor/, src/components/editor/ (9 archivos), content-provider.tsx, site/editable.tsx, animation-applier.tsx, libs anim-presets/anim-targets/anim-ai/content-utils/design-options/admin-auth.ts.
+   183→- ELIMINADAS APIs del editor: /api/content, /api/animations, /api/upload, /api/ai/animation, /api/admin/logout, /api/admin/session.
+   184→- BD: schema.prisma revertido (sin SiteText/SiteSetting/SiteAnimation) + db push --accept-data-loss; tablas del editor eliminadas; prisma generate regenerado. Quedan Lead/GalleryItem/Service (6 servicios, 17 fotos, 0 leads).
+   185→- REVERTIDOS núcleo: layout.tsx (sin force-dynamic ni providers del editor; páginas estáticas de nuevo), lang-provider.tsx (t = dict[lang] directo), site-config.ts (SITE fijo + waLink), globals.css (tokens literales originales sin --cu-*, sin .editable-live), /api/admin/login (simple, sin cookie).
+   186→- DESCABLEADO el componente E / EditImageButton / useImg / useSite / data-anim-target / data-section / props *Key de: header, footer, hero, page.tsx (home), gallery-strip, page-hero, section-heading, stat-counter, faq, cta-banner, process-steps, marquee, service-detail, nosotros, servicios, galeria, contacto, cotizador.
+   187→- RESTAURADO panel admin original: nuevo admin-dialog.tsx (Dialog con login por contraseña enigma2026 + pestañas Cotizaciones/Servicios/Galería con CRUD); los managers leads/services/gallery se movieron a src/components/admin/; gallery-manager volvió a alta por URL (sin subida de archivos). Footer: botón candado "Administración" reabre el diálogo.
+   188→- i18n.ts: eliminadas claves admin.editor/admin.design y editor/design de admin.tabs (ES y EN).
+   189→- FIX durante QA: el ref del parallax del hero se había perdido al quitar data-section (error "Target ref is defined but not hydrated") → restaurado ref={ref} en el section del hero.
+   190→- QA agent-browser: 7 rutas HTTP 200 + /editor=404 + APIs 200; DOM sin rastros del editor (sin editable-live/data-anim-target/píldora/aplicador); admin: contraseña incorrecta rechazada, enigma2026 entra, pestañas Cotizaciones(0)/Servicios(6)/Galería(17) renderizan; EN + tema claro OK; /servicios/sonido OK; móvil 390x844 OK; consola sin errores (solo warning benigno preexistente de Radix); lint limpio; tsc limpio en src; build de producción ✓ (19/19).
+   191→
+   192→Stage Summary:
+   193→- El sitio quedó exactamente como antes del editor: multi-página bilingüe con tema oscuro/claro, galería, cotizador, WhatsApp y panel de administración original (footer → Administración → contraseña enigma2026).
+   194→- Eliminado todo rastro del editor: ventana /editor, modo edición en vivo, animaciones personalizables/IA, ocultar secciones, textos en BD y personalización de diseño. Los textos vuelven a vivir en i18n.ts / services-data.ts.
+   195→- Pendiente intacto: despliegue (ZIP + DEPLOY.md) cuando el usuario lo pida; cambiar ADMIN_PASSWORD en producción.
+   196→
+   197→---
+   198→Task ID: 11
+   199→Agent: Super Z (main)
+   200→Task: Eliminar también el panel de administración (a petición del usuario)
+   201→
+   202→Work Log:
+   203→- ELIMINADA UI del panel: src/components/site/admin-dialog.tsx y src/components/admin/ (leads-manager, services-manager, gallery-manager).
+   204→- ELIMINADAS APIs exclusivas del panel: /api/admin/login, /api/services (ruta + [id]), /api/leads/[id], /api/gallery/[id]. Verificado: ambas devuelven 404.
+   205→- RECORTADAS APIs públicas (solo lo que el sitio necesita): /api/leads quedó solo con POST (formularios contacto/cotizador siguen guardando) y /api/gallery solo con GET (portada y galería siguen cargando).
+   206→- Footer: eliminado el botón candado "Administración", el estado y el AdminDialog; limpios imports (ShieldCheck, useState).
+   207→- i18n.ts: eliminado el bloque admin.* completo (ES y EN) y la clave footer.admin.
+   208→- BD: model Service eliminado del schema (su único consumidor era el panel) + db push; tablas restantes verificadas: Lead y GalleryItem (17 fotos intactas, leads=0).
+   209→- scripts/seed.ts: reescrito para sembrar solo galería (sin model Service); scripts/check_tables.ts y cleanup_qa_lead.ts creados para QA.
+   210→- Verificación: grep sin rastros de admin (solo palabras legítimas "administrativo/a" en textos Nosotros); lint limpio; tsc limpio (src y .next); build de producción OK (rutas: /, /servicios, /galeria, /nosotros, /contacto, /cotizador, /servicios/[slug], /api, /api/gallery, /api/leads).
+   211→- QA navegador (servidor de producción): 6 páginas navegables; footer sin botón admin (captura qa-footer-sin-admin.png); /api/gallery devuelve 17 fotos; POST /api/leads crea lead y valida campos; lead de prueba eliminado después; consola sin errores (solo warning preexistente de fill position en una imagen).
+   212→
+   213→Stage Summary:
+   214→- El sitio ya NO tiene panel de administración: sin botón de acceso, sin login, sin CRUD de servicios/galería/cotizaciones, sin modelo Service en la BD.
+   215→- Lo que queda funcional: sitio bilingüe ES/EN multi-página, tema claro/oscuro, galería desde BD (solo lectura vía /api/gallery GET), cotizador y contacto guardan leads en BD vía /api/leads POST (revisables solo leyendo la BD directamente: sqlite/Prisma Studio).
+   216→- Los servicios viven 100% en src/lib/services-data.ts (estático); la galería en la tabla GalleryItem.
+   217→
+   218→---
+   219→Task ID: 12
+   220→Agent: Super Z (main)
+   221→Task: App interna privada de cotizaciones (fase base) con login privado y PDF
+   222→
+   223→Work Log:
+   224→- INCIDENCIA RESUELTA: al reiniciar el sandbox, el init restauró un snapshot antiguo que hizo reaparecer archivos del editor/panel (src/app/editor, components/editor, content-provider, APIs content/animations/ai/admin/services, libs anim-*, admin-auth, componentes single-page muertos). Mis archivos editados sobrevivieron. Creado scripts/cleanup-editor-restore.sh (re-ejecutable) y limpieza verificada con grep = 0 rastros. APIs restantes: gallery, interno, leads.
+   225→- BD: model Quote (number consecutivo, cliente, teléfono, tipo evento, eventDate texto, venue, serviceName, items JSON, extras JSON, terms, notes internas, status borrador/enviada/aprobada/rechazada) + db push.
+   226→- AUTH PRIVADA: .env con APP_USER=enigma, APP_PASSWORD=EnigmaCotizas2026 (alfanumérica; la primera con '#' daba problemas de parseo dotenv), APP_SECRET aleatorio. src/lib/interno-auth.ts: verifyCredentials timing-safe, sesión = cookie httpOnly 'enigma_interno_session' con token HMAC-SHA256 + expiración 7 días; requireSession (redirect) y apiSession (401). Página /interno con robots noindex/nofollow verificado.
+   227→- APIs internas: /api/interno/login (POST), /api/interno/logout (POST), /api/interno/quotes (GET/POST, numera automáticamente), /api/interno/quotes/[id] (GET/PUT/DELETE) — todas 401 sin sesión.
+   228→- UI (ADN ENIGMA: #0b0a08 + #c9a227, Playfair/Jost, logo): /interno (login con mostrar/ocultar contraseña y error visible), /interno/panel (tabla desktop + tarjetas móvil, estado chip, acciones editar/PDF/eliminar, empty state), /interno/panel/nueva y /[id] (editor: cliente/evento, ítems con categoría sugerida por datalist, adicionales, términos prellenados con los 5 estándar, notas internas, estado, totales vivos subtotal/IVA 19%/total), /interno/panel/[id]/pdf (A4 210mm×297mm, 2 hojas).
+   229→- PDF (réplica del original): logo invertido a negro + "Sonido e Iluminación", fecha larga "Cartagena, …", saludo, PROPUESTA DE SERVICIO + fecha + lugar, tabla Ítem/Descripción/Cantidad/Valor unitario/Sub total/IVA 19%/Valor Total con celdas de categoría FUSIONADAS (rowSpan) como el original, SUB TOTAL/IVA/TOTAL, banda amarilla "Adicionales", hoja 2 con Términos y condiciones + marca de agua del logo + "ENIGMA PRODUCCIONES", pie de firma Carlos Antonio Puello Castellón + contactos. Botón "Descargar PDF" (PrintButton client component con window.print(); oculta topbar y footer con print:hidden).
+   230→- FIX durante QA: onClick en server component del PDF → extraído a components/interno/print-button.tsx; logo blanco invisible en hoja blanca → clase invert; footer del layout imprimía página 3 → print:hidden; import roto cop/quoteTotals en quotes-table → movidos a @/lib/quote; react-hooks/static-components (ItemsTable/SheetFooter dentro del render) → extraídos fuera del componente.
+   231→- QA agent-browser: login incorrecto rechazado ("Credenciales incorrectas"), login correcto → panel; cotización #001 creada desde la UI con datos del PDF real (Jorge Ricardo, 19 dic 2026, Casa Volcán Punta Canoa; ítems Sonido DJ 2.100.000, Sonido para cena 700.000, Ambientación led 25×60.000, Pin spot 8×50.000; adicional Dj 2.000.000) → subtotal 4.700.000, IVA 893.000, TOTAL 5.593.000 ✓, adicionales 2.380.000 con IVA ✓; PDF generado (2 páginas exactas, texto y layout verificados); panel lista con total 7.973.000 (items+adicionales con IVA); robots meta noindex presente; APIs 401 sin sesión; logout y redirect de /interno/panel sin sesión a /interno ✓; sitio público intacto (/, /galeria, /servicios/sonido, /cotizador, /api/gallery = 200); lint y tsc limpios.
+   232→
+   233→Stage Summary:
+   234→- NUEVA APP INTERNA en /interno (no indexada, no enlazada desde el sitio público): login privado → panel de cotizaciones → crear/editar → PDF imprimible idéntico al formato actual de ENIGMA.
+   235→- Credenciales privadas en .env: usuario "enigma", contraseña "EnigmaCotizas2026" (cambiables sin tocar código; en producción mover a variables de entorno del servidor).
+   236→- El sitio público NO fue modificado (verificado con capturas y checks HTTP).
+   237→- Base lista para la fase "180 grados": catálogo de equipos con precios, plantillas de paquetes, numeración configurable, logo/encabezados editables, más datos del cliente, historial de versiones, envío por WhatsApp/email.
+   238→
+   239→---
+   240→Task ID: 13
+   241→Agent: Super Z (main)
+   242→Task: Acceso al cotizador privado desde la página pública — botón "Iniciar sesión" en el header (reemplaza al botón COTIZA de la esquina superior derecha); cotizador público de clientes se mantiene intacto
+   243→
+   244→Work Log:
+   245→- header.tsx: el botón CTA superior derecha ya NO es "Cotiza" (ese sigue disponible para clientes en hero/CTA/footer/servicios/menú móvil); ahora es botón de INICIO DE SESIÓN → /interno (LogIn icon, dorado sólido).
+   246→- Botón inteligente: al montar consulta GET /api/interno/session (nueva ruta, sin exponer datos); si hay sesión activa muestra "Cotizador privado" (LockKeyhole, outline) → /interno/panel; si no, "Iniciar sesión" → /interno.
+   247→- Menú móvil: añadido acceso "Iniciar sesión"/"Cotizador privado" (border-gold) debajo de los enlaces; el ítem público "Cotiza" → /cotizador se mantiene.
+   248→- i18n.ts: claves nav.login ("Iniciar sesión"/"Log in") y nav.privatePanel ("Cotizador privado"/"Private quoter") en ES y EN.
+   249→- QA agent-browser: / muestra "Iniciar sesión" (dorado) arriba a la derecha → clic lleva a /interno; credenciales incorrectas rechazadas ("Credenciales incorrectas"); enigma/EnigmaCotizas2026 → /interno/panel (cotización #001 visible); de vuelta en / el botón cambia a "Cotizador privado"; hero "Cotiza tu evento" → /cotizador con QuoterPro de 5 pasos intacto; móvil 390x844 menú muestra COTIZA (público) y COTIZADOR PRIVADO (login); consola sin errores (solo warnings preexistentes). Capturas: qa-header-login.png, qa-header-panel-privado.png, qa-movil-menu-login.png.
+   250→- lint limpio; tsc limpio en src; sitio público sin más cambios (solo header.tsx + i18n.ts + nueva API session).
+   251→
+   252→Stage Summary:
+   253→- DOS COTIZADORES CLAROS: (1) el público de clientes en /cotizador (QuoterPro, leads) — 100% intacto y accesible desde hero, CTA, servicios, footer y menú móvil; (2) el privado de la empresa en /interno — accesible con el botón "Iniciar sesión" de la esquina superior derecha desde cualquier dispositivo.
+   254→- Credenciales privadas (en .env): usuario "enigma", contraseña "EnigmaCotizas2026" — sesiones de 7 días; el botón se convierte en "Cotizador privado" mientras la sesión esté activa.
+   255→- Base lista para la iteración "180 grados" del cotizador privado.
+   256→
+   257→---
+   258→Task ID: 14
+   259→Agent: Super Z (main)
+   260→Task: Optimización 180° del cotizador interno v1.0 (10 requerimientos del usuario)
+   261→
+   262→Work Log:
+   263→- BD: Quote reescrito (clientCode, clientEmail, issueDate, dueDate; sin serviceName) + modelos InventoryItem y AppSetting; db push (reset de cotizaciones) y re-seed de galería (18 fotos). scripts/seed-interno.ts: 67 equipos en 14 categorías + 10 configuraciones.
+   264→- Login /interno: logo ahora es link a la página principal; eliminadas las frases "Este espacio no está indexado…" y "Acceso privado de la empresa."; quedó solo "Ingresa tus credenciales para gestionar cotizaciones."
+   265→- Numeración: QUOTE_NUMBER_START=1586; next = max(1586, max+1). Probado: primera #1586, duplicado #1587. Códigos de cliente automáticos CL-0001 (mismo teléfono reutiliza código).
+   266→- Fechas: expedición automática en vivo (bogotaNowLong, reloj cada 1 s, hora Colombia) fijada al crear; expiración auto = hoy + validez configurada (15 días) y editable. En edición la expedición no cambia.
+   267→- Editor nuevo (quote-editor.tsx): bloque Cliente y evento con los 9 datos pedidos; ítems con CATEGORÍA→ÍTEM desplegables en cascada desde el inventario (activa "Otro… escribir a mano" con vuelta atrás), descripción y precio se prellenan del inventario; columnas Categoría/Ítem/Cant/Descripción/V.Unitario/Subtotal; adicionales en sección aparte (hoja 2); términos prellenados desde configuración; totales vivos con IVA discriminado (tarifa configurable).
+   268→- APIs nuevas: /api/interno/inventory (GET/POST), /api/interno/inventory/[id] (PUT/DELETE), /api/interno/settings (GET/PUT); quotes POST acepta duplicateOf; PUT ya no toca expedición.
+   269→- Panel: tabla con N.º #1586, código cliente, expedición y botón DUPLICAR; topbar con botón Configuración ⚙.
+   270→- Config (/interno/panel/config): 3 pestañas — Inventario (CRUD por categoría con acordeones: editar nombre/descripción/precio/unidad/activo, agregar, eliminar), Términos por defecto, General (IVA %, validez días, datos de empresa para el pie del PDF).
+   271→- PDF nuevo diseño moderno: banda negra + cinta dorada, logo invertido visible, COTIZACIÓN #1586 grande en dorado, caja Expedida/Expira/Cliente, tarjeta Cliente y evento, tabla con encabezado negro y categorías en dorado, totales con IVA discriminado y TOTAL en bloque negro; hoja 2 = Adicionales (tabla+totales) + Términos (viñetas diamante doradas) + contacto + firma gerente; marca de agua y "ENIGMA PRODUCCIONES".
+   272→- FIX QA: logo blanco invisible sobre hoja blanca → invert grayscale en encabezados; cliente Prisma obsoleto tras db push → reinicio dev server; artefacto del tool de test (select/fill en lote no disparaba onChange de React 19 — verificado con eventos nativos que el form SÍ responde; en navegador real no ocurre).
+   273→- Limpieza: cotizaciones de prueba #1586/#1587 eliminadas → la primera cotización real del usuario será #1586.
+   274→- QA: login→nueva→#1586+CL-0001+fechas correctas; cascada de categorías OK; totales 5.700.000+IVA=6.783.000 y adicionales 2.380.000 con IVA → total general 9.163.000; PDF 2 hojas verificado por DOM y capturas; config CRUD (agregar Par LED plug & play, editar precio 42.000, términos, general) OK; duplicar → #1587 OK; móvil sin scroll horizontal; lint+tsc limpios; sitio público intacto (/, /cotizador, /api/gallery = 200).
+   275→
+   276→Stage Summary:
+   277→- Cotizador interno v1.0 completo: login limpio con logo a la web, numeración desde #1586, expedición en vivo hora Colombia, 9 datos de cliente/evento, inventario de 67 equipos en 14 categorías con desplegables en cascada, adicionales y términos en hoja 2 del PDF, configuración total (inventario/términos/IVA/validez/empresa) y duplicación de cotizaciones.
+   278→- Pendientes marcados en el inventario como "(por confirmar)": potencia bajos AudioCenter, marca procesador BX100, referencia monitores Yorkville, referencia planta Fender.
+   279→- Ideas sugeridas para próxima iteración: registro de clientes, envío WhatsApp/email del PDF, historial de versiones, prefijo de numeración configurable.
+   280→
+   281→---
+   282→Task ID: 15
+   283→Agent: Super Z (main)
+   284→Task: Ronda de cambios v1.1 del cotizador interno — (1) PDF de una sola hoja tamaño oficio con diseño moderno tipo referencia y tipografía de la foto, (2) tablas del PDF con categorías horizontales + nuevo orden de columnas + IVA/total una sola vez + "mostrar más..." para descripciones largas, (3) ítem seleccionado visible dentro del cuadro, (4) fix de pérdida de foco al escribir
+   285→
+   286→Work Log:
+   287→- Analicé la imagen de referencia "Factura cotización servicios moderna azul.jpg" (título grande, tabla de encabezado oscuro, resumen Subtotal/IVA/TOTAL, barra inferior con contactos).
+   288→- Tipografía de la foto: agregué Poppins (títulos/cifras) + Inter (cuerpo) vía next/font en src/app/interno/layout.tsx (variables --font-pop / --font-int, solo carga en la app interna).
+   289→- Rediseñé por completo src/app/interno/panel/[id]/pdf/page.tsx: UNA sola hoja tamaño oficio (@page 216mm × 356mm), título "Cotización" dorado grande, logo ENIGMA arriba a la derecha, bloque cliente + No./fechas, línea "Evento: {tipo}", tabla con encabezado negro y columnas en el orden pedido (CANTIDAD | ÍTEM | DESCRIPCIÓN | VALOR UNITARIO | SUBTOTAL), categorías como FILAS HORIZONTALES (banda dorada clara con borde izquierdo dorado, agrupadas por primera aparición), sección ADICIONALES con la misma estructura debajo, resumen ÚNICO (Subtotal ítems+adicionales, IVA una vez, TOTAL en barra negra), columnas Condiciones/Validez y barra dorada inferior con teléfonos, email y web (lucide Phone/Mail/Globe). Marca de agua sutil conservada.
+   290→- Nuevo componente cliente src/components/interno/description-cell.tsx: descripciones largas recortadas a 2 líneas (line-clamp) con botón "mostrar más..."/"mostrar menos" (detecta overflow midiendo scrollHeight; document.fonts.ready + resize). El botón no sale en el PDF (print:hidden) y la impresión respeta el estado elegido (expandido = texto completo).
+   291→- FIX bug #4 (pérdida de foco): la causa era ItemsEditor definido DENTRO de QuoteEditor — cada tecla creaba una nueva identidad de componente y React desmontaba/remontaba el árbol. Lo moví a nivel de módulo (src/components/interno/quote-editor.tsx) pasando inventory/ivaRate por props y agregué identidad estable por fila (rid) para las keys.
+   292→- FIX bug #3 (ítem debajo del cuadro): el select usaba value="" fijo y mostraba el elegido en un <p> inferior. Ahora cada fila guarda invId (y deduce el id por nombre para filas guardadas antes de v1.1), el select muestra la selección DENTRO del cuadro y se eliminó el <p> redundante.
+   293→- Totales del editor simplificados: Subtotal (ítems + adicionales) + IVA % + Total general, sin la discriminación "ítems X + adic. Y".
+   294→- QA completo con agent-browser + Playwright: login OK; escritura carácter por carácter en descripción/cantidad/valor sin perder foco (texto completo llegó); selección categoría→ítem muestra el ítem dentro del combobox en ambas tablas; opción "Otro… (escribir a mano)" OK; totales 4.200.000 / IVA 798.000 / 4.998.000 correctos; creación end-to-end de cotización #1587 con código de cliente automático CL-0002 y total 856.800 (IVA OK); PDF impreso verificado con preferCSSPageSize: 1 página de 215.9 × 355.9 mm (oficio exacto); "mostrar más..." expande/colapsa; consola sin errores.
+   295→- Limpieza: eliminé la cotización de prueba #1587 y restauré la #1586 a su estado original (descripción "" y adicionales []) verificando contra la BD.
+   296→- Nota: la fila "Detalle de la propuesta" del PDF muestra "—" cuando la descripción está vacía; los ítems de Sonido profesional tienen precio 0 ("por definir") en el inventario sembrado, comportamiento esperado.
+   297→
+   298→Stage Summary:
+   299→- PDF v2.0: hoja única tamaño oficio con diseño moderno tipo referencia, tipografía Poppins+Inter, categorías horizontales, orden de columnas Cantidad/Ítem/Descripción/V.Unitario/Subtotal, resumen único Subtotal+IVA+TOTAL y "mostrar más..." en descripciones largas.
+   300→- Editor v1.1: sin pérdida de foco al escribir (causa raíz: componente inline), selección de ítem visible dentro del cuadro, totales consolidados.
+   301→- Archivos: src/app/interno/layout.tsx (fuentes), src/app/interno/panel/[id]/pdf/page.tsx (reescrito), src/components/interno/description-cell.tsx (nuevo), src/components/interno/quote-editor.tsx (ItemsEditor a módulo + invId + rid + totales).
+   302→- Capturas: scripts/shots/qa-pdf-v2-*.png, qa-oficio-render.png; PDF de prueba: scripts/shots/qa-cotizacion-oficio-real.pdf.
+   303→

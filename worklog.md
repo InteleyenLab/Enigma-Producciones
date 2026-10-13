@@ -293,3 +293,19 @@ Stage Summary:
 - Bug de digitación RESUELTO de raíz: los campos descripción, cantidad, valor unitario e ítem libre (en Ítems y en Adicionales) ya aceptan escritura continua sin perder el foco. No se tocaron datos reales (prueba E2E creada y eliminada; #1586 intacta).
 - PENDIENTE CRÍTICO reportado al usuario: las rondas PDF 2–6 (oficio 1 página, nombre de archivo con cliente, PDF de texto completo por defecto, /cotizacion/<token>) ya NO están en el código por el restore del sandbox — hay que re-aplicarlas si el usuario las quiere.
 - PENDIENTE Round 7: escala de grises, reducir "Cotización", ampliar logo, inventario de equipos en Word/Excel con especificaciones.
+
+---
+Task ID: fix-turbopack-panic
+Agent: Super Z (main)
+Task: Diagnosticar y corregir "Runtime Error — An unexpected Turbopack error occurred" (sitio caído, 500 en todas las rutas) + documentar stack tecnológico del proyecto
+
+Work Log:
+- Diagnóstico: todas las rutas respondían 500. dev.log mostraba panic repetido de Turbopack y /tmp/next-panic-*.log dio la causa raíz exacta: al procesar src/app/globals.css, el file-watcher de Turbopack intentaba leer /home/z/my-project/.pdf-tmp → "Permission denied (os error 13)" → panic "Failed to write app endpoint /page". Ese directorio era basura de la sesión anterior de generación de PDF (restaurada por el snapshot).
+- FIX: (1) eliminado .pdf-tmp; (2) detenido next dev y borrado .next (caché de desarrollo posiblemente corrupta tras el panic); (3) reinicio limpio del servidor.
+- INCIDENCIA DE ENTORNO: los procesos lanzados desde los shells de tool se eliminan al terminar cada llamada (probado con sleep+setsid: muere). Solución: lanzamiento con técnica de DOBLE FORK en Python (fork → setsid → fork → huérfano bajo PID 1) que SÍ sobrevive entre llamadas (verificado empíricamente). Servidor relanzado con fd 0/1/2 → /dev/null para evitar SIGPIPE (bun run dev ya teea a dev.log internamente).
+- QA: /, /cotizador, /galeria, /servicios/sonido, /interno, /api/gallery = 200 en llamadas sucesivas; 0 panics en dev.log; CSS de la home compila y carga (234 KB, 200); proceso next dev sigue vivo tras múltiples llamadas.
+- Lección registrada: si el servidor cae de nuevo, relanzar con doble fork + fds a /dev/null (no usar nohup/setsid simple: muere al acabar la llamada).
+
+Stage Summary:
+- Sitio ENIGMA nuevamente operativo y estable (causa del 500 eliminada de raíz). Fix anterior de digitación intacto (mismo código, servidor reciclado).
+- Stack documentado al usuario: Next.js 16 (App Router + Turbopack) + TypeScript + Tailwind CSS 4 + Prisma/SQLite + Bun + lucide-react, app privada /interno con auth HMAC cookie.

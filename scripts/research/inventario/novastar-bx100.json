@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://fidoalliance.org/specifications",
+    "name": "User Authentication Specifications Overview",
+    "snippet": "The FIDO Alliance has published three sets of specifications for simpler, stronger user authentication: FIDO Universal Second Factor (FIDO U2F), ... Read more",
+    "host_name": "fidoalliance.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.merriam-webster.com/dictionary",
+    "name": "SPECIFICATION Definition & Meaning",
+    "snippet": "3 days ago — The meaning of SPECIFICATION is the act or process of specifying. How to use specification in a sentence.",
+    "host_name": "www.merriam-webster.com",
+    "rank": 1,
+    "date": "Oct 7, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://riscv.org/specifications/ratified",
+    "name": "Ratified Specifications",
+    "snippet": "The RISC-V open-standard instruction set architecture (ISA) defines the fundamental guidelines for designing and implementing RISC-V processors .",
+    "host_name": "riscv.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.openmp.org/specifications",
+    "name": "Specifications",
+    "snippet": "Jul 9, 2026 — The OpenMP API supports multi-platform shared-memory parallel programming in C/C++ and Fortran. The OpenMP API defines a portable, scalable ... Read more",
+    "host_name": "www.openmp.org",
+    "rank": 3,
+    "date": "Jul 9, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.energystar.gov/products/spec",
+    "name": "Product Specifications & Partner Commitments Search",
+    "snippet": "Product Specifications & Partner Commitments Search ; Other, Medical Imaging Equipment, In Effect ; Other, Laboratory Grade Refrigerators and Freezers, In Effect ... Read more",
+    "host_name": "www.energystar.gov",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]
