@@ -40,8 +40,8 @@ export function LoginForm() {
     "w-full rounded-md border border-[var(--line)] bg-[#16130e] px-3 py-2.5 pl-10 text-sm text-[#f4efe4] placeholder:text-[#f4efe4]/30 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" autoComplete="off">
-      <div className="relative">
+    <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" suppressHydrationWarning>
+      <div className="relative" suppressHydrationWarning>
         <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gold)]/70" aria-hidden />
         <input
           type="text"
@@ -51,9 +51,10 @@ export function LoginForm() {
           className={inputCls}
           required
           autoFocus
+          suppressHydrationWarning
         />
       </div>
-      <div className="relative">
+      <div className="relative" suppressHydrationWarning>
         <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gold)]/70" aria-hidden />
         <input
           type={show ? "text" : "password"}
@@ -62,6 +63,7 @@ export function LoginForm() {
           placeholder="Contraseña"
           className={inputCls + " pr-10"}
           required
+          suppressHydrationWarning
         />
         <button
           type="button"

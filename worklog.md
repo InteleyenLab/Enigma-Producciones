@@ -359,3 +359,19 @@ Work Log:
 Stage Summary:
 - Excel entregable listo para que el usuario llene precios (y marque ¿En web?) y lo devuelva mañana: será la base para (a) importar inventario real con precios al cotizador interno y (b) reemplazar los equipos ficticios de las páginas de servicios por los reales.
 - IDs INV-### estables para trazabilidad en la importación futura.
+
+---
+Task ID: fix-hydration-protonpass
+Agent: Super Z (main)
+Task: Resolver el error de hidratación reportado en /interno (login)
+
+Work Log:
+- Diagnóstico: el diff del error mostraba style={{padding-right:"44px"}}, data-protonpass-base-css y <protonpass-control-711e> → inyección de la EXTENSIÓN Proton Pass del navegador del usuario antes de la hidratación de React. No era un bug del código; error "Recoverable" (React regenera el árbol y la página funciona igual).
+- FIX: suppressHydrationWarning en <form>, los 2 <div className="relative"> y los 2 <input> de login-form.tsx (escape hatch documentado por React/Next para extensiones de navegador y gestores de contraseñas).
+- INCIDENCIA ENCONTRADA DE PASO: .env volvió a quedar reducido a DATABASE_URL (otro restore del sandbox) → /api/interno/login respondía 500. Restaurado con APP_USER/APP_PASSWORD/APP_SECRET (secret nuevo aleatorio) + chmod 600; verificado que .gitignore lo cubre.
+- QA: tsc limpio; /interno 200 renderizando el form con el parche; login incorrecto → 401; login correcto → 200 + cookie enigma_interno_session; /, /cotizador 200.
+
+Stage Summary:
+- Login /interno tolerante a gestores de contraseñas (Proton Pass) sin cambiar UX; el aviso de hidratación desaparece para el usuario.
+- Credenciales de nuevo operativas tras restaurar .env. El usuario deberá iniciar sesión de nuevo (el secret HMAC cambió, sesiones previas inválidas).
+- Recordatorio: el entregable del inventario 2025 ya está en download/ENIGMA_Inventario_2025_por_categorias.xlsx (tarea inventario-2025-excel completada).
