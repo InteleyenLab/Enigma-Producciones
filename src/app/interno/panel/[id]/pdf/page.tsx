@@ -17,6 +17,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { Inter, Poppins } from "next/font/google";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/interno-auth";
 import { loadSettings } from "@/lib/interno-settings";
@@ -26,6 +27,18 @@ import { CopyLinkButton } from "@/components/interno/copy-link-button";
 import { PrintButton } from "@/components/interno/print-button";
 import { quoteNumberLabel } from "@/lib/quote";
 import { ensureShareToken, originFromHeaders } from "@/lib/share";
+
+const poppins = Poppins({
+  variable: "--font-pop",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const inter = Inter({
+  variable: "--font-int",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 export const dynamic = "force-dynamic";
 
@@ -47,10 +60,10 @@ export default async function QuotePdfPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ layers?: string }>;
+  searchParams: Promise<{ layers?: string; s?: string }>;
 }) {
-  await requireSession();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
+  await requireSession(sp.s);
 
   const [quote, settings] = await Promise.all([
     db.quote.findUnique({ where: { id } }).catch(() => null),
@@ -96,7 +109,7 @@ export default async function QuotePdfPage({
         }
       `}</style>
 
-      <div className="flex min-h-screen justify-center bg-[#3a3a3a] px-2 py-6 print:min-h-0 print:bg-white print:p-0">
+      <div className={`${poppins.variable} ${inter.variable} flex min-h-screen justify-center bg-[#3a3a3a] px-2 py-6 print:min-h-0 print:bg-white print:p-0`}>
         {/* ════ HOJA ÚNICA — OFICIO 216 × 356 mm (idéntica a la del cliente) ════ */}
         <QuoteSheet quote={quote} settings={settings} variant={variant} />
       </div>

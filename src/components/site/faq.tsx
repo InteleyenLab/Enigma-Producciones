@@ -42,6 +42,7 @@ export function Faq({ items }: { items: readonly FaqEntry[] }) {
           className="inline-flex items-center gap-2 text-gold underline-offset-4 transition-colors hover:text-gold-light hover:underline"
         >
           <MessageCircle className="h-4 w-4" aria-hidden />
+          <span>{lang === "es" ? "¿Otra duda? Escríbenos por WhatsApp" : "Another question? Text us on WhatsApp"}</span>
         </a>
       </p>
     </div>

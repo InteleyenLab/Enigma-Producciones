@@ -8,8 +8,15 @@ import { loadSettings } from "@/lib/interno-settings";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditarQuotePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireSession();
+export default async function EditarQuotePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ s?: string }>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  await requireSession(sp?.s);
   const { id } = await params;
 
   const [quote, inventoryRows, settings] = await Promise.all([

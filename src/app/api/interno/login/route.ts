@@ -38,23 +38,32 @@ export async function POST(req: NextRequest) {
   try {
     const ip = clientIp(req);
     const lockedFor = isLocked(ip);
-    if (lockedFor > 0) {
-      return NextResponse.json(
-        { error: `Demasiados intentos. Espera ${Math.ceil(lockedFor / 60)} min.` },
-        { status: 429 },
-      );
-    }
     const body = await req.json().catch(() => ({}));
     const user = verifyCredentials(body?.user, body?.password);
     if (!user) {
+      if (lockedFor > 0) {
+        return NextResponse.json(
+          { error: `Demasiados intentos. Espera ${Math.ceil(lockedFor / 60)} min.` },
+          { status: 429 },
+        );
+      }
       registerFail(ip);
       return NextResponse.json({ error: "Credenciales incorrectas" }, { status: 401 });
     }
     attempts.delete(ip);
-    const res = NextResponse.json({ ok: true });
-    res.cookies.set(SESSION_COOKIE, createSessionToken(), {
+    const token = createSessionToken();
+    const res = NextResponse.json({ ok: true, user, token });
+
+    // En entornos con HTTPS (como el preview de AI Studio en iframe de Cloud Run),
+    // SameSite=None y Secure=true son obligatorios para que el navegador no bloquee
+    // la cookie en contextos embebidos/cross-site.
+    const proto = req.headers.get("x-forwarded-proto") || "";
+    const isHttps = proto === "https" || req.url.startsWith("https") || process.env.NODE_ENV === "production";
+
+    res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: isHttps ? "none" : "lax",
+      secure: isHttps,
       path: "/",
       maxAge: SESSION_MAX_AGE,
     });

@@ -16,11 +16,18 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Sin "output: standalone": Hostinger usa npm run build + npm run start (next start).
+  output: "standalone",
   typescript: {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  allowedDevOrigins: [
+    "ais-dev-mf6c6en437sd6fzebeigyk-670216797276.us-west2.run.app",
+    "ais-pre-mf6c6en437sd6fzebeigyk-670216797276.us-west2.run.app",
+    "*.run.app",
+    "localhost:3000",
+    "127.0.0.1:3000",
+  ],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

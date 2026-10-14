@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from "react";
 import { dict, type Lang, type Dict } from "@/lib/i18n";
 
 interface LangCtx {
@@ -14,17 +14,14 @@ const Ctx = createContext<LangCtx>({ lang: "es", t: dict.es, setLang: () => {} }
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("es");
 
-  // Restaurar preferencia tras montar (evita hydration mismatch)
   useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const saved = localStorage.getItem("enigma-lang");
-        if (saved === "en" || saved === "es") {
-          setLangState(saved);
-          document.documentElement.lang = saved;
-        }
-      } catch {}
-    });
+    try {
+      const saved = localStorage.getItem("enigma-lang");
+      if (saved === "en" || saved === "es") {
+        setLangState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {}
   }, []);
 
   const setLang = useCallback((l: Lang) => {
@@ -35,10 +32,19 @@ export function LangProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, []);
 
-  const value: LangCtx = { lang, t: lang === "es" ? dict.es : dict.en, setLang };
+  const value = useMemo<LangCtx>(
+    () => ({
+      lang,
+      t: lang === "es" ? dict.es : dict.en,
+      setLang,
+    }),
+    [lang, setLang]
+  );
+
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export function useLang() {
   return useContext(Ctx);
 }
+

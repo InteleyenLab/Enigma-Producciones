@@ -1,0 +1,7 @@
+{
+  "name": "ENIGMA Producciones",
+  "description": "Producción y servicios de eventos sociales en Cartagena, Colombia: sonido profesional, iluminación, DJs, efectos especiales, pantallas LED y cotizador comercial con propuestas en formato Oficio.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

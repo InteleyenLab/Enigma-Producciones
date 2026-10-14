@@ -97,14 +97,16 @@ export function QuoteSheet({
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="font-pop text-[17px] font-bold leading-tight tracking-[0.08em] text-[#111]">
-              ENIGMA
+              {co.name ? co.name.split(" ")[0].toUpperCase() : "ENIGMA"}
             </p>
-            <p className="font-pop text-[9.5px] font-medium uppercase tracking-[0.26em] text-[#595959]">
-              Producciones
-            </p>
-            <p className="mt-0.5 text-[9px] text-[#595959]">{co.city}</p>
+            {co.name && co.name.split(" ").slice(1).join(" ") ? (
+              <p className="font-pop text-[9.5px] font-medium uppercase tracking-[0.26em] text-[#595959]">
+                {co.name.split(" ").slice(1).join(" ")}
+              </p>
+            ) : null}
+            <p className="mt-0.5 text-[9px] text-[#595959]">{co.city || "Cartagena – Colombia"}</p>
           </div>
-          <Image src="/images/logo-e.png" alt="ENIGMA Producciones" width={92} height={92} className="invert grayscale" />
+          <Image src="/images/logo-e.png" alt={co.name || "ENIGMA Producciones"} width={92} height={92} className="invert grayscale" />
         </div>
       </div>
 

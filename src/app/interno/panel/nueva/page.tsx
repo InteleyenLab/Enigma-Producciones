@@ -6,8 +6,13 @@ import { loadSettings } from "@/lib/interno-settings";
 
 export const dynamic = "force-dynamic";
 
-export default async function NuevaQuotePage() {
-  await requireSession();
+export default async function NuevaQuotePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ s?: string }>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  await requireSession(sp?.s);
   const [inventoryRows, settings] = await Promise.all([
     db.inventoryItem.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { order: "asc" }, { name: "asc" }] }),
     loadSettings(),

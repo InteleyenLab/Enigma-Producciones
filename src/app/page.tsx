@@ -15,6 +15,7 @@ import { CtaBanner } from "@/components/site/cta-banner";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/reveal";
 import { useLang } from "@/components/lang-provider";
 import { SERVICES, pick } from "@/lib/services-data";
+import { StatCounter } from "@/components/site/stat-counter";
 
 export default function Home() {
   const { lang, t } = useLang();
@@ -60,8 +61,7 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/45 to-transparent" />
               </div>
               <div className="gold-ring-card absolute -bottom-6 -left-4 hidden rounded-xl bg-card px-6 py-4 sm:block">
-                <p className="font-display text-2xl font-semibold text-gradient-gold">300+</p>
-                <p className="text-xs uppercase tracking-[0.2em] text-foreground/60">{t.hero.stat1}</p>
+                <StatCounter value={300} suffix="+" label={t.hero.stat1} badgeMode />
               </div>
             </Reveal>
           </div>

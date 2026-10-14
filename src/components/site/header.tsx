@@ -41,15 +41,13 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Cierra el menú móvil al cambiar de ruta (patrón ajuste-en-render, sin effect)
-  const [prevPath, setPrevPath] = useState(pathname);
-  if (prevPath !== pathname) {
-    setPrevPath(pathname);
-    if (open) setOpen(false);
-  }
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   const NAV = [
     { href: "/servicios", label: t.nav.services },
+    { href: "/cotizador", label: t.nav.quoter },
     { href: "/galeria", label: t.nav.gallery },
     { href: "/nosotros", label: t.nav.about },
     { href: "/contacto", label: t.nav.contact },
@@ -82,7 +80,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Navegación desktop */}
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Principal">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -90,7 +88,7 @@ export function SiteHeader() {
               className={cn(
                 "text-sm uppercase tracking-wide transition-colors hover:text-gold",
                 pathname.startsWith(n.href)
-                  ? "text-gold"
+                  ? "text-gold font-medium"
                   : scrolled
                     ? "text-foreground/80"
                     : "text-scene-fg/85"
@@ -107,29 +105,40 @@ export function SiteHeader() {
 
           {/* Toggle idioma */}
           <button
+            type="button"
             onClick={() => setLang(lang === "es" ? "en" : "es")}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-colors hover:bg-gold/10 cursor-pointer"
             aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}
           >
             <Languages className="h-4 w-4" aria-hidden />
             {lang === "es" ? "ES" : "EN"}
           </button>
 
-          {/* Acceso Cotizador privado (login) — botón superior derecha */}
+          {/* CTA directo al cotizador público */}
           <Button
             asChild
+            className="hidden h-9 rounded-full bg-gold px-4 text-xs font-bold text-ink hover:bg-gold-light sm:inline-flex shadow-sm"
+          >
+            <Link href="/cotizador">
+              {t.nav.cta}
+            </Link>
+          </Button>
+
+          {/* Acceso Cotizador privado / panel interno */}
+          <Button
+            asChild
+            variant="ghost"
             className={cn(
-              "hidden h-9 rounded-full px-4 text-sm font-semibold md:inline-flex",
-              sessionOk
-                ? "border border-gold/50 bg-transparent text-gold hover:bg-gold/10"
-                : "bg-gold text-ink hover:bg-gold-light"
+              "hidden h-9 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold/80 hover:bg-gold/10 hover:text-gold md:inline-flex",
+              sessionOk && "border-gold bg-gold/15 text-gold font-semibold"
             )}
+            title={sessionOk ? "Panel privado de cotizaciones" : "Acceso administrativo /interno"}
           >
             <Link href={sessionOk ? "/interno/panel" : "/interno"}>
               {sessionOk ? (
-                <LockKeyhole className="mr-1.5 h-4 w-4" aria-hidden />
+                <LockKeyhole className="mr-1 h-3.5 w-3.5" aria-hidden />
               ) : (
-                <LogIn className="mr-1.5 h-4 w-4" aria-hidden />
+                <LogIn className="mr-1 h-3.5 w-3.5" aria-hidden />
               )}
               {sessionOk ? t.nav.privatePanel : t.nav.login}
             </Link>

@@ -7,8 +7,13 @@ import type { InventoryEntry } from "@/lib/quote";
 
 export const dynamic = "force-dynamic";
 
-export default async function ConfigPage() {
-  await requireSession();
+export default async function ConfigPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ s?: string; tab?: string }>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  await requireSession(sp?.s);
   const [rows, settings] = await Promise.all([
     db.inventoryItem.findMany({ orderBy: [{ category: "asc" }, { order: "asc" }, { name: "asc" }] }),
     loadSettings(),
@@ -34,6 +39,7 @@ export default async function ConfigPage() {
         </p>
         <ConfigPanel
           inventory={inventory}
+          defaultTab={(sp?.tab as any) || "inventario"}
           settings={{
             terms_default: settings.raw.terms_default ?? "",
             iva_rate: String(settings.raw.iva_rate ?? "19"),
