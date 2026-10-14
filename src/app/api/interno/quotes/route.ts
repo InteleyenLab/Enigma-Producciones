@@ -56,8 +56,8 @@ async function nextClientCode(phone: string): Promise<string> {
   return `CL-${String(max + 1).padStart(4, "0")}`;
 }
 
-export async function GET() {
-  if (!(await apiSession())) {
+export async function GET(req: NextRequest) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
@@ -70,7 +70,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {

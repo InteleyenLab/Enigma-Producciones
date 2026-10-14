@@ -1,38 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Jost } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
 
-const display = Playfair_Display({
+const display = Outfit({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
 });
 
-const body = Jost({
+const body = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
   title: "ENIGMA Producciones | Eventos inolvidables en Cartagena",
   description:
     "Producción y servicios de eventos sociales en Cartagena, Colombia: sonido profesional, iluminación, DJs, efectos especiales, pantallas LED y estructuras certificadas. Bodas, XV Años, grados y eventos corporativos.",
-  keywords: [
-    "producción de eventos Cartagena",
-    "sonido profesional",
-    "iluminación eventos",
-    "bodas Cartagena",
-    "XV años Cartagena",
-    "grados Cartagena",
-    "quinceañeras Cartagena",
-    "eventos corporativos",
-    "ENIGMA Producciones",
-    "event production Cartagena Colombia",
-  ],
+  keywords:
+    "producción de eventos Cartagena, sonido profesional, iluminación eventos, bodas Cartagena, XV años Cartagena, grados Cartagena, quinceañeras Cartagena, eventos corporativos, ENIGMA Producciones, event production Cartagena Colombia",
   icons: {
     icon: "/images/logo-e.png",
   },
@@ -69,6 +58,7 @@ export default function RootLayout({
       >
         {/* Aplica el tema guardado ANTES del primer pintado (evita parpadeo) */}
         <script
+          id="enigma-theme-script"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem("enigma-theme");var l=t==="light";var d=document.documentElement;d.classList.remove("light","dark");d.classList.add(l?"light":"dark");d.style.colorScheme=l?"light":"dark"}catch(e){}})();`,
           }}

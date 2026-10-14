@@ -66,7 +66,10 @@ export const SESSION_MAX_AGE = SESSION_MS / 1000;
 /** Para server components: exige sesión o redirige al login. Devuelve el usuario. */
 export async function requireSession(tokenCandidate?: string | null): Promise<string> {
   const store = await cookies();
-  const token = tokenCandidate || store.get(COOKIE_NAME)?.value;
+  const token =
+    tokenCandidate ||
+    store.get(COOKIE_NAME)?.value ||
+    store.get("enigma_token")?.value;
   const user = verifySessionToken(token);
   if (!user) redirect("/interno");
   return user;
@@ -74,18 +77,51 @@ export async function requireSession(tokenCandidate?: string | null): Promise<st
 
 /** Para API routes: devuelve el usuario o null (→ 401). */
 export async function apiSession(req?: any): Promise<string | null> {
-  const store = await cookies();
-  let token = store.get(COOKIE_NAME)?.value;
-  if (!token && req) {
+  // 1. Headers directos del request
+  if (req) {
     try {
       const auth = req.headers?.get?.("authorization");
       if (auth?.startsWith("Bearer ")) {
-        token = auth.slice(7);
+        const u = verifySessionToken(auth.slice(7));
+        if (u) return u;
+      }
+      const xToken = req.headers?.get?.("x-session-token");
+      if (xToken) {
+        const u = verifySessionToken(xToken);
+        if (u) return u;
+      }
+      // Query param ?s=
+      if (req.nextUrl?.searchParams?.get("s")) {
+        const u = verifySessionToken(req.nextUrl.searchParams.get("s"));
+        if (u) return u;
       } else if (req.url) {
-        const u = new URL(req.url);
-        token = u.searchParams.get("s");
+        const urlObj = new URL(req.url, "http://localhost");
+        const s = urlObj.searchParams.get("s");
+        if (s) {
+          const u = verifySessionToken(s);
+          if (u) return u;
+        }
+      }
+      // Cookies del request
+      const rc1 = req.cookies?.get?.(COOKIE_NAME)?.value;
+      if (rc1) {
+        const u = verifySessionToken(rc1);
+        if (u) return u;
+      }
+      const rc2 = req.cookies?.get?.("enigma_token")?.value;
+      if (rc2) {
+        const u = verifySessionToken(rc2);
+        if (u) return u;
       }
     } catch {}
   }
-  return verifySessionToken(token);
+
+  // 2. Next.js cookies store
+  try {
+    const store = await cookies();
+    const token = store.get(COOKIE_NAME)?.value || store.get("enigma_token")?.value;
+    return verifySessionToken(token);
+  } catch {
+    return null;
+  }
 }

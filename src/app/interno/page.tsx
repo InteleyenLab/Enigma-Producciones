@@ -35,7 +35,7 @@ export default async function InternoLoginPage() {
             />
           </Link>
           <h1 className="font-serif text-3xl font-semibold tracking-[0.18em] text-[#f4efe4]">ENIGMA</h1>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.32em] text-[var(--gold)]">Cotizador interno</p>
+          <p className="mt-1 text-[11px] uppercase tracking-[0.32em] text-[var(--gold)]">Cotizador</p>
           <p className="mt-3 text-xs leading-relaxed text-[#f4efe4]/45">
             Ingresa tus credenciales para gestionar cotizaciones.
           </p>

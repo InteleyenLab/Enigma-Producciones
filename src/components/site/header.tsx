@@ -11,6 +11,7 @@ import { useLang } from "@/components/lang-provider";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { waLink } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { getClientSessionToken, withInternalSession } from "@/lib/interno-client";
 
 /** Header con navegación por páginas, estado scrolled y ruta activa. */
 export function SiteHeader() {
@@ -23,7 +24,9 @@ export function SiteHeader() {
   // ¿Hay sesión activa del cotizador privado? (botón inteligente)
   useEffect(() => {
     let alive = true;
-    fetch("/api/interno/session", { cache: "no-store" })
+    const token = getClientSessionToken();
+    const url = token ? `/api/interno/session?s=${encodeURIComponent(token)}` : "/api/interno/session";
+    fetch(url, { cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} })
       .then((r) => (r.ok ? r.json() : { authenticated: false }))
       .then((d) => {
         if (alive) setSessionOk(Boolean(d?.authenticated));
@@ -47,7 +50,6 @@ export function SiteHeader() {
 
   const NAV = [
     { href: "/servicios", label: t.nav.services },
-    { href: "/cotizador", label: t.nav.quoter },
     { href: "/galeria", label: t.nav.gallery },
     { href: "/nosotros", label: t.nav.about },
     { href: "/contacto", label: t.nav.contact },
@@ -134,7 +136,7 @@ export function SiteHeader() {
             )}
             title={sessionOk ? "Panel privado de cotizaciones" : "Acceso administrativo /interno"}
           >
-            <Link href={sessionOk ? "/interno/panel" : "/interno"}>
+            <Link href={sessionOk ? withInternalSession("/interno/panel") : "/interno"}>
               {sessionOk ? (
                 <LockKeyhole className="mr-1 h-3.5 w-3.5" aria-hidden />
               ) : (
@@ -154,7 +156,7 @@ export function SiteHeader() {
             <SheetContent side="right" className="w-72 border-gold/20 bg-card">
               <SheetTitle className="font-display tracking-[0.25em] text-gold">ENIGMA</SheetTitle>
               <nav className="mt-8 flex flex-col gap-1" aria-label="Móvil">
-                {[{ href: "/", label: t.nav.home }, ...NAV, { href: "/cotizador", label: t.nav.quoter }].map((n) => (
+                {[{ href: "/", label: t.nav.home }, ...NAV].map((n) => (
                   <Link
                     key={n.href}
                     href={n.href}
@@ -168,7 +170,7 @@ export function SiteHeader() {
                 ))}
                 {/* Acceso cotizador privado (login) — también en móvil */}
                 <Link
-                  href={sessionOk ? "/interno/panel" : "/interno"}
+                  href={sessionOk ? withInternalSession("/interno/panel") : "/interno"}
                   className="mt-3 flex items-center gap-2 rounded-md border border-gold/25 px-3 py-3 text-sm uppercase tracking-wide text-gold transition-colors hover:bg-gold/5"
                 >
                   {sessionOk ? (

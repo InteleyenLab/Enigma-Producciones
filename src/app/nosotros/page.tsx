@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Lightbulb, Medal, Rocket, Target, Eye } from "lucide-react";
+import { Lightbulb, Medal, Rocket, Target, Eye, HelpCircle } from "lucide-react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
@@ -11,11 +11,17 @@ import { CtaBanner } from "@/components/site/cta-banner";
 import { StatCounter } from "@/components/site/stat-counter";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/reveal";
 import { useLang } from "@/components/lang-provider";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const VALUE_ICONS = [Medal, Rocket, Target, Lightbulb];
 
 export default function NosotrosPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -113,24 +119,72 @@ export default function NosotrosPage() {
           />
         </div>
 
-        {/* Por qué elegirnos */}
+        {/* Sección de preguntas frecuentes mejorada: Por qué elegir a ENIGMA */}
         <section className="container mx-auto px-4 py-16 sm:py-20">
-          <SectionHeading title={t.about.whyTitle} kicker={t.about.kicker} />
-          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2">
-            {t.about.why.map((w, i) => (
-              <StaggerItem key={w.title} className="h-full">
-                <div className="gold-ring-card flex h-full items-start gap-5 rounded-2xl bg-card p-7">
-                  <span className="font-display text-4xl font-semibold text-gold/25">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-semibold">{w.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-foreground/60">{w.desc}</p>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <SectionHeading
+            title={lang === "es" ? "Preguntas clave sobre nuestro respaldo técnico" : "Key questions about our technical capabilities"}
+            kicker={lang === "es" ? "¿Por qué elegir a ENIGMA?" : "Why choose ENIGMA?"}
+            subtitle={lang === "es" ? "Todo lo que necesitas saber sobre nuestra solvencia técnica, certificaciones y logística en Cartagena." : "Everything you need to know about our technical standards, certifications and event logistics in Cartagena."}
+          />
+
+          <div className="mx-auto mt-12 max-w-4xl">
+            <Accordion type="single" collapsible defaultValue="faq-0" className="space-y-4">
+              {[
+                {
+                  qEs: "¿Qué solvencia técnica y certificaciones tienen los equipos de ENIGMA?",
+                  qEn: "What technical qualifications and certifications do ENIGMA equipment have?",
+                  aEs: "Contamos con marcas de referencia mundial en la industria del espectáculo: microfonía digital Shure SLX-D, sistemas Line Array con procesadores DSP, iluminación inteligente con protocolos DMX y consolas digitales. Nuestras estructuras Truss de aluminio cuentan con homologación F34 y nuestros técnicos cuentan con certificaciones de trabajo en alturas y seguridad eléctrica RETIE.",
+                  aEn: "We deploy world-standard brands including Shure SLX-D digital mics, line arrays with DSP processors, intelligent DMX lighting, and digital mixing consoles. Our aluminum trussing carries F34 structural ratings and our technicians hold certified safety credentials.",
+                },
+                {
+                  qEs: "¿Cómo garantizan que no habrá fallas de sonido o energía en mi evento?",
+                  qEn: "How do you ensure zero sound or power failures during my event?",
+                  aEs: "Operamos bajo filosofía de redundancia y prevención: consolas y procesadores están conectados a sistemas ininterrumpidos de potencia (UPS online). Además, dividimos la carga eléctrica en circuitos independientes para audio, iluminación y video. Para locaciones complejas o exteriores, disponemos de plantas eléctricas insonorizadas de respaldo con transferencia automática.",
+                  aEn: "We operate with redundancy: all primary consoles and video DSPs run on online UPS backup systems. Power loads are separated across independent circuits for audio, lights and video, with optional silent generator backups.",
+                },
+                {
+                  qEs: "¿Con cuánta anticipación realizan el montaje y las pruebas de sonido?",
+                  qEn: "How many hours prior do you install and soundcheck?",
+                  aEs: "Llegamos entre 4 y 8 horas antes del evento (o el día anterior en bodas y congresos de gran envergadura). Todo el montaje queda alineado, probado y calibrado con suficiente antelación, garantizando que el salón esté silencioso e impecable antes de la llegada del primer invitado.",
+                  aEn: "We load in 4 to 8 hours ahead (or the day prior for major weddings and congresses). Rigging, alignment, and soundcheck are completely wrapped well before the first guest arrives.",
+                },
+                {
+                  qEs: "¿Cómo se coordinan con mi Wedding Planner o la administración de la locación?",
+                  qEn: "How do you coordinate with my Wedding Planner and the venue?",
+                  aEs: "Realizamos un scouting técnico preliminar para evaluar acometidas eléctricas, accesos de carga, alturas de cuelgue y normativas acústicas de la locación (especialmente en baluartes y centros patrimoniales de Cartagena). Mantenemos comunicación directa con tu planner y decorador para que los cables queden invisibles y el diseño técnico complemente la estética de tu celebración.",
+                  aEn: "We conduct preliminary site inspections to verify power drops, load-in access, ceiling heights, and noise limits (especially in Cartagena's colonial ramparts). We integrate seamlessly with planners and designers to conceal wiring and respect venue aesthetics.",
+                },
+                {
+                  qEs: "¿Tienen cobertura y disponibilidad fuera de Cartagena de Indias?",
+                  qEn: "Do you produce destination events outside Cartagena?",
+                  aEs: "Sí. Aunque nuestro hub de operaciones principal está en Cartagena de Indias, producimos eventos en Barranquilla, Santa Marta, Islas del Rosario, Barú y cualquier destino del Caribe y Colombia, contando con logística y vehículos propios de transporte especializado.",
+                  aEn: "Yes. While our headquarters are in Cartagena, we regularly produce events in Barranquilla, Santa Marta, Rosario Islands, Baru and throughout Colombia with dedicated technical transport logistics.",
+                },
+                {
+                  qEs: "¿Cómo es el proceso de reserva y formalización de la cotización?",
+                  qEn: "How does the quote confirmation and booking process work?",
+                  aEs: "Una vez aprobada tu propuesta a través de nuestro cotizador, expedimos la cotización oficial con ficha técnica detallada y contrato de prestación de servicios. La fecha queda bloqueada en firme con el anticipo acordado y el saldo se liquida según cronograma pactado previo al evento.",
+                  aEn: "Once your proposal is approved via our quoter, we issue the official production contract with equipment riders. The date is locked upon deposit, with clear milestone terms prior to event execution.",
+                },
+              ].map((faq, i) => (
+                <AccordionItem
+                  key={i}
+                  value={`faq-${i}`}
+                  className="rounded-2xl border border-gold/25 bg-card px-5 sm:px-6 transition-all data-[state=open]:border-gold data-[state=open]:shadow-lg"
+                >
+                  <AccordionTrigger className="text-left font-display text-base sm:text-lg font-semibold text-foreground hover:text-gold hover:no-underline py-5">
+                    <span className="flex items-center gap-3">
+                      <HelpCircle className="h-5 w-5 text-gold shrink-0" />
+                      <span>{lang === "es" ? faq.qEs : faq.qEn}</span>
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-foreground/75 pb-5 pl-8">
+                    {lang === "es" ? faq.aEs : faq.aEn}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
         </section>
 
         <CtaBanner

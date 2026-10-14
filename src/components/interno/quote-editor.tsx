@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Plus, Trash2, Loader2, Save, FileText, Keyboard, ListChecks, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { authFetch, withInternalSession } from "@/lib/interno-client";
 import {
   cop,
   quoteTotals,
@@ -373,7 +374,7 @@ export function QuoteEditor({
     };
     setSaving(true);
     try {
-      const r = await fetch(isNew ? "/api/interno/quotes" : `/api/interno/quotes/${initial.id}`, {
+      const r = await authFetch(isNew ? "/api/interno/quotes" : `/api/interno/quotes/${initial.id}`, {
         method: isNew ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -387,7 +388,7 @@ export function QuoteEditor({
         title: isNew ? "Cotización creada" : "Cotización guardada",
         description: `${quoteNumberLabel(d.quote.number)} · ${clientName}`,
       });
-      if (isNew) router.replace(`/interno/panel/${d.quote.id}`);
+      if (isNew) router.replace(withInternalSession(`/interno/panel/${d.quote.id}`));
       else router.refresh();
     } catch {
       toast({ title: "Error de conexión", description: "No se pudo guardar. Intenta de nuevo.", variant: "destructive" });
@@ -401,7 +402,7 @@ export function QuoteEditor({
       {/* Barra superior */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/interno/panel"
+          href={withInternalSession("/interno/panel")}
           className="flex items-center gap-1.5 text-sm text-[#f4efe4]/60 transition hover:text-[var(--gold)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al panel
@@ -409,7 +410,7 @@ export function QuoteEditor({
         <div className="flex items-center gap-2">
           {initial.id && (
             <a
-              href={`/interno/panel/${initial.id}/pdf`}
+              href={withInternalSession(`/interno/panel/${initial.id}/pdf`)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 rounded-md border border-[var(--gold)]/50 px-3.5 py-2 text-sm text-[var(--gold)] transition hover:bg-[var(--gold)]/10"

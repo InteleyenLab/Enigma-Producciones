@@ -33,7 +33,7 @@ async function findId(req: NextRequest): Promise<string | null> {
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   const id = await findId(req);
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   const id = await findId(req);
@@ -92,7 +92,7 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   const id = await findId(req);

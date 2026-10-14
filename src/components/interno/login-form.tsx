@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
+import { saveClientSessionToken, getClientSessionToken } from "@/lib/interno-client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -11,6 +12,21 @@ export function LoginForm() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Si ya existe un token válido previo en storage o URL, ofrece continuar directo
+  useEffect(() => {
+    const existing = getClientSessionToken();
+    if (existing) {
+      fetch(`/api/interno/session?s=${encodeURIComponent(existing)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.authenticated) {
+            router.push(`/interno/panel?s=${encodeURIComponent(existing)}`);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [router]);
 
   function autofill() {
     setUser("enigma");
@@ -35,10 +51,15 @@ export function LoginForm() {
         return;
       }
 
+      if (d.token) {
+        saveClientSessionToken(d.token);
+      }
+
       // Si el navegador corre dentro de un iframe que bloquea cookies de terceros,
       // el token en URL garantiza autenticación inmediata.
       const target = d.token ? `/interno/panel?s=${encodeURIComponent(d.token)}` : "/interno/panel";
-      window.location.href = target;
+      router.push(target);
+      router.refresh();
     } catch {
       setError("No se pudo conectar. Intenta de nuevo.");
       setLoading(false);

@@ -27,10 +27,11 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { INVENTORY_CATEGORIES, cop, type InventoryEntry } from "@/lib/quote";
+import { authFetch } from "@/lib/interno-client";
 
 const inputCls =
-  "w-full rounded-md border border-[var(--line)] bg-[#0f0d09] px-3 py-2 text-sm text-[#f4efe4] placeholder:text-[#f4efe4]/25 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
-const labelCls = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[#f4efe4]/50";
+  "w-full rounded-md border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
+const labelCls = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]";
 
 type Tab = "inventario" | "carga_masiva" | "terminos" | "general";
 
@@ -125,7 +126,7 @@ function InventoryTab({
   async function saveItem(id: string, patch: Partial<InventoryEntry>) {
     setBusy(true);
     try {
-      const r = await fetch(`/api/interno/inventory/${id}`, {
+      const r = await authFetch(`/api/interno/inventory/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
@@ -145,7 +146,7 @@ function InventoryTab({
     if (!confirm(`¿Eliminar «${name}» del inventario?`)) return;
     setBusy(true);
     try {
-      const r = await fetch(`/api/interno/inventory/${id}`, { method: "DELETE" });
+      const r = await authFetch(`/api/interno/inventory/${id}`, { method: "DELETE" });
       if (!r.ok) throw new Error();
       toast({ title: "Ítem eliminado" });
       onDone();
@@ -162,7 +163,7 @@ function InventoryTab({
   ) {
     setBusy(true);
     try {
-      const r = await fetch("/api/interno/inventory", {
+      const r = await authFetch("/api/interno/inventory", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category, ...data }),
@@ -653,7 +654,7 @@ monitoreo | Planta de bajo Fender | Amplificador profesional para bajo eléctric
 
     setUploading(true);
     try {
-      const res = await fetch("/api/interno/inventory/bulk", {
+      const res = await authFetch("/api/interno/inventory/bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -860,7 +861,7 @@ function TermsTab({ settings }: { settings: Record<string, string> }) {
   async function save() {
     setSaving(true);
     try {
-      const r = await fetch("/api/interno/settings", {
+      const r = await authFetch("/api/interno/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ terms_default: terms }),
@@ -919,7 +920,7 @@ function GeneralTab({ settings, onDone }: { settings: Record<string, string>; on
   async function save() {
     setSaving(true);
     try {
-      const r = await fetch("/api/interno/settings", {
+      const r = await authFetch("/api/interno/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

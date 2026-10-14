@@ -32,7 +32,7 @@ function normalizeCategory(raw: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
 

@@ -82,7 +82,7 @@ export default async function QuotePdfPage({
       {/* Barra de acciones (solo pantalla, no sale en el PDF) */}
       <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--line)] bg-[#0b0a08] px-4 py-3 print:hidden">
         <Link
-          href={`/interno/panel/${quote.id}`}
+          href={sp.s ? `/interno/panel/${quote.id}?s=${encodeURIComponent(sp.s)}` : `/interno/panel/${quote.id}`}
           className="flex items-center gap-1.5 text-sm text-[#f4efe4]/70 transition hover:text-[var(--gold)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Volver a editar

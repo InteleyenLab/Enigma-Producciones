@@ -4,8 +4,8 @@ import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
 import { SETTING_KEYS } from "@/lib/interno-settings";
 
-export async function GET() {
-  if (!(await apiSession())) {
+export async function GET(req: NextRequest) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
@@ -18,7 +18,7 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {

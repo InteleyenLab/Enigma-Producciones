@@ -21,7 +21,7 @@ export default function CotizadorPage() {
           backHref="/"
           backLabel={t.nav.home}
         />
-        <section className="pt-14 sm:pt-16">
+        <section className="pt-8 sm:pt-10">
           <Suspense fallback={<div className="min-h-[50svh]" />}>
             <QuoterPro />
           </Suspense>

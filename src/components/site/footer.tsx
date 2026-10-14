@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Instagram, MessageCircle, Phone, Globe } from "lucide-react";
+import { Instagram, MessageCircle, Phone } from "lucide-react";
 import { useLang } from "@/components/lang-provider";
 import { waLink, SITE } from "@/lib/site-config";
 import { SERVICES, pick } from "@/lib/services-data";
@@ -51,15 +51,6 @@ export function SiteFooter() {
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
               >
                 <Phone className="h-4 w-4" aria-hidden />
-              </a>
-              <a
-                href={`https://${SITE.website}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={SITE.website}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 text-gold transition-colors hover:bg-gold hover:text-ink"
-              >
-                <Globe className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>

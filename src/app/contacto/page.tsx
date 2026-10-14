@@ -1,7 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Instagram, MapPin, MessageCircle, Phone, Send, Globe } from "lucide-react";
+import Image from "next/image";
+import {
+  Instagram,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  ShieldCheck,
+  Clock,
+  Sparkles,
+  CheckCircle2,
+} from "lucide-react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
@@ -71,13 +82,6 @@ export default function ContactoPage() {
       href: SITE.instagramUrl,
       external: true,
     },
-    {
-      icon: Globe,
-      label: "Web",
-      value: SITE.website,
-      href: `https://${SITE.website}`,
-      external: true,
-    },
   ];
 
   return (
@@ -94,7 +98,7 @@ export default function ContactoPage() {
         />
 
         <section className="container mx-auto px-4 py-16 sm:py-20">
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="grid gap-4 sm:grid-cols-3">
             {channels.map((c) => (
               <StaggerItem key={c.label} className="h-full">
                 <a
@@ -174,27 +178,61 @@ export default function ContactoPage() {
               </div>
             </Reveal>
 
-            {/* Mapa + info */}
+            {/* Hub de Operaciones Técnicas (Reemplaza mapa sin referencia) */}
             <Reveal delay={0.12}>
               <div className="flex h-full flex-col gap-5">
-                <div className="gold-ring-card flex-1 overflow-hidden rounded-2xl bg-card">
-                  <iframe
-                    title="Cartagena"
-                    src="https://www.google.com/maps?q=Cartagena+de+Indias,+Colombia&z=12&output=embed"
-                    className="h-[280px] w-full grayscale-[35%] dark:invert-[88%] dark:hue-rotate-180 dark:contrast-[0.92] lg:h-full lg:min-h-[340px]"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
+                <div className="gold-ring-card relative min-h-[220px] overflow-hidden rounded-2xl bg-card border border-gold/20">
+                  <Image
+                    src="/images/gallery/portafolio_p7_2.jpg"
+                    alt="Centro de Operaciones ENIGMA Producciones"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width:1024px) 100vw, 50vw"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/90 via-[#0b0a08]/40 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-xs font-semibold text-gold backdrop-blur-sm">
+                      <Sparkles className="h-3.5 w-3.5" /> Producción Técnica Integral
+                    </span>
+                    <p className="mt-2 font-display text-lg font-bold text-scene-fg">
+                      Cartagena de Indias · Colombia
+                    </p>
+                  </div>
                 </div>
-                <div className="gold-ring-card rounded-2xl bg-card p-6">
-                  <h3 className="flex items-center gap-2.5 font-display text-xl font-semibold">
-                    <MapPin className="h-5 w-5 text-gold" aria-hidden />
-                    {t.contact.mapTitle}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/65">{t.contact.mapText}</p>
-                  <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm text-foreground/60">
-                    <span>{t.contact.location}</span>
-                    <span>{t.contact.hours}</span>
+
+                <div className="gold-ring-card rounded-2xl bg-card p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+                      <ShieldCheck className="h-5 w-5 text-gold" aria-hidden />
+                      {t.contact.mapTitle}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-foreground/75">{t.contact.mapText}</p>
+
+                    <div className="mt-5 space-y-2.5 text-xs text-foreground/80">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>Operadores e ingenieros de sonido e iluminación certificados en vivo.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>Rider técnico homologado para recintos patrimoniales y centros de convenciones.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>Sistemas de respaldo eléctrico y equipos redundantes en sitio.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-gold/15 pt-4 space-y-2 text-xs text-foreground/65">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-gold shrink-0" />
+                      <span>{t.contact.location}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-gold shrink-0" />
+                      <span>{t.contact.hours}</span>
+                    </div>
                   </div>
                 </div>
               </div>

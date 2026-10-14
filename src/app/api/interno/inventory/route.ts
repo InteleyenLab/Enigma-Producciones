@@ -6,8 +6,8 @@ import { INVENTORY_CATEGORIES } from "@/lib/quote";
 
 const VALID_CATEGORIES = new Set(INVENTORY_CATEGORIES.map((c) => c.key));
 
-export async function GET() {
-  if (!(await apiSession())) {
+export async function GET(req: NextRequest) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession())) {
+  if (!(await apiSession(req))) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
