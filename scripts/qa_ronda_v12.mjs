@@ -37,8 +37,9 @@ async function cleanupPrev() {
 
 // ── 1. Login ──────────────────────────────────────────────────────────────
 await page.goto(BASE + "/interno", { waitUntil: "networkidle" });
-await page.fill('input[placeholder="Usuario"]', "enigma");
-await page.fill('input[placeholder="Contraseña"]', "EnigmaCotizas2026");
+// Credenciales SOLO por variables de entorno (nunca en el código)
+await page.fill('input[placeholder="Usuario"]', process.env.APP_USER ?? "");
+await page.fill('input[placeholder="Contraseña"]', process.env.APP_PASSWORD ?? "");
 await Promise.all([
   page.waitForURL("**/interno/panel", { timeout: 20000 }),
   page.click('button:has-text("Ingresar")'),

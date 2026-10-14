@@ -1,6 +1,7 @@
 # ==========================================================
-# ENIGMA Producciones — Imagen de producción
-# Multi-stage: deps → build → runtime (output standalone)
+# ENIGMA Producciones — Imagen de producción (multi-stage)
+# deps → build → runtime. SIN output:standalone (compatible
+# con el flujo npm/Hostinger: next start con node_modules).
 # ==========================================================
 
 # ---------- 1) Dependencias + Prisma client ----------
@@ -18,12 +19,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/prisma ./prisma
 COPY . .
-# DATABASE_URL solo se necesita en build-time para el tracing; el valor real se fija en runtime
+# DATABASE_URL dummy de build; el real se fija en runtime (volumen /app/db)
 ENV DATABASE_URL=file:/app/db/custom.db
 RUN bun run build
 
-# ---------- 3) Runtime mínimo ----------
-FROM oven/bun:1.2-slim AS runner
+# ---------- 3) Runtime ----------
+FROM oven/bun:1.2 AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -31,18 +32,20 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     DATABASE_URL=file:/app/db/custom.db
 
-# Usuario no-root; /app/db será un volumen persistente
 RUN adduser --disabled-password --uid 1001 enigma && mkdir -p /app/db
 
-# El build script ya copió .next/static y public/ dentro de standalone
-COPY --from=builder /app/.next/standalone ./
-# Base de datos con contenido inicial (servicios + 18 fotos); en el primer arranque se copia al volumen
-COPY --from=builder /app/db ./db-base
+# Sin standalone: la app corre con node_modules completos + next start
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/next.config.ts ./next.config.ts
 RUN chown -R enigma:enigma /app
 
 USER enigma
 EXPOSE 3000
 VOLUME ["/app/db"]
 
-# Copia la DB inicial al volumen solo si está vacío, luego arranca
-CMD ["sh", "-c", "if [ ! -f /app/db/custom.db ]; then cp /app/db-base/custom.db /app/db/custom.db; fi; exec bun server.js"]
+# Aplica el esquema al volumen (si la BD está vacía) y arranca
+CMD ["sh", "-c", "bunx prisma db push --skip-generate && exec bun run start"]

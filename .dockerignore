@@ -21,3 +21,6 @@ scripts/redownload_equipment.py
 DEPLOY.md
 worklog.md
 .env.local
+.env
+db
+worklog.md

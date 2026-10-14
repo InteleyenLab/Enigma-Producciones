@@ -56,3 +56,17 @@ server.log
 /db/
 *.db
 *.db-journal
+
+# Entorno sandbox / artefactos internos (no van a GitHub)
+/upload/
+/download/
+/tool-results/
+/mini-services/
+/examples/
+/tests/
+/.zscripts/
+/dev.log
+*.tsbuildinfo
+/worklog.md
+/scripts/restart_dev.py
+/scripts/restore_db_1586.py
