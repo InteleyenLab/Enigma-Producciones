@@ -18,16 +18,38 @@ Verificado: `bun run build` compila sin errores y el servidor standalone sirve t
 
 ---
 
+## Inicio rápido (cualquier servidor / tu PC)
+
+```bash
+# 1. Requisitos: Node.js 20+ (recomendado 22) — el proyecto usa bun.lock
+#    pero funciona igual con npm
+npm install        # (o: bun install)
+
+# 2. Variables de entorno
+cp .env.example .env   # y edita APP_SECRET con: openssl rand -base64 32
+
+# 3. Base de datos: ya incluye db/custom.db con datos iniciales.
+#    (Si empezaras de cero: npx prisma db push)
+
+# 4. Construir y arrancar en producción
+npm run build
+npm run start          # http://localhost:3000
+
+# Login privado: /interno  (APP_USER / APP_PASSWORD del .env)
+```
+
 ## Variables de entorno (todas las opciones)
 
 | Variable | Obligatoria | Valor producción | Descripción |
 |---|---|---|---|
-| `DATABASE_URL` | ✅ | `file:/ruta/absoluta/enigma.db` | **Debe ser ruta ABSOLUTA** en producción (Prisma/SQLite) |
-| `ADMIN_PASSWORD` | ✅ | Una contraseña fuerte | Acceso al panel admin (por defecto era `enigma2026` — cámbiala) |
-| `NODE_ENV` | Auto | `production` | La fija el Dockerfile / `npm start` |
+| `DATABASE_URL` | ✅ | `file:../db/custom.db` (relativa) o ruta absoluta | Ruta de la base de datos SQLite. La relativa se resuelve desde `prisma/schema.prisma` y funciona en cualquier máquina |
+| `APP_USER` | ✅ | `enigma` | Usuario del login privado `/interno` |
+| `APP_PASSWORD` | ✅ | Tu contraseña admin | Contraseña del login privado (cámbiala si quieres) |
+| `APP_SECRET` | ✅ | Aleatorio largo (`openssl rand -base64 32`) | Firma HMAC de las cookies de sesión |
+| `NODE_ENV` | Auto | `production` | La fija `npm run start` |
 | `PORT` | Opcional | `3000` | Puerto del servidor |
 
-> ⚠️ **Importante**: el `.env` de desarrollo usa `file:/home/z/my-project/db/custom.db`. En producción **siempre define `DATABASE_URL` como variable de entorno del sistema** (las variables de entorno tienen prioridad sobre `.env`).
+> ⚠️ **Importante**: el archivo `.env` NO va en el repositorio (solo `.env.example`). En producción define las variables en el panel de Hostinger o crea el `.env` en el servidor. Sin `.env`, el login responde 500 y Prisma no encuentra la BD — es la causa #1 de «no funciona nada» tras un clon.
 
 ---
 
@@ -120,7 +142,7 @@ systemctl status enigma    # debe estar "active (running)"
 
 ```
 enigmaproduccionesctg.com, www.enigmaproduccionesctg.com {
-	reverse_proxy localhost:3000
+        reverse_proxy localhost:3000
 }
 ```
 
@@ -221,9 +243,10 @@ Si te interesa esta ruta, pídemelo y hago la migración de código. Mientras ta
 
 ## Datos técnicos útiles
 
-- **Stack**: Next.js 16 (Turbopack, `output: standalone`) · React 19 · Tailwind 4 · Prisma 6 + SQLite · Bun
-- **Rutas**: `/`, `/servicios`, `/servicios/[slug]` (6), `/galeria`, `/cotizador`, `/contacto`, `/nosotros`
-- **APIs**: `/api/services`, `/api/gallery`, `/api/leads`, `/api/admin/login`
+- **Stack**: Next.js 16 (App Router) · React 19 · TypeScript 5 · Tailwind CSS 4 · Prisma 6 + SQLite · Bun/npm
+- **Rutas**: `/`, `/servicios`, `/servicios/[slug]` (6), `/galeria`, `/cotizador`, `/contacto`, `/nosotros`, `/cotizacion/[token]`, `/interno` (privado)
+- **APIs**: `/api/gallery`, `/api/leads`, `/api/interno/*` (login, session, quotes, inventory, settings)
 - **Puerto**: 3000 (configurable con `PORT`)
+- **Diseño**: ver `DESIGN.md` (paleta, tipografía, componentes y PDF)
 - **Logs en VPS**: `journalctl -u enigma -f`
-- **Backup de la BD** (VPS): `cp /opt/enigma/db/enigma.db backup-$(date +%F).db` — hazlo semanal (cron)
+- **Backup de la BD**: `cp db/custom.db backup-$(date +%F).db` — hazlo semanal (cron)

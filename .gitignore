@@ -30,8 +30,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — el real NUNCA al repo; .env.example sí viaja
+.env
+.env.local
+.env.production
+!.env.example
 
 # vercel
 .vercel
@@ -52,10 +55,11 @@ prompt
 server.log
 # Skills directory
 /skills/
-# Base de datos SQLite con datos reales de clientes — NUNCA al repositorio
-/db/
-*.db
-*.db-journal
+# Base de datos: la exportación completa del propietario SÍ incluye db/custom.db
+# (⚠ si el repo de GitHub va a ser PÚBLICO, vuelve a ignorar /db/ y *.db)
+/db/custom.db-journal
+/db/*.db-wal
+/db/*.db-shm
 
 # Entorno sandbox / artefactos internos (no van a GitHub)
 /upload/
