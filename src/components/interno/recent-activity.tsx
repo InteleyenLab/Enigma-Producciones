@@ -31,6 +31,7 @@ import type { QuoteRow } from "@/components/interno/quote-row";
 import { cop, quoteTotals, parseItems, quoteNumberLabel } from "@/lib/quote";
 import { getClientSessionToken, withInternalSession } from "@/lib/interno-client";
 import { useInternoTheme } from "@/components/interno/interno-theme-provider";
+import { formatClientName } from "@/lib/client-utils";
 
 interface RecentActivityProps {
   quotes: QuoteRow[];
@@ -617,7 +618,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                             {quoteNumberLabel(alert.number)}
                           </span>
                           <span className="truncate text-xs font-semibold text-[var(--text-main)] group-hover:text-[var(--gold)]">
-                            {alert.clientName}
+                            {formatClientName(alert.clientName)}
                           </span>
                         </div>
                         <p className="text-[11px] text-[var(--text-muted)] truncate">

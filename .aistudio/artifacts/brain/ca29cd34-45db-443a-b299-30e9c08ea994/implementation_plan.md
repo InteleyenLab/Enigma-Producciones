@@ -1,146 +1,129 @@
-# Plan Maestro de Modificaciones y Rediseño — ENIGMA Producciones
+# Plan de Implementación: Ronda de Modificaciones y Perfeccionamiento del Cotizador ENIGMA
 
-Plan integral de ajustes de diseño, experiencia de usuario y arquitectura para el portal público de ENIGMA Producciones y su cotizador interno, basado en las 16 especificaciones del cliente, el inventario técnico 2026 y las respuestas de alineación.
-
----
-
-## Decisiones Críticas Confirmadas
-
-> [!IMPORTANT]
-> Se han incorporado las directrices exactas confirmadas en la sesión de alineación y el análisis del documento de inventario de 10 páginas:
-
-- **Tipografía de Alto Impacto**: Se sustituye la tipografía serif anterior (cuyo símbolo `&` resultaba discordante) por una familia sans-serif geométrica moderna (`Outfit` / `Plus Jakarta Sans`) con espaciado equilibrado para títulos como *"Producción integral para tu evento"* e *"Iluminación & Estructura"*.
-- **Dashboard Interno con Modo Claro por Defecto y Gráficos**: Implementación de un panel analítico completo que arranca por defecto en **Modo Claro** (con selector a Modo Oscuro), visualizando: volumen mensual de cotizaciones y presupuestos, tasa de conversión, ranking de equipos más cotizados con ingresos comparativos y alerta de vencimiento de cotizaciones.
-- **Jerarquía del Header Interno**: Etiqueta simplificada a solo **"cotizador"** bajo la marca ENIGMA. Se eliminan los botones redundantes ("Datos de empresa" y "Nueva cotización" duplicado del header) y se otorga el protagonismo estelar al botón principal **"NUEVA COTIZACIÓN"**.
-- **Privacidad y Limpieza del Cotizador Público**: Se remueve toda funcionalidad de búsqueda y visualización de propuestas del cotizador público; este opera exclusivamente como generador de propuestas enviado directamente al canal oficial (WhatsApp / Formulario).
-- **Depuración de Navegación Pública y Home**: Eliminación de la pestaña "COTIZA" y de la página "COTIZACIONES / Portal de propuestas" en la barra de navegación. Retiro total de la sección *"cotización de prueba verificada"* en la página de inicio.
-- **Galería Portafolio Visual**: Rediseño limpio enfocado en la fotografía sin sobrecarga de textos en la cuadrícula, con modal interactivo detallado al hacer click en cada evento.
-- **Página Nosotros con FAQ Avanzado**: Reemplazo de la sección *"¿Por qué elegir a ENIGMA?"* por un acordeón interactivo de preguntas frecuentes de alta conversión técnica y comercial.
-- **Página de Contacto y Footer**: Retiro del botón/icono redundante de "web" en CTAs y footer, eliminación del mapa estático de Google, rediseño del bloque de atención corporativa y actualización de la firma a *"Construido por HomeLab"*.
-- **Inventario Técnico 2026**: Integración de las referencias reales del PDF (subwoofers AudioCenter, RCF EVOX 12, consolas Midas 32/MR18, Shure Beta 57A/58 y sE Electronics V7, luces robóticas Beam ALED 480 SW, Par LED inalámbricos, luces de feria 15m, pantallas LED modulares, estructuras y energía).
+Este plan detalla la ejecución integral de las mejoras solicitadas para el cotizador privado, la gestión de clientes, la experiencia de usuario y el diseño del formato impreso / PDF.
 
 ---
 
-## 1. Visión General y Experiencia de Usuario
+## 1. Limpieza de Cabecera y Navegación Rápida entre Vistas
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       ENIGMA PRODUCCIONES (Cartagena)                       │
-├──────────────────────────────────────┬──────────────────────────────────────┤
-│            PORTAL PÚBLICO            │          COTIZADOR INTERNO           │
-│  • Home: Hero + Producción + Video   │  • Vista por Defecto: Modo Claro     │
-│  • Servicios: Equipos reales 2026    │  • Toggle Instantáneo Claro/Oscuro   │
-│  • Galería: Portafolio + Modal       │  • KPIs: Volumen mes, conversión     │
-│  • Nosotros: Storytelling + FAQ      │  • Gráficos: Ingresos y equipos top  │
-│  • Contacto: Corporativo sin mapa    │  • Vencimientos: Alertas activas     │
-│  • Cotizador público directo a WA    │  • CTA Principal: NUEVA COTIZACIÓN   │
-│  • Footer: "Construido por HomeLab"  │  • Configuración & Inventario DB     │
-└──────────────────────────────────────┴──────────────────────────────────────┘
-```
+### 1.1 Eliminación de botones redundantes en el panel principal
+- En `src/app/interno/panel/page.tsx`:
+  - Retirar los botones `NUEVA COTIZACIÓN` y `Sincronizar Google Sheets` que se encontraban en el cuerpo superior de la página, dado que el botón principal de alta jerarquía ya está fijado permanentemente en la cabecera superior y las opciones en el menú `Admin`.
 
-### A. Portal Público y Navegación
-1. **Header Principal (Top Bar Contract)**:
-   - Zona 1: Logo ENIGMA.
-   - Zona 2: Enlaces limpios sin redundancias: `Servicios`, `Nosotros`, `Galería`, `Contacto`. (Se eliminan las pestañas "COTIZA" y "COTIZACIONES").
-   - Zona 3: Botón de acción único y destacado: **"Cotiza tu evento"** que conduce directamente a `/cotizador`.
-2. **Página de Inicio (Home)**:
-   - Se elimina por completo la sección *"cotización de prueba verificada"*.
-   - Nueva tipografía geométrica de alto impacto en los titulares centrales, garantizando que el carácter `&` se renderice estilizado y armónico.
-3. **Página de Servicios (`/servicios` y `/servicios/[slug]`)**:
-   - Mantiene la estructura visual moderna de fichas por servicio incorporando las referencias técnicas del PDF de inventario (Sonido en vivo, Consolas Midas, Microfonía Shure/sE, Luces robóticas Beam, Iluminación de feria y pantallas LED).
-4. **Página Galería (`/galeria`)**:
-   - Transformación a portafolio fotográfico de alta gama: imágenes en cuadrícula limpia con overlay sutil al hover (nombre de evento y locación).
-   - Modal interactivo al hacer click: visor de fotos en alta resolución, ficha de servicios desplegados (sonido, luces, pantallas), fecha y locación.
-5. **Página Nosotros (`/nosotros`)**:
-   - Reemplazo de la sección tradicional por un acordeón interactivo de Preguntas Frecuentes (FAQ) con respuestas directas sobre capacidad técnica, tiempos de montaje, cobertura en Cartagena y las Islas, respaldo eléctrico y estándares de seguridad.
-6. **Página de Contacto (`/contacto`)**:
-   - Eliminación del CTA y botón redundante de "web" (tanto en las tarjetas como en el pie de página).
-   - Eliminación del mapa estático de Google.
-   - Nuevo bloque corporativo de alta presentación institucional: atención a wedding planners, agencias y clientes corporativos con horarios y canales directos.
-7. **Footer Global**:
-   - Firma actualizada: *"Construido por HomeLab"*.
-   - Eliminación del icono circular web redundante.
+### 1.2 Menú desplegable de vistas en el Logo ENIGMA
+- En `src/components/interno/panel-topbar.tsx`:
+  - Convertir el logo de ENIGMA en un componente interactivo con indicador visual y menú desplegable (al hacer clic o hover interactivo):
+    - **Dashboard de Métricas**: Muestra indicadores de rendimiento, estadísticas de equipos y recordatorios.
+    - **Listado de Cotizaciones**: Acceso directo e inmediato a la tabla de cotizaciones sin tener que desplazarse al fondo.
+    - **Configuración y Catálogo**: Enlace directo a la gestión de inventario y Google Sheets.
+- En `src/app/interno/panel/page.tsx`:
+  - Permitir navegación por ancla/pestañas entre la vista de Dashboard y la Tabla de Cotizaciones para una visualización limpia e inmediata.
 
 ---
 
-## 2. Cotizador Interno y Dashboard Analítico
+## 2. Base de Datos Dedicada de Clientes y Autocompletado Inteligente
 
-### A. Identidad y Navegación del Panel Interno
-- **Subtítulo de marca**: Bajo el isotipo/logo de ENIGMA se mostrará únicamente **"cotizador"** (removiendo "cotizador interno").
-- **Barra de acciones depurada**:
-  - Se elimina el botón "Datos de empresa" de la barra superior (ya forma parte integral del panel de Configuración).
-  - Se elimina el botón duplicado "Nueva cotización" del header secundario.
-  - El botón **"NUEVA COTIZACIÓN"** se posiciona como el elemento más visible, prominente y con diseño prioritario en la parte superior del panel.
-- **Selector de Modo Claro / Modo Oscuro**:
-  - Por defecto, el cotizador interno inicia en **Modo Claro** (Light Mode) con fondos limpios marfil/blanco roto, contraste nítido y acentos dorados/negros de alta legibilidad.
-  - Interruptor accesible en el header para alternar a Modo Oscuro según la preferencia del usuario.
+### 2.1 Modelo de Clientes en Prisma
+- Actualizar `prisma/schema.prisma` con un nuevo modelo:
+  ```prisma
+  model Client {
+    id        String   @id @default(cuid())
+    code      String   @unique // CL-0001, CL-0002...
+    name      String
+    phone     String
+    email     String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-### B. Dashboard Analítico Dinámico
-Ubicado en `/interno/panel` arriba de la tabla de propuestas:
-1. **Barra de Métricas Clave (KPIs Tabulares)**:
-   - **Volumen del Mes**: Total de cotizaciones creadas este mes y monto consolidado.
-   - **Presupuesto Pendiente**: Suma de propuestas en estado *Borrador* y *Enviada*.
-   - **Tasa de Conversión**: Porcentaje de propuestas aprobadas respecto al total cotizado.
-   - **Alertas de Vencimiento**: Conteo y listado de propuestas enviadas próximas a expirar o sin respuesta en más de 7 días.
-2. **Gráfico de Rendimiento Mensual**:
-   - Visualización por barras/área con la evolución de cotizaciones creadas vs. aprobadas en el último trimestre.
-3. **Gráfico de Equipos Más Cotizados & Comparativa de Ingresos**:
-   - Gráfico de barras horizontales que analiza qué categorías y equipos (pantallas LED, cabinas RCF, iluminación robótica, microfonía) generan mayor volumen y facturación acumulada.
-4. **Tabla de Cotizaciones**:
-   - Mantiene la capacidad completa de edición, cambio de estado, duplicación y generación de PDF formal con numeración consecutiva.
+    @@index([name])
+    @@index([code])
+  }
+  ```
+- Ejecutar migración / prisma db push.
 
----
+### 2.2 Endpoint de Clientes (`/api/interno/clients`)
+- Búsqueda en tiempo real por nombre o por código (`code`).
+- Soporte para listar sugerencias y autocompletar nombre, teléfono/whatsapp y correo.
+- Upsert automático al guardar o crear una cotización: si el cliente es nuevo se registra con consecutivo automático `CL-XXXX`, y si ya existe se actualizan sus datos de contacto.
 
-## 3. Arquitectura Técnica y Flujo de Datos
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           ARQUITECTURA DE DATOS                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                       │
-     ┌─────────────────────────────────┴─────────────────────────────────┐
-     ▼                                                                   ▼
-┌───────────────────────────┐                       ┌───────────────────────────┐
-│     PÚBLICO (Next.js)     │                       │    INTERNO (Protegido)    │
-├───────────────────────────┤                       ├───────────────────────────┤
-│ • /cotizador              │                       │ • /interno/panel          │
-│   (Envío a WhatsApp/API)  │                       │   (Dashboard + Gráficos)  │
-│ • /galeria (Modal Light)  │                       │ • /interno/panel/nueva    │
-│ • /nosotros (FAQ Accord.) │                       │ • /interno/panel/[id]     │
-│ • /contacto (Corp. info)  │                       │ • /interno/panel/config   │
-└─────────────┬─────────────┘                       └─────────────┬─────────────┘
-              │                                                   │
-              ▼                                                   ▼
-┌───────────────────────────┐                       ┌───────────────────────────┐
-│       Notificación        │                       │       Prisma + SQLite     │
-│  WhatsApp / Lead Storage  │                       │ • Quote (ítems, totales)  │
-│  (Sin acceso a DB quotes) │                       │ • InventoryItem (PDF 2026)│
-└───────────────────────────┘                       │ • AppSetting (IVA, datos) │
-                                                    └───────────────────────────┘
-```
+### 2.3 Autocompletado y Capitalización en el Editor
+- **Autocompletado reactivo**: Al escribir las primeras letras del nombre o el código del cliente, desplegar un menú de sugerencias para autorrellenar con 1 clic todos los campos de contacto.
+- **Capitalización ortográfica (Title Case)**: Si el usuario escribe `jesus del rio` o en minúsculas, el sistema lo normaliza automáticamente a `Jesus Del Rio` en la base de datos y en el PDF.
 
 ---
 
-## 4. Plan de Ejecución Paso a Paso
+## 3. Formulario de Cotización: Restricciones, Calendarios e Inputs
 
-1. **Tipografía y Estilos Base**:
-   - Configuración de la fuente geométrica de alta legibilidad para titulares y eliminación del glifo discordante del ampersand `&`.
-   - Adición de tokens CSS para soportar Modo Claro por defecto en el cotizador interno.
-2. **Depuración del Portal Público**:
-   - Modificación del `Header` y navegación móvil (eliminación de pestañas "COTIZA" y "COTIZACIONES").
-   - Limpieza de la página `Home` (retiro de la tarjeta de cotización de prueba).
-   - Ajustes en `/contacto` (remoción de mapa y botón web; nuevo bloque corporativo).
-   - Ajustes en `Footer` (actualización de firma "Construido por HomeLab" y retiro de icono web).
-3. **Rediseño de Galería y Nosotros**:
-   - Implementación del visor modal interactivo en `/galeria`.
-   - Implementación del acordeón FAQ en `/nosotros`.
-4. **Cotizador Público (`/cotizador`)**:
-   - Remoción de la barra de búsqueda y visualizador de propuestas privadas; confirmación del flujo directo de solicitud.
-5. **Dashboard y Header del Cotizador Interno**:
-   - Actualización del Topbar interno ("cotizador", eliminación de botones redundantes, selector Claro/Oscuro).
-   - Rediseño del hero interno con protagonismo principal del botón "NUEVA COTIZACIÓN".
-   - Construcción del nuevo componente de Dashboard con métricas de conversión, gráficos de volumen/ingresos, equipos más cotizados y recordatorios de vencimiento.
-6. **Actualización de Inventario**:
-   - Carga y actualización de las referencias técnicas del PDF 2026 en la base de datos de inventario y fichas de servicios.
-7. **Verificación y Compilación**:
-   - Ejecución de `lint_applet` y `compile_applet` para asegurar cero errores de build y funcionamiento fluido en navegador.
+### 3.1 Identificador y Expedición Inmodificables
+- **Identificador de cliente**: Casilla completamente bloqueada (`readOnly`, sin cursor ni selección manual), asignando el código autogenerado.
+- **Fecha de expedición**: Casilla bloqueada que registra la fecha/hora en vivo de emisión (hora de Colombia).
+- **Eliminación de sugerencias**: Quitar los textos secundarios debajo del ID y de la fecha de expiración.
+
+### 3.2 Calendarios Interactivos para Fechas
+- **Fecha de validez / expiración**: Se sugiere por defecto a 15 días, integrando un selector de calendario (`date picker`) desplegable dentro de la casilla para que el administrador elija cualquier fecha precisa.
+- **Fecha del evento**: Reemplazar el campo de texto libre por un selector de fecha con calendario interactivo, formateando la fecha de forma elegante en español (ej. *19 de diciembre de 2026*).
+
+### 3.3 Datos Obligatorios
+- Validar que **Nombre del cliente**, **Teléfono / WhatsApp** y **Correo electrónico** sean obligatorios (`required`). Si falta alguno, impedir el guardado y mostrar mensaje claro de advertencia.
+
+### 3.4 Textos y Encabezados Ejecutivos
+- Renombrar el bloque a **"Datos del cliente"**.
+- Sustituir la leyenda descriptiva por una inscripción profesional y corporativa.
+
+### 3.5 Corrección en "Ítems de la propuesta" y "Adicionales"
+- **Selector de ítem**: El ítem elegido debe mostrarse visible dentro del mismo selector (combo/select), sin proyectarse en un texto separado debajo.
+- **Selector de cantidad**: Ampliar el ancho del control numérico para que números de 2 o 3 dígitos se lean con total holgura.
+- **Valor unitario**: Corregir el campo para permitir edición fluida y formateo numérico con separación de miles en tiempo real (ej. `$ 150.000 COP`).
+- **Adicionales con IVA del 19% incluido**: Los precios de los adicionales integran el IVA del 19% directamente en cada ítem y en el total del bloque de adicionales. Todos los valores expresados en pesos colombianos (COP).
+- **Estado por defecto**: Toda nueva cotización se crea en estado `borrador`. Solo pasará a `enviada` mediante la acción explícita de envío.
+- **Botón Guardar Cambios**: Estilizado en color verde esmeralda prominente (`bg-emerald-600 hover:bg-emerald-500 text-white`) con confirmación visual de guardado en la base de datos.
+
+---
+
+## 4. Filtro de Sincronización Google Sheets: Exclusivo '¿En web? = SÍ'
+
+### 4.1 Lógica del Cerebro de Sincronización
+- En `src/app/api/interno/inventory/sheets-sync/route.ts`:
+  - Detectar la columna `¿En web?` (o `en web`, `web`).
+  - **Filtro estricto**: Importar y registrar en el inventario del cotizador ÚNICAMENTE aquellos equipos donde la columna `¿En web?` sea igual a `Sí`, `SI`, `Si` o `true`.
+  - Los equipos marcados con `No` se descartan automáticamente para no saturar el cotizador.
+  - Omitir datos irrelevantes de cantidades de inventario en la descripción pública para mantener fichas técnicas limpias.
+
+---
+
+## 5. Perfeccionamiento del Inventario de Equipos y Precio Unitario
+
+### 5.1 Limpieza de la pestaña Inventario
+- En `src/components/interno/config-panel.tsx`:
+  - Eliminar el recuadro superior informativo que dice *"Catálogo de equipos: 299 equipos en 14 categorías..."* y su botón derecho redundante.
+  - En el modal/formulario de edición de cada ítem de inventario, habilitar el campo **"PRECIO UNITARIO SUGERIDO"** con separación de miles y formato de moneda COP en vivo.
+
+---
+
+## 6. Reestructuración del Encabezado en el Formato de Cotización (PDF / Print)
+
+### 6.1 Nueva jerarquía visual de la cabecera del documento
+- En `src/components/interno/quote-pdf.tsx` (y vista print):
+  - **Superior Izquierda**:
+    - Logo oficial de ENIGMA Producciones.
+    - Nombre de la empresa: **ENIGMA Producciones**.
+    - Ciudad y país: **Cartagena de Indias, Colombia**.
+    - (La palabra "Cotización" se retira de esta posición).
+  - **Superior Derecha**:
+    - Bloque de identificación y vigencia:
+      - `Cotización No. #XXXX`
+      - `Fecha de expedición: [Fecha en vivo]`
+      - `Válida hasta: [Fecha de vencimiento]`
+  - Estructura limpia y balanceada en formato A4 / impresión ejecutiva.
+
+---
+
+## 7. Plan de Verificación y Pruebas
+1. **Prueba de navegación**: Probar el menú desplegable en el logo ENIGMA para alternar entre Dashboard y Cotizaciones.
+2. **Prueba de clientes**: Crear una cotización con un cliente nuevo (ej. `jesus del rio`), verificar que se autocorrige a `Jesus Del Rio`, que se genera su código `CL-XXXX` inmodificable y que en la siguiente cotización se autocompleta escribiendo "Jes".
+3. **Prueba de obligatoriedad**: Intentar guardar sin teléfono o correo y verificar la validación.
+4. **Prueba de ítems y valores**: Seleccionar ítems de la lista, verificar que el nombre quede dentro del selector, que el valor unitario permita escribir con separación de miles y que la cantidad sea legible.
+5. **Prueba de adicionales con IVA**: Comprobar el cálculo de adicionales con el 19% de IVA integrado.
+6. **Prueba de sincronización**: Ejecutar sincronización y comprobar que solo se importan los equipos con `¿En web? = Sí`.
+7. **Prueba de PDF**: Visualizar la vista previa de impresión y confirmar la nueva distribución (logo y ciudad a la izquierda, consecutivo y fechas a la derecha).
+8. **Compilación y linter**: Ejecutar `compile_applet` y `lint_applet`.

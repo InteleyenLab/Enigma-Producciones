@@ -47,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       {/* suppressHydrationWarning en html y body: evita falsos positivos de
           hidratación causados por extensiones del navegador del visitante
           (traductores, modo oscuro, gestores de contraseñas) que alteran el
@@ -56,11 +56,11 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${display.variable} ${body.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
-        {/* Aplica el tema guardado ANTES del primer pintado (evita parpadeo) */}
+        {/* Modo oscuro permanente para ENIGMA Producciones */}
         <script
           id="enigma-theme-script"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("enigma-theme");var l=t==="light";var d=document.documentElement;d.classList.remove("light","dark");d.classList.add(l?"light":"dark");d.style.colorScheme=l?"light":"dark"}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;d.classList.remove("light");d.classList.add("dark");d.style.colorScheme="dark";localStorage.setItem("enigma-theme","dark");}catch(e){}})();`,
           }}
         />
         <LangProvider>{children}</LangProvider>

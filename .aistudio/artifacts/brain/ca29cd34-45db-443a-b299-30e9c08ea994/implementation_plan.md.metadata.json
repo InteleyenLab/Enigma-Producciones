@@ -1,6 +1,6 @@
 {
-  "summary": "Plan maestro de rediseño y optimizaciones para ENIGMA Producciones: actualización de tipografías geométricas de alto impacto, portafolio fotográfico interactivo, nuevo dashboard del cotizador interno con gráficos y modo claro por defecto, depuración de accesos y navegación pública, y actualización del inventario corporativo basado en el PDF 2026.",
-  "updatedAt": "2026-10-14T15:39:10.930837307Z",
+  "summary": "Plan detallado para la ronda de modificaciones del cotizador privado y formato PDF: navegación por vistas vía logo ENIGMA, eliminación de botones redundantes, modelo de clientes con autocompletado inteligente, campos obligatorios y bloqueados, calendarios interactivos, corrección de selectores e inputs de moneda con formato de miles, filtro exclusivo '¿En web? = Sí' en la sincronización de Google Sheets, adicionales con IVA del 19% incluido, botones de guardado en verde esmeralda y reestructuración del encabezado en el PDF.",
+  "updatedAt": "2026-10-15T15:38:35.306503180Z",
   "requestFeedback": true,
   "userFacing": true
 }

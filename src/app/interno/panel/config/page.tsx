@@ -51,6 +51,8 @@ export default async function ConfigPage({
             company_email: settings.raw.company_email ?? "",
             company_web: settings.raw.company_web ?? "",
             company_city: settings.raw.company_city ?? "",
+            google_sheets_url: settings.raw.google_sheets_url ?? "",
+            google_sheets_last_sync: settings.raw.google_sheets_last_sync ?? "",
           }}
         />
       </main>

@@ -57,23 +57,7 @@ export function clearClientSessionToken() {
   } catch {}
 }
 
-/** Devuelve la URL interna adjuntando ?s=<token> si no lo tiene. */
-export function withInternalSession(path: string, explicitToken?: string | null): string {
-  const token = explicitToken || getClientSessionToken();
-  if (!token) return path;
-
-  try {
-    const [pathname, search] = path.split("?");
-    const sp = new URLSearchParams(search || "");
-    if (!sp.has("s")) {
-      sp.set("s", token);
-    }
-    const qs = sp.toString();
-    return qs ? `${pathname}?${qs}` : pathname;
-  } catch {
-    return path;
-  }
-}
+export { withInternalSession } from "@/lib/interno-session-url";
 
 /** fetch enriquecido con el token de sesión en cabecera Authorization y parámetro de consulta */
 export async function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {

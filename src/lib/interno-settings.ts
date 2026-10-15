@@ -13,6 +13,8 @@ export const SETTING_KEYS = [
   "company_email",
   "company_web",
   "company_city",
+  "google_sheets_url",
+  "google_sheets_last_sync",
 ] as const;
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
@@ -26,6 +28,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   company_email: "Enigmaproduccionescartagena@hotmail.com",
   company_web: "www.enigmaproducciones.com",
   company_city: "Cartagena – Colombia",
+  google_sheets_url: "",
+  google_sheets_last_sync: "",
 };
 
 /** Lee todas las configuraciones y las devuelve tipadas para el editor y el PDF. */

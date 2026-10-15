@@ -8,7 +8,6 @@ import { Menu, Languages, MessageCircle, LogIn, LockKeyhole } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useLang } from "@/components/lang-provider";
-import { ThemeToggle } from "@/components/site/theme-toggle";
 import { waLink } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { getClientSessionToken, withInternalSession } from "@/lib/interno-client";
@@ -102,9 +101,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Toggle tema oscuro/claro */}
-          <ThemeToggle />
-
           {/* Toggle idioma */}
           <button
             type="button"
@@ -181,14 +177,14 @@ export function SiteHeader() {
                   {sessionOk ? t.nav.privatePanel : t.nav.login}
                 </Link>
                 <div className="mt-4 flex items-center justify-between gap-2">
-                  <ThemeToggle withLabel />
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground">Idioma</span>
                   <button
                     onClick={() => setLang(lang === "es" ? "en" : "es")}
                     className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-colors hover:bg-gold/10"
                     aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}
                   >
                     <Languages className="h-4 w-4" aria-hidden />
-                    {lang === "es" ? "ES" : "EN"}
+                    {lang === "es" ? "Español (ES)" : "English (EN)"}
                   </button>
                 </div>
                 <div className="mt-4">

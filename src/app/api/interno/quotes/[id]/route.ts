@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
 import { loadSettings } from "@/lib/interno-settings";
 import { expiryFromDays, type QuoteItem } from "@/lib/quote";
+import { formatClientName } from "@/lib/client-utils";
 
 const VALID_STATUSES = new Set(["borrador", "enviada", "aprobada", "rechazada"]);
 
@@ -56,23 +57,59 @@ export async function PUT(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   try {
     const body = await req.json();
-    const clientName = str(body?.clientName, 120);
+    const rawName = str(body?.clientName, 120);
+    const clientPhone = str(body?.clientPhone, 60);
+    const clientEmail = str(body?.clientEmail, 160);
     const eventDate = str(body?.eventDate, 120);
     const venue = str(body?.venue, 160);
-    if (!clientName || !eventDate || !venue) {
-      return NextResponse.json({ error: "Faltan datos obligatorios: cliente, fecha del evento y lugar." }, { status: 400 });
+
+    if (!rawName) {
+      return NextResponse.json({ error: "El nombre del cliente es obligatorio." }, { status: 400 });
     }
-    const existing = await db.quote.findUnique({ where: { id }, select: { id: true } });
+    if (!clientPhone) {
+      return NextResponse.json({ error: "El teléfono / WhatsApp es obligatorio." }, { status: 400 });
+    }
+    if (!clientEmail) {
+      return NextResponse.json({ error: "El correo electrónico del cliente es obligatorio." }, { status: 400 });
+    }
+    if (!eventDate) {
+      return NextResponse.json({ error: "La fecha del evento es obligatoria." }, { status: 400 });
+    }
+    if (!venue) {
+      return NextResponse.json({ error: "El lugar del evento es obligatorio." }, { status: 400 });
+    }
+
+    const existing = await db.quote.findUnique({ where: { id } });
     if (!existing) return NextResponse.json({ error: "no_encontrada" }, { status: 404 });
-    const status = VALID_STATUSES.has(body?.status) ? body.status : "borrador";
+
+    const clientName = formatClientName(rawName);
+    const status = VALID_STATUSES.has(body?.status) ? body.status : existing.status;
     const settings = await loadSettings();
+
+    // Sincronizar directorio de clientes
+    if (existing.clientCode) {
+      await db.client.upsert({
+        where: { code: existing.clientCode },
+        update: {
+          name: clientName,
+          phone: clientPhone,
+          email: clientEmail,
+        },
+        create: {
+          code: existing.clientCode,
+          name: clientName,
+          phone: clientPhone,
+          email: clientEmail,
+        },
+      });
+    }
 
     const quote = await db.quote.update({
       where: { id },
       data: {
         clientName,
-        clientPhone: str(body?.clientPhone, 60) || null,
-        clientEmail: str(body?.clientEmail, 160) || null,
+        clientPhone: clientPhone || null,
+        clientEmail: clientEmail || null,
         eventType: str(body?.eventType, 60) || null,
         eventDate,
         venue,
@@ -98,8 +135,6 @@ export async function DELETE(req: NextRequest) {
   const id = await findId(req);
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   try {
-    const existing = await db.quote.findUnique({ where: { id }, select: { id: true } });
-    if (!existing) return NextResponse.json({ error: "no_encontrada" }, { status: 404 });
     await db.quote.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (e) {

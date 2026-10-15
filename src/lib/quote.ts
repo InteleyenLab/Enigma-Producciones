@@ -66,6 +66,22 @@ export function cop(n: number): string {
   return new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(Math.round(n));
 }
 
+/** Parsea cualquier string numérico a número entero limpio */
+export function parseCopInput(v: string | number): number {
+  if (typeof v === "number") return Math.round(v);
+  const digits = String(v || "").replace(/[^\d]/g, "");
+  const n = parseInt(digits, 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Formatea mientras escribe con separador de miles: 1500000 -> "1.500.000" */
+export function formatCopInput(v: string | number): string {
+  if (v === "" || v === null || v === undefined) return "";
+  const num = typeof v === "number" ? Math.round(v) : parseCopInput(v);
+  if (num === 0) return "";
+  return new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(num);
+}
+
 // ─── Fechas en hora de Colombia (America/Bogota) ────────────────────────────
 
 /** Fecha larga con hora en vivo: "9 de octubre de 2026, 3:45 p. m." */

@@ -20,6 +20,7 @@ import {
   quoteNumberLabel,
   type CotizadorSettings,
 } from "@/lib/quote";
+import { formatClientName } from "@/lib/client-utils";
 
 /** Forma mínima de la cotización (Prisma.Quote) que necesita la hoja. */
 export type QuoteSheetData = {
@@ -89,42 +90,33 @@ export function QuoteSheet({
         />
       </div>
 
-      {/* ── Encabezado: logo protagonista (grande) + título discreto ── */}
+      {/* ── Encabezado: Logo + Empresa a la izquierda · Cotización No, fechas y ciudad a la derecha ── */}
       <div className="relative flex items-start justify-between gap-6">
-        <h1 id="pdf-calib" className="font-pop text-[20px] font-bold leading-none tracking-tight text-[#3f3f3f]">
-          Cotización
-        </h1>
-        <div className="flex items-center gap-4">
-          <div className="text-right">
-            <p className="font-pop text-[17px] font-bold leading-tight tracking-[0.08em] text-[#111]">
+        {/* Izquierda: Logo y nombre de la empresa (sin la palabra "Cotización") */}
+        <div className="flex items-center gap-3.5">
+          <Image
+            src="/images/logo-e.png"
+            alt={co.name || "ENIGMA Producciones"}
+            width={72}
+            height={72}
+            className="invert grayscale"
+            priority
+          />
+          <div>
+            <p className="font-pop text-[19px] font-bold leading-tight tracking-[0.08em] text-[#111]">
               {co.name ? co.name.split(" ")[0].toUpperCase() : "ENIGMA"}
             </p>
             {co.name && co.name.split(" ").slice(1).join(" ") ? (
-              <p className="font-pop text-[9.5px] font-medium uppercase tracking-[0.26em] text-[#595959]">
+              <p className="font-pop text-[10px] font-medium uppercase tracking-[0.24em] text-[#595959]">
                 {co.name.split(" ").slice(1).join(" ")}
               </p>
             ) : null}
-            <p className="mt-0.5 text-[9px] text-[#595959]">{co.city || "Cartagena – Colombia"}</p>
           </div>
-          <Image src="/images/logo-e.png" alt={co.name || "ENIGMA Producciones"} width={92} height={92} className="invert grayscale" />
         </div>
-      </div>
 
-      {/* ── Cliente (izquierda) · Número y fechas (derecha) ── */}
-      <div className="relative mt-[5mm] flex items-start justify-between gap-8">
-        <div className="text-[10.5px] leading-relaxed">
-          <p className="font-pop text-[12px] font-bold text-[#0b0a08]">Cliente:</p>
-          <p className="font-pop text-[16px] font-semibold text-[#0b0a08]">{quote.clientName}</p>
-          {quote.clientEmail && <p className="text-[#333]">{quote.clientEmail}</p>}
-          {quote.clientPhone && <p className="text-[#333]">{quote.clientPhone}</p>}
-          {quote.clientCode && (
-            <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-[#595959]">
-              Código cliente: <span className="font-semibold">{quote.clientCode}</span>
-            </p>
-          )}
-        </div>
+        {/* Derecha: Cotización No, Fecha de expedición, Válida hasta, y ciudad/país debajo */}
         <div className="text-right text-[10.5px] leading-relaxed">
-          <p className="font-pop text-[15px] font-bold text-[#0b0a08]">
+          <p id="pdf-calib" className="font-pop text-[16px] font-bold text-[#0b0a08]">
             Cotización No.{quoteNumberLabel(quote.number)}
           </p>
           <p className="text-[#333]">
@@ -135,6 +127,35 @@ export function QuoteSheet({
               <span className="font-semibold text-[#0b0a08]">Válida hasta:</span> {quote.dueDate}
             </p>
           )}
+          <p className="mt-1 font-pop text-[9.5px] font-medium text-[#595959]">
+            {co.city || "Cartagena – Colombia"}
+          </p>
+        </div>
+      </div>
+
+      {/* ── Cliente (izquierda) · Evento (derecha) ── */}
+      <div className="relative mt-[5mm] flex items-start justify-between gap-8">
+        <div className="text-[10.5px] leading-relaxed">
+          <p className="font-pop text-[12px] font-bold text-[#0b0a08]">Cliente:</p>
+          <p className="font-pop text-[16px] font-semibold text-[#0b0a08]">{formatClientName(quote.clientName)}</p>
+          {quote.clientEmail && <p className="text-[#333]">{quote.clientEmail}</p>}
+          {quote.clientPhone && <p className="text-[#333]">{quote.clientPhone}</p>}
+          {quote.clientCode && (
+            <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-[#595959]">
+              Código cliente: <span className="font-semibold">{quote.clientCode}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="text-right text-[10.5px] leading-relaxed">
+          <p className="font-pop text-[12px] font-bold text-[#0b0a08]">
+            Evento: {quote.eventType || "Producción de eventos"}
+          </p>
+          <p className="mt-0.5 text-[#333]">
+            {quote.eventDate}
+            {quote.eventDate && quote.venue ? " · " : ""}
+            {quote.venue}
+          </p>
         </div>
       </div>
 
@@ -200,7 +221,7 @@ export function QuoteSheet({
             >
               Adicionales sugeridos
             </p>
-            <p className="text-[8.5px] italic text-[#6b6b6b]">No incluyen IVA</p>
+            <p className="text-[8.5px] font-medium text-[#555]">Precios en moneda colombiana (COP) · IVA (19%) incluido</p>
           </div>
           <p className="mb-2 max-w-[150mm] text-[9.5px] italic leading-snug text-[#555]">
             Complementos que nuestro equipo sugiere para tu tipo de evento: marcan la diferencia

@@ -9,10 +9,23 @@ export const dynamic = "force-dynamic";
 export default async function NuevaQuotePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ s?: string }>;
+  searchParams?: Promise<{ s?: string; client?: string }>;
 }) {
   const sp = searchParams ? await searchParams : {};
   await requireSession(sp?.s);
+
+  let foundClient: { name: string; phone: string; email: string; code: string } | null = null;
+  if (sp?.client) {
+    foundClient = await db.client.findFirst({
+      where: {
+        OR: [
+          { name: sp.client },
+          { code: sp.client },
+        ],
+      },
+    }).catch(() => null);
+  }
+
   const [inventoryRows, settings] = await Promise.all([
     db.inventoryItem.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { order: "asc" }, { name: "asc" }] }),
     loadSettings(),
@@ -30,10 +43,10 @@ export default async function NuevaQuotePage({
           initial={{
             id: null,
             number: null,
-            clientCode: "",
-            clientName: "",
-            clientPhone: "",
-            clientEmail: "",
+            clientCode: foundClient?.code || "",
+            clientName: foundClient?.name || sp?.client || "",
+            clientPhone: foundClient?.phone || "",
+            clientEmail: foundClient?.email || "",
             eventType: "",
             eventDate: "",
             venue: "",

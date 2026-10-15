@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
 import { loadSettings } from "@/lib/interno-settings";
 import { QUOTE_NUMBER_START, expiryFromDays, bogotaNowLong, type QuoteItem } from "@/lib/quote";
+import { formatClientName, generateClientCode } from "@/lib/client-utils";
 
 const VALID_STATUSES = new Set(["borrador", "enviada", "aprobada", "rechazada"]);
 
@@ -36,24 +37,46 @@ async function nextQuoteNumber(): Promise<number> {
 
 /**
  * Identificador automático de cliente:
- * reutiliza el código si ya existe una cotización con el mismo teléfono,
- * si no, genera el siguiente CL-0001, CL-0002, …
+ * Obtiene o crea el código consecutivo CL-0001, CL-0002... desde la base de datos de Clientes
  */
-async function nextClientCode(phone: string): Promise<string> {
-  if (phone) {
-    const existing = await db.quote.findFirst({
-      where: { clientPhone: phone, clientCode: { not: "" } },
-      orderBy: { createdAt: "desc" },
-      select: { clientCode: true },
+async function getOrCreateClient(name: string, phone: string, email: string, preferredCode?: string): Promise<string> {
+  let client = await db.client.findFirst({
+    where: {
+      OR: [
+        ...(preferredCode ? [{ code: preferredCode }] : []),
+        ...(phone ? [{ phone }] : []),
+        ...(email ? [{ email }] : []),
+        { name },
+      ],
+    },
+  });
+
+  if (client) {
+    // Mantener datos actualizados
+    await db.client.update({
+      where: { id: client.id },
+      data: {
+        name,
+        phone: phone || client.phone,
+        email: email || client.email,
+      },
     });
-    if (existing?.clientCode) return existing.clientCode;
+    return client.code;
   }
-  const all = await db.quote.findMany({ where: { clientCode: { not: "" } }, select: { clientCode: true } });
-  const max = all.reduce((m, q) => {
-    const n = parseInt(q.clientCode.replace(/\D/g, ""), 10);
-    return Number.isFinite(n) ? Math.max(m, n) : m;
-  }, 0);
-  return `CL-${String(max + 1).padStart(4, "0")}`;
+
+  const count = await db.client.count();
+  const newCode = preferredCode && preferredCode.startsWith("CL-") ? preferredCode : generateClientCode(count + 1);
+
+  await db.client.create({
+    data: {
+      code: newCode,
+      name,
+      phone,
+      email,
+    },
+  });
+
+  return newCode;
 }
 
 export async function GET(req: NextRequest) {
@@ -81,10 +104,11 @@ export async function POST(req: NextRequest) {
       const src = await db.quote.findUnique({ where: { id: body.duplicateOf } });
       if (!src) return NextResponse.json({ error: "no_encontrada" }, { status: 404 });
       const settings = await loadSettings();
+      const clientCode = await getOrCreateClient(src.clientName, src.clientPhone ?? "", src.clientEmail ?? "", src.clientCode);
       const quote = await db.quote.create({
         data: {
           number: await nextQuoteNumber(),
-          clientCode: await nextClientCode(src.clientPhone ?? ""),
+          clientCode,
           clientName: src.clientName,
           clientPhone: src.clientPhone,
           clientEmail: src.clientEmail,
@@ -103,28 +127,51 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ quote });
     }
 
-    const clientName = str(body?.clientName, 120);
+    const rawName = str(body?.clientName, 120);
+    const clientPhone = str(body?.clientPhone, 60);
+    const clientEmail = str(body?.clientEmail, 160);
     const eventDate = str(body?.eventDate, 120);
     const venue = str(body?.venue, 160);
-    if (!clientName || !eventDate || !venue) {
-      return NextResponse.json({ error: "Faltan datos obligatorios: cliente, fecha del evento y lugar." }, { status: 400 });
+
+    // Validaciones obligatorias solicitadas
+    if (!rawName) {
+      return NextResponse.json({ error: "El nombre del cliente es obligatorio." }, { status: 400 });
     }
+    if (!clientPhone) {
+      return NextResponse.json({ error: "El teléfono / WhatsApp es obligatorio." }, { status: 400 });
+    }
+    if (!clientEmail) {
+      return NextResponse.json({ error: "El correo electrónico del cliente es obligatorio." }, { status: 400 });
+    }
+    if (!eventDate) {
+      return NextResponse.json({ error: "La fecha del evento es obligatoria." }, { status: 400 });
+    }
+    if (!venue) {
+      return NextResponse.json({ error: "El lugar del evento es obligatorio." }, { status: 400 });
+    }
+
+    // Capitalización ortográfica automática (ej. jesus del rio -> Jesus Del Rio)
+    const clientName = formatClientName(rawName);
+
+    // Obtener o registrar en el directorio de clientes
+    const clientCode = await getOrCreateClient(clientName, clientPhone, clientEmail, str(body?.clientCode, 20));
+
+    // Por defecto siempre 'borrador' al crear
     const status = VALID_STATUSES.has(body?.status) ? body.status : "borrador";
     const settings = await loadSettings();
-    const clientPhone = str(body?.clientPhone, 60);
     const dueDate = str(body?.dueDate, 80) || expiryFromDays(settings.validityDays);
 
     const quote = await db.quote.create({
       data: {
         number: await nextQuoteNumber(),
-        clientCode: await nextClientCode(clientPhone),
+        clientCode,
         clientName,
-        clientPhone: clientPhone || null,
-        clientEmail: str(body?.clientEmail, 160) || null,
+        clientPhone,
+        clientEmail,
         eventType: str(body?.eventType, 60) || null,
         eventDate,
         venue,
-        issueDate: bogotaNowLong(), // expedición automática: ahora, hora Bogotá
+        issueDate: bogotaNowLong(), // expedición automática inalterable
         dueDate,
         items: JSON.stringify(itemsArray(body?.items)),
         extras: JSON.stringify(itemsArray(body?.extras)),

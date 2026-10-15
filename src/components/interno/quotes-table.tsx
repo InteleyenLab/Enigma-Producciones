@@ -7,6 +7,7 @@ import { Pencil, FileText, Trash2, Loader2, FilePlus2, Copy } from "lucide-react
 import type { QuoteRow } from "@/components/interno/quote-row";
 import { cop, quoteTotals, parseItems, statusMeta, quoteNumberLabel } from "@/lib/quote";
 import { authFetch, withInternalSession } from "@/lib/interno-client";
+import { formatClientName } from "@/lib/client-utils";
 
 export function QuotesTable({ quotes, ivaRate }: { quotes: QuoteRow[]; ivaRate: number }) {
   const router = useRouter();
@@ -97,7 +98,7 @@ export function QuotesTable({ quotes, ivaRate }: { quotes: QuoteRow[]; ivaRate: 
                       href={withInternalSession(`/interno/panel/${q.id}`)}
                       className="font-semibold text-[var(--text-main)] hover:text-[var(--gold)] transition-colors"
                     >
-                      {q.clientName}
+                      {formatClientName(q.clientName)}
                     </Link>
                     {q.clientCode && (
                       <span className="ml-2 rounded-full border border-[var(--border-subtle)] bg-[var(--card-hover)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
@@ -197,7 +198,7 @@ export function QuotesTable({ quotes, ivaRate }: { quotes: QuoteRow[]; ivaRate: 
                     href={withInternalSession(`/interno/panel/${q.id}`)}
                     className="block truncate font-semibold text-[var(--text-main)]"
                   >
-                    {q.clientName}
+                    {formatClientName(q.clientName)}
                   </Link>
                   <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                     {q.eventDate} · {q.venue}

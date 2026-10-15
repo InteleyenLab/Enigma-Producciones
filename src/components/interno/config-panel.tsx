@@ -3,7 +3,7 @@
 // Configuración del cotizador: inventario CRUD por categoría, carga masiva, términos por defecto y datos generales con vista previa de PDF.
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   ChevronDown,
   Plus,
@@ -15,7 +15,6 @@ import {
   Package,
   ScrollText,
   Building2,
-  Upload,
   FileSpreadsheet,
   CheckCircle2,
   AlertTriangle,
@@ -24,16 +23,22 @@ import {
   Mail,
   Globe,
   Eye,
+  RefreshCw,
+  ExternalLink,
+  Copy,
+  Check,
+  Sparkles,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { INVENTORY_CATEGORIES, cop, type InventoryEntry } from "@/lib/quote";
+import { INVENTORY_CATEGORIES, cop, formatCopInput, parseCopInput, type InventoryEntry } from "@/lib/quote";
 import { authFetch } from "@/lib/interno-client";
+import { GoogleSheetsSyncTab } from "@/components/interno/google-sheets-sync-tab";
 
 const inputCls =
   "w-full rounded-md border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
 const labelCls = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]";
 
-type Tab = "inventario" | "carga_masiva" | "terminos" | "general";
+type Tab = "inventario" | "sheets" | "terminos" | "general";
 
 export function ConfigPanel({
   inventory,
@@ -42,14 +47,21 @@ export function ConfigPanel({
 }: {
   inventory: InventoryEntry[];
   settings: Record<string, string>;
-  defaultTab?: Tab;
+  defaultTab?: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>(defaultTab);
+  // Mapear compatibilidad si venía carga_masiva a sheets o empresa a general
+  const initialTab: Tab =
+    defaultTab === "carga_masiva"
+      ? "sheets"
+      : defaultTab === "empresa"
+      ? "general"
+      : ((defaultTab as Tab) || "inventario");
+  const [tab, setTab] = useState<Tab>(initialTab);
 
   const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "inventario", label: "Inventario de equipos", icon: <Package className="h-4 w-4" aria-hidden /> },
-    { id: "carga_masiva", label: "Carga masiva", icon: <Upload className="h-4 w-4" aria-hidden /> },
+    { id: "sheets", label: "Sincronización Google Sheets", icon: <FileSpreadsheet className="h-4 w-4" aria-hidden /> },
     { id: "terminos", label: "Términos por defecto", icon: <ScrollText className="h-4 w-4" aria-hidden /> },
     { id: "general", label: "Datos de empresa y PDF", icon: <Building2 className="h-4 w-4" aria-hidden /> },
   ];
@@ -80,14 +92,14 @@ export function ConfigPanel({
         <InventoryTab
           inventory={inventory}
           onDone={() => router.refresh()}
-          onGoBulk={() => setTab("carga_masiva")}
+          onGoSheets={() => setTab("sheets")}
         />
       )}
-      {tab === "carga_masiva" && (
-        <BulkUploadTab
+      {tab === "sheets" && (
+        <GoogleSheetsSyncTab
+          settings={settings}
           onDone={() => {
             router.refresh();
-            setTab("inventario");
           }}
         />
       )}
@@ -102,14 +114,15 @@ export function ConfigPanel({
 function InventoryTab({
   inventory,
   onDone,
-  onGoBulk,
+  onGoSheets,
 }: {
   inventory: InventoryEntry[];
   onDone: () => void;
-  onGoBulk: () => void;
+  onGoSheets: () => void;
 }) {
   const { toast } = useToast();
-  const [openCat, setOpenCat] = useState<string | null>(INVENTORY_CATEGORIES[0]?.key ?? null);
+  // Por requerimiento: Todas las categorías inician cerradas/colapsadas al ingresar
+  const [openCat, setOpenCat] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -180,23 +193,6 @@ function InventoryTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
-        <div>
-          <h2 className="font-serif text-lg font-semibold text-[#f4efe4]">Catálogo de equipos</h2>
-          <p className="mt-0.5 text-xs text-[#f4efe4]/50">
-            {inventory.length} equipos en {INVENTORY_CATEGORIES.length} categorías. Estos ítems alimentan el
-            autocompletado al crear cotizaciones.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onGoBulk}
-          className="flex items-center gap-2 rounded-md bg-[var(--gold)]/15 border border-[var(--gold)]/40 px-3.5 py-2 text-xs font-semibold text-[var(--gold)] transition hover:bg-[var(--gold)] hover:text-[#0b0a08]"
-        >
-          <Upload className="h-3.5 w-3.5" aria-hidden /> Carga masiva (Excel/JSON)
-        </button>
-      </div>
-
       <div className="space-y-2">
         {INVENTORY_CATEGORIES.map((cat) => {
           const items = byCategory.get(cat.key) ?? [];
@@ -293,7 +289,7 @@ function EditInline({
 }) {
   const [name, setName] = useState(item.name);
   const [description, setDescription] = useState(item.description);
-  const [unitPrice, setUnitPrice] = useState(String(item.unitPrice || ""));
+  const [unitPrice, setUnitPrice] = useState(() => (item.unitPrice > 0 ? formatCopInput(item.unitPrice) : ""));
   const [active, setActive] = useState(item.active);
 
   return (
@@ -307,7 +303,7 @@ function EditInline({
           <label className={labelCls}>Precio unitario sugerido (COP)</label>
           <input
             value={unitPrice}
-            onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d]/g, ""))}
+            onChange={(e) => setUnitPrice(formatCopInput(e.target.value))}
             inputMode="numeric"
             placeholder="0 = por definir"
             className={inputCls}
@@ -328,17 +324,17 @@ function EditInline({
             type="button"
             onClick={onCancel}
             disabled={disabled}
-            className="rounded px-3 py-1 text-xs text-[#f4efe4]/60 hover:text-[#f4efe4]"
+            className="rounded px-3 py-1 text-xs text-[#f4efe4]/60 hover:text-[#f4efe4] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="button"
-            onClick={() => onSave({ name, description, unitPrice: Number(unitPrice) || 0, active })}
+            onClick={() => onSave({ name, description, unitPrice: parseCopInput(unitPrice), active })}
             disabled={disabled || !name.trim()}
-            className="rounded bg-[var(--gold)] px-3 py-1 text-xs font-semibold text-[#0b0a08] hover:bg-[var(--gold-light)] disabled:opacity-50"
+            className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition shadow-sm cursor-pointer"
           >
-            Guardar
+            Guardar cambios
           </button>
         </div>
       </div>
@@ -374,7 +370,7 @@ function NewItemInline({
     <div className="space-y-3 rounded-lg border border-[var(--gold)]/30 bg-[#0d0c09] p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-[var(--gold)]">Nuevo ítem</span>
-        <button type="button" onClick={() => setOpen(false)} className="text-[#f4efe4]/40 hover:text-[#f4efe4]">
+        <button type="button" onClick={() => setOpen(false)} className="text-[#f4efe4]/40 hover:text-[#f4efe4] cursor-pointer">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -393,7 +389,7 @@ function NewItemInline({
           <label className={labelCls}>Precio sugerido (COP)</label>
           <input
             value={unitPrice}
-            onChange={(e) => setUnitPrice(e.target.value.replace(/[^\d]/g, ""))}
+            onChange={(e) => setUnitPrice(formatCopInput(e.target.value))}
             inputMode="numeric"
             placeholder="0"
             className={inputCls}
@@ -411,21 +407,21 @@ function NewItemInline({
         />
       </div>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-1 text-xs text-[#f4efe4]/60 hover:text-[#f4efe4]">
+        <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-1 text-xs text-[#f4efe4]/60 hover:text-[#f4efe4] cursor-pointer">
           Cancelar
         </button>
         <button
           type="button"
           onClick={() => {
             if (!name.trim()) return;
-            onAdd({ name, description, unitPrice: Number(unitPrice) || 0, unit: "unidad" });
+            onAdd({ name, description, unitPrice: parseCopInput(unitPrice), unit: "unidad" });
             setName("");
             setDescription("");
             setUnitPrice("");
             setOpen(false);
           }}
           disabled={disabled || !name.trim()}
-          className="rounded bg-[var(--gold)] px-3 py-1 text-xs font-semibold text-[#0b0a08] hover:bg-[var(--gold-light)] disabled:opacity-50"
+          className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition shadow-sm cursor-pointer"
         >
           Agregar
         </button>
@@ -434,422 +430,6 @@ function NewItemInline({
   );
 }
 
-// ─── Carga Masiva (Bulk Upload) ──────────────────────────────────────────────
-
-interface ParsedBulkItem {
-  category: string;
-  categoryLabel: string;
-  name: string;
-  description: string;
-  unitPrice: number;
-  unit: string;
-}
-
-function BulkUploadTab({ onDone }: { onDone: () => void }) {
-  const { toast } = useToast();
-  const [rawText, setRawText] = useState("");
-  const [action, setAction] = useState<"append" | "replace">("append");
-  const [uploading, setUploading] = useState(false);
-
-  // Plantilla descargable / copiable
-  const SAMPLE_CSV = `Categoria | Nombre | Descripcion | Precio | Unidad
-ilum-ambiental | Par LED inalámbrico | Par LED recargable con batería 8h | 42000 | unidad
-ilum-escenario | Luces robóticas Beam 7R | Cabezas móviles con prisma y gobos | 85000 | unidad
-sonido-profesional | Sistema RCF EVOX 12 | Sistema activo de alta fidelidad | 250000 | unidad
-sonido-profesional | Micrófonos Shure inalámbricos | Micrófono de mano digital Beta 58 | 45000 | unidad
-pantallas-led | Pantalla LED P3.91 (3x2m) | Módulos para exterior/interior con procesador | 1200000 | día
-tarimas | Tarima modular (6x4m) | Módulos antideslizantes altura 60cm | 600000 | día
-efectos | Volcanes de chispas frías | 4 disparos para entrada o momento clave | 320000 | show
-dj-booth | Mesa DJ Capitoneada | Mesa elegante blanca con iluminación | 180000 | unidad
-energia | Planta eléctrica 40 kVA | Silenciosa con operador y combustible | 1500000 | día`;
-
-  const ENIGMA_DEFAULT_CATALOG_CSV = `Categoria | Nombre | Descripcion | Precio | Unidad
-ilum-ambiental | Reflectores LED 3 W | Iluminación perimetral y decorativa de muros | 25000 | unidad
-ilum-ambiental | Reflectores LED inalámbricos | Batería recargable 8h para lugares sin tomas | 45000 | unidad
-ilum-ambiental | Luces pinspot | Destacado puntual de centros de mesa y pasteles | 20000 | unidad
-ilum-ambiental | Bombillo vintage | Guirnaldas tipo filamento Edison para ambiente cálido | 80000 | tramo
-ilum-ambiental | Luces de feria | Cielo de luces tipo festival o feria | 120000 | tramo
-ilum-ambiental | Canastos | Lámparas colgantes artesanales con iluminación cálida | 35000 | unidad
-ilum-escenario | Barras LED | Bañadores de luz para escenario o fondos | 50000 | unidad
-ilum-escenario | Luces robóticas Beam 7R | Cabezas móviles con prisma, gobos y efectos aéreos | 90000 | unidad
-ilum-escenario | Optiled | Luces ópticas de alta definición para escenario | 40000 | unidad
-ilum-escenario | Reflectores LED para escenario | Par LED potentes para lavado de tarima | 35000 | unidad
-ilum-escenario | Luces Mantis (250 W) | Luces de alta potencia para impacto visual | 110000 | unidad
-ilum-escenario | Luces caldero redondo | Foco vintage teatral de alto impacto | 80000 | unidad
-ilum-escenario | Color estrai | Efecto lumínico envolvente y rítmico | 65000 | unidad
-ilum-escenario | Patt 575 W + RGB LEDs | Luz de diseño retro cálida con halo RGB | 130000 | unidad
-ilum-escenario | Estrobo STM12 (1200 W) | Flash estroboscópico de alta velocidad para shows | 95000 | unidad
-ilum-escenario | Consola de luces Obsidian NX-P (ONYX) | Control DMX computarizado profesional en vivo | 350000 | día
-sonido-profesional | RCF EVOX 12 | Sistema activo de columna y subwoofer 1400 W | 280000 | unidad
-sonido-profesional | AudioCenter HDL 20-A (Line Array activo) | Módulo line array de 2 vías activo para grandes audiencias | 320000 | unidad
-sonido-profesional | AudioCenter MA118 (bajo activo 18", 2000 W) | Subwoofer de alta presión sonora 2000 W | 260000 | unidad
-sonido-profesional | AudioCenter S3218A (bajo activo 18", 4000 W) | Subwoofer doble 18" de ultra baja frecuencia | 420000 | unidad
-sonido-profesional | Kit micrófonos batería Shure PGADrumKit7 | Set de 7 micrófonos especializados para percusión | 150000 | día
-sonido-profesional | Bajos AudioCenter | Refuerzo de graves para pista y agrupaciones en vivo | 220000 | unidad
-sonido-ambiental | Playlist | Selección musical automatizada según el momento del evento | 180000 | evento
-sonido-ambiental | Sonido para dúo | PA compacto + micrófonos para presentación acústica | 280000 | evento
-sonido-ambiental | Sonido para trío | Sistema balanceado para formato instrumental mediano | 350000 | evento
-sonido-ambiental | Sonido para solista | Monitoreo + micrófono profesional para cantante o solista | 220000 | evento
-sonido-ambiental | Son cubano | Cobertura acústica para agrupación en vivo | 450000 | evento
-sonido-ambiental | Sonido ceremonia | Sistema discreto con micrófonos inalámbricos para votos | 320000 | evento
-sonido-ambiental | Sonido coctel | Música ambiental y locución para bienvenida de invitados | 290000 | evento
-sonido-ambiental | Sonido para cena | Cobertura envolvente a volumen moderado | 290000 | evento
-dj-booth | Mesa DJ capitoneada blanca | Mobiliario elegante capitoneado blanco para DJ | 180000 | día
-dj-booth | Mesa DJ capitoneada negra | Mobiliario elegante capitoneado negro | 180000 | día
-dj-booth | Mesa DJ nut | Estructura vanguardista acabado amaderado nogal | 210000 | día
-dj-booth | DJ Booth pantalla LED | Cabina con pantalla LED frontal para visuales personalizados | 650000 | día
-estructuras | Estructura boonie | Soporte curvo o especial para escenografía | 200000 | día
-estructuras | Truss 29×29 cm — 0.50 m | Tramo en aluminio estructural certificado | 25000 | tramo
-estructuras | Truss 29×29 cm — 1 m | Tramo en aluminio 1 metro | 35000 | tramo
-estructuras | Truss 29×29 cm — 2 m | Tramo en aluminio 2 metros | 50000 | tramo
-estructuras | Truss 29×29 cm — 3 m | Tramo en aluminio 3 metros | 70000 | tramo
-efectos | Volcán de chispas frías | Disparos de pirotecnia fría no inflamable para interiores | 90000 | disparo
-efectos | Pistola CO2 | Cañón manual de gas criogénico para clímax de fiesta | 180000 | carga
-efectos | Humo convencional | Máquina de niebla para realce de rayos de luz | 65000 | servicio
-efectos | Humo bajo | Efecto nube rasa por suelo para primer baile de novios o quinceañera | 240000 | servicio
-efectos | Criojets | Disparadores automáticos de chorros de CO2 sincronizados | 260000 | pareja
-efectos | Sparkulars | Máquina de chispas continuas controlable por DMX | 280000 | unidad
-pantallas-led | Pantalla LED (medida por evento) | Pantalla LED P3.91 para interiores o exteriores con video mapping | 1200000 | día
-pantallas-led | Procesador de video BX100 | Scaler y switcher de señales de video multimedios | 250000 | día
-tarimas | Tarima (medida por evento) | Plataforma modular antideslizante con faldón negro | 550000 | montaje
-tarimas | Tijera 60 cm | Base estructural tijera altura 60 centímetros | 40000 | unidad
-tarimas | Tijera 100 cm | Base estructural tijera altura 1 metro | 50000 | unidad
-tarimas | Tablero 120×120 cm | Módulo madera contrachapada de alto tráfico | 45000 | unidad
-tarimas | Escalera | Acceso de 2 o 3 peldaños con barandilla | 60000 | unidad
-backdrop | Backdrop | Estructura y telón de fondo decorativo para fotos o tarima | 220000 | día
-backdrop | Cortina negra | Fondo negro en tela ignífuga para aforamiento | 90000 | tramo
-backdrop | Cortina LED | Telón con estrellas y patrones LED dinámicos | 240000 | día
-pistas | Módulo pista vidrio 100×100 | Pista iluminada de cristal templado de alta resistencia | 65000 | módulo
-pistas | Módulo pista MDF personalizada | Pista vinilada con diseño personalizado de los novios | 55000 | módulo
-pistas | Pasarela o pista | Configuración alargada para desfiles o cortejo nupcial | 450000 | día
-energia | Distribuidor de corriente | Tablero eléctrico con protecciones termomagnéticas | 120000 | día
-energia | Planta / generador 10 kVA | Respaldo silencioso para sonido e iluminación básica | 750000 | día
-energia | Planta / generador 40 kVA | Planta eléctrica diésel para producción completa | 1500000 | día
-energia | Planta / generador mayor a 40 kVA | Generador de gran capacidad para megaeventos | 2200000 | día
-monitoreo | Monitor Yorkville | Monitor de piso de alta fidelidad para músicos | 90000 | unidad
-monitoreo | LD Systems MON 15 A G3 | Monitor coaxial activo 15 pulgadas para escenario | 120000 | unidad
-monitoreo | In-Ear Sennheiser G4 | Sistema inalámbrico de monitoreo personal intrauditivo | 140000 | unidad
-monitoreo | In-Ear Sennheiser P2 | Receptor y auriculares estéreo de monitoreo | 110000 | unidad
-monitoreo | Planta de bajo Fender | Amplificador profesional para bajo eléctrico | 160000 | día`;
-
-  function downloadTemplate() {
-    const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "plantilla_inventario_enigma.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast({ title: "Plantilla descargada", description: "Ábrela en Excel para llenar tus equipos." });
-  }
-
-  // Parseo en vivo del texto o archivo pegado
-  const parsedItems = useMemo<ParsedBulkItem[]>(() => {
-    if (!rawText.trim()) return [];
-
-    // Intento 1: ¿Es un JSON array?
-    try {
-      const parsedJson = JSON.parse(rawText);
-      if (Array.isArray(parsedJson)) {
-        return parsedJson
-          .filter((x) => x && typeof x === "object" && x.name)
-          .map((x) => {
-            const cat = String(x.category || x.categoryKey || "otros").trim();
-            const matchingCat = INVENTORY_CATEGORIES.find(
-              (c) => c.key === cat || c.label.toLowerCase() === cat.toLowerCase()
-            );
-            return {
-              category: matchingCat?.key || "otros",
-              categoryLabel: matchingCat?.label || "Otros",
-              name: String(x.name || "").trim().slice(0, 160),
-              description: String(x.description || "").trim().slice(0, 400),
-              unitPrice: Math.max(0, Math.round(Number(x.unitPrice || x.precio)) || 0),
-              unit: String(x.unit || x.unidad || "unidad").trim().slice(0, 30),
-            };
-          });
-      }
-    } catch {
-      // No es JSON, continuamos con CSV / delimitado
-    }
-
-    // Intento 2: Delimitado por líneas (Pipes |, comas, tabs o punto y coma)
-    const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
-    const items: ParsedBulkItem[] = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      // Ignorar encabezados si la primera línea contiene "categoria" o "nombre"
-      if (i === 0 && (line.toLowerCase().includes("categoria") || line.toLowerCase().includes("nombre"))) {
-        continue;
-      }
-
-      // Detectar separador común
-      let parts: string[] = [];
-      if (line.includes("|")) parts = line.split("|");
-      else if (line.includes("\t")) parts = line.split("\t");
-      else if (line.includes(";")) parts = line.split(";");
-      else parts = line.split(",");
-
-      const cleanParts = parts.map((p) => p.trim());
-      if (cleanParts.length < 2) continue;
-
-      // Columna 0 = categoría, Columna 1 = nombre, Columna 2 = descripción (opcional), Columna 3 = precio (opcional), Columna 4 = unidad (opcional)
-      const rawCat = cleanParts[0] || "otros";
-      const name = cleanParts[1] || "";
-      if (!name) continue;
-
-      const desc = cleanParts[2] || "";
-      const priceNum = parseInt((cleanParts[3] || "0").replace(/[^\d]/g, ""), 10) || 0;
-      const unit = cleanParts[4] || "unidad";
-
-      const matchingCat = INVENTORY_CATEGORIES.find(
-        (c) =>
-          c.key.toLowerCase() === rawCat.toLowerCase() ||
-          c.label.toLowerCase() === rawCat.toLowerCase() ||
-          rawCat.toLowerCase().includes(c.key)
-      );
-
-      items.push({
-        category: matchingCat?.key || "otros",
-        categoryLabel: matchingCat?.label || "Otros",
-        name: name.slice(0, 160),
-        description: desc.slice(0, 400),
-        unitPrice: priceNum,
-        unit: unit.slice(0, 30),
-      });
-    }
-
-    return items;
-  }, [rawText]);
-
-  // Manejo de carga de archivo
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result;
-      if (typeof content === "string") {
-        setRawText(content);
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  // Enviar a la base de datos
-  async function submitBulk() {
-    if (parsedItems.length === 0) {
-      toast({ title: "No hay ítems para importar", description: "Pega datos válidos o sube un archivo.", variant: "destructive" });
-      return;
-    }
-
-    if (action === "replace") {
-      const ok = confirm(
-        `⚠️ ATENCIÓN: Has elegido REEMPLAZAR. Esto eliminará todos los equipos actuales y cargará los ${parsedItems.length} nuevos ítems. ¿Deseas continuar?`
-      );
-      if (!ok) return;
-    }
-
-    setUploading(true);
-    try {
-      const res = await authFetch("/api/interno/inventory/bulk", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          items: parsedItems.map((it) => ({
-            category: it.category,
-            name: it.name,
-            description: it.description,
-            unitPrice: it.unitPrice,
-            unit: it.unit,
-            active: true,
-          })),
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Error al procesar la carga");
-      }
-
-      toast({
-        title: "¡Carga masiva completada!",
-        description: data.message || `Se importaron ${data.count} equipos exitosamente.`,
-      });
-      setRawText("");
-      onDone();
-    } catch (e: any) {
-      toast({
-        title: "Error en la importación",
-        description: e.message || "Verifica el formato e intenta nuevamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
-          <div>
-            <h2 className="font-serif text-lg font-semibold text-[#f4efe4] flex items-center gap-2">
-              <Upload className="h-5 w-5 text-[var(--gold)]" /> Carga masiva de servicios y equipos
-            </h2>
-            <p className="mt-1 text-xs text-[#f4efe4]/50">
-              Alimenta el catálogo de forma inmediata pegando datos o subiendo un archivo (CSV, Excel o JSON).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={downloadTemplate}
-              className="flex items-center gap-1.5 rounded-md border border-[var(--line)] bg-[#16130e] px-3 py-1.5 text-xs text-[#f4efe4]/80 hover:border-[var(--gold)] hover:text-[var(--gold)] transition cursor-pointer"
-              title="Descargar plantilla CSV para abrir en Excel"
-            >
-              <Download className="h-3.5 w-3.5" /> Plantilla CSV
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRawText(ENIGMA_DEFAULT_CATALOG_CSV);
-                toast({
-                  title: "Catálogo oficial cargado",
-                  description: "68 equipos de ENIGMA listos para revisar e importar.",
-                });
-              }}
-              className="flex items-center gap-1.5 rounded-md border border-[var(--gold)]/40 bg-[var(--gold)]/15 px-3 py-1.5 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[#0b0a08] transition cursor-pointer"
-              title="Carga los 68 equipos base clasificados por categoría"
-            >
-              <Package className="h-3.5 w-3.5" /> Cargar catálogo ENIGMA (68 equipos)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRawText(SAMPLE_CSV);
-                toast({ title: "Ejemplo rápido cargado", description: "Revisa la vista previa abajo." });
-              }}
-              className="flex items-center gap-1.5 rounded-md border border-[var(--line)] px-2.5 py-1.5 text-xs text-[#f4efe4]/60 hover:text-[#f4efe4] transition cursor-pointer"
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5" /> Ejemplo básico
-            </button>
-          </div>
-        </div>
-
-        {/* Opciones de carga */}
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          {/* Subir archivo */}
-          <div className="rounded-lg border border-[var(--line)] bg-[#0d0c09] p-4 text-center">
-            <Upload className="mx-auto h-8 w-8 text-[var(--gold)]/60" />
-            <p className="mt-2 text-xs font-medium text-[#f4efe4]">Subir archivo CSV / Excel / JSON</p>
-            <p className="mt-0.5 text-[11px] text-[#f4efe4]/40">Selecciona un archivo exportado de tu hoja de cálculo</p>
-            <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[var(--gold)]/10 border border-[var(--gold)]/30 px-3 py-1.5 text-xs font-semibold text-[var(--gold)] hover:bg-[var(--gold)]/20 transition">
-              <span>Examinar archivo</span>
-              <input type="file" accept=".csv,.json,.txt" onChange={handleFileUpload} className="hidden" />
-            </label>
-          </div>
-
-          {/* Opciones de modo */}
-          <div className="rounded-lg border border-[var(--line)] bg-[#0d0c09] p-4 flex flex-col justify-center">
-            <p className="text-xs font-medium text-[#f4efe4]">Modo de inserción</p>
-            <div className="mt-2 space-y-2">
-              <label className="flex items-center gap-2 text-xs text-[#f4efe4]/80 cursor-pointer">
-                <input
-                  type="radio"
-                  name="action"
-                  checked={action === "append"}
-                  onChange={() => setAction("append")}
-                  className="accent-[var(--gold)]"
-                />
-                <span><strong>Agregar</strong> al inventario actual (conserva los equipos existentes)</span>
-              </label>
-              <label className="flex items-center gap-2 text-xs text-red-300/80 cursor-pointer">
-                <input
-                  type="radio"
-                  name="action"
-                  checked={action === "replace"}
-                  onChange={() => setAction("replace")}
-                  className="accent-red-500"
-                />
-                <span><strong>Reemplazar todo</strong> el catálogo (borra el inventario previo)</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Textarea para pegar */}
-        <div className="mt-4">
-          <label className={labelCls}>O pega aquí las filas de texto, CSV o JSON:</label>
-          <textarea
-            value={rawText}
-            onChange={(e) => setRawText(e.target.value)}
-            rows={7}
-            placeholder={`Categoría | Nombre | Descripción sugerida | Precio | Unidad\nsonido-profesional | Sistema Line Array 20A | 4 cajas activas | 850000 | día\nilum-ambiental | Par LED inalámbrico | Batería 8h | 42000 | unidad`}
-            className={inputCls + " font-mono text-xs resize-y"}
-          />
-          <p className="mt-1 text-[11px] text-[#f4efe4]/40">
-            Formato sugerido por línea: <code className="text-[var(--gold)]">Categoría | Nombre del equipo | Descripción | Precio | Unidad</code> (separado por pipes, tabs, comas o punto y coma).
-          </p>
-        </div>
-
-        {/* Vista previa de los datos detectados */}
-        {parsedItems.length > 0 && (
-          <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" /> {parsedItems.length} equipos detectados listos para importar
-              </span>
-              <button
-                type="button"
-                onClick={submitBulk}
-                disabled={uploading}
-                className="flex items-center gap-1.5 rounded-md bg-[var(--gold)] px-4 py-2 text-xs font-bold text-[#0b0a08] hover:bg-[var(--gold-light)] disabled:opacity-50 transition cursor-pointer shadow-md"
-              >
-                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                {uploading ? "Importando..." : `Confirmar e importar ${parsedItems.length} equipos`}
-              </button>
-            </div>
-
-            <div className="max-h-60 overflow-y-auto rounded-lg border border-[var(--line)] bg-[#0d0c09]">
-              <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[#16130e] text-[#f4efe4]/50 border-b border-[var(--line)]">
-                  <tr>
-                    <th className="p-2.5">#</th>
-                    <th className="p-2.5">Categoría</th>
-                    <th className="p-2.5">Equipo</th>
-                    <th className="p-2.5">Descripción sugerida</th>
-                    <th className="p-2.5 text-right">Precio unitario</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--line)]/40 text-[#f4efe4]/80">
-                  {parsedItems.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-white/[0.02]">
-                      <td className="p-2.5 text-[#f4efe4]/40">{idx + 1}</td>
-                      <td className="p-2.5">
-                        <span className="rounded bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] text-[var(--gold)] font-medium">
-                          {item.categoryLabel}
-                        </span>
-                      </td>
-                      <td className="p-2.5 font-medium text-[#f4efe4]">{item.name}</td>
-                      <td className="p-2.5 text-[#f4efe4]/50 max-w-xs truncate">{item.description || "—"}</td>
-                      <td className="p-2.5 text-right font-mono text-[var(--gold)]">
-                        {item.unitPrice > 0 ? cop(item.unitPrice) : "0"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 // ─── Términos ────────────────────────────────────────────────────────────────
 
@@ -887,9 +467,9 @@ function TermsTab({ settings }: { settings: Record<string, string> }) {
           type="button"
           onClick={save}
           disabled={saving}
-          className="flex items-center gap-1.5 rounded-md bg-[var(--gold)] px-4 py-2 text-sm font-semibold text-[#0b0a08] transition hover:bg-[var(--gold-light)] disabled:opacity-60 cursor-pointer"
+          className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60 cursor-pointer shadow-md shadow-emerald-950/40"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />} Guardar términos
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />} Guardar cambios
         </button>
       </div>
     </section>
@@ -952,7 +532,7 @@ function GeneralTab({ settings, onDone }: { settings: Record<string, string>; on
             type="button"
             onClick={save}
             disabled={saving}
-            className="flex items-center gap-1.5 rounded-md bg-[var(--gold)] px-4 py-2 text-sm font-semibold text-[#0b0a08] transition hover:bg-[var(--gold-light)] disabled:opacity-60 cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60 cursor-pointer shadow-md shadow-emerald-950/40"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
             Guardar cambios
