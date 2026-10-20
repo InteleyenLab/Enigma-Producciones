@@ -61,6 +61,30 @@ export function quoteTotals(items: QuoteItem[], ivaRate = 19) {
   return { subtotal, iva, total: subtotal + iva };
 }
 
+export function extraRowCalculations(item: QuoteItem, ivaRate = 19) {
+  const unitPrice = item.unitPrice;
+  const ivaUnit = Math.round(unitPrice * (ivaRate / 100));
+  const totalUnit = unitPrice + ivaUnit;
+  const rowTotal = Math.round(item.qty * totalUnit);
+  const rowIva = Math.round(item.qty * ivaUnit);
+  const rowSubtotalVal = Math.round(item.qty * unitPrice);
+  return { unitPrice, ivaUnit, totalUnit, rowTotal, rowIva, rowSubtotalVal };
+}
+
+export function extrasTotals(items: QuoteItem[], ivaRate = 19) {
+  return items.reduce(
+    (acc, it) => {
+      const calc = extraRowCalculations(it, ivaRate);
+      return {
+        subtotal: acc.subtotal + calc.rowSubtotalVal,
+        iva: acc.iva + calc.rowIva,
+        total: acc.total + calc.rowTotal,
+      };
+    },
+    { subtotal: 0, iva: 0, total: 0 }
+  );
+}
+
 /** Formato de pesos colombianos sin decimales: 2.100.000 */
 export function cop(n: number): string {
   return new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(Math.round(n));

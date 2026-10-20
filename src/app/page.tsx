@@ -67,76 +67,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Servicios resumen */}
-        <section className="border-y border-gold/10 bg-surface py-20 sm:py-24">
-          <div className="container mx-auto px-4">
-            <SectionHeading
-              kicker={t.home.servicesKicker}
-              title={t.home.servicesTitle}
-              subtitle={t.home.servicesSubtitle}
-            />
-            <Stagger className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICES.map((s) => (
-                <StaggerItem key={s.slug} className="h-full">
-                  <ServiceCard
-                    service={s}
-                    lang={lang}
-                    labels={{ detail: t.services.detailCta, included: t.services.included }}
-                  />
-                </StaggerItem>
-              ))}
-            </Stagger>
-            <Reveal className="mt-10 text-center">
-              <Link
-                href="/servicios"
-                className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-ink"
-              >
-                {t.home.servicesCta}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </Reveal>
-          </div>
-        </section>
 
-        {/* Teaser Nosotros */}
-        <section className="container mx-auto px-4 py-20 sm:py-24">
-          <div className="gold-ring-card relative overflow-hidden rounded-3xl bg-card">
-            <div className="grid gap-8 p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-              <div>
-                <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.32em] text-gold">
-                  <span className="inline-block h-px w-8 bg-gold/60" aria-hidden />
-                  {t.home.aboutKicker}
-                </p>
-                <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">{t.home.aboutTitle}</h2>
-                <p className="mt-4 max-w-xl leading-relaxed text-foreground/70">{t.home.aboutText}</p>
-                <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
-                  {SERVICES.slice(0, 4).map((s) => (
-                    <span key={s.slug} className="flex items-center gap-2 text-sm text-foreground/65">
-                      <Check className="h-4 w-4 text-gold" aria-hidden />
-                      {pick(s.name, lang)}
-                    </span>
-                  ))}
-                </div>
-                <Link
-                  href="/nosotros"
-                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-ink transition-colors hover:bg-gold-light"
-                >
-                  {t.home.aboutCta}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </div>
-              <div className="relative hidden aspect-square overflow-hidden rounded-2xl lg:block">
-                <Image
-                  src="/images/gallery/portafolio_p2_0.jpg"
-                  alt=""
-                  fill
-                  sizes="33vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Galería resumen */}
         <GalleryStrip />

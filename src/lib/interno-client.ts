@@ -54,6 +54,12 @@ export function clearClientSessionToken() {
     localStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
     document.cookie = "enigma_token=; path=/; max-age=0";
+    document.cookie = "enigma_interno_session=; path=/; max-age=0";
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("s")) {
+      url.searchParams.delete("s");
+      window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+    }
   } catch {}
 }
 

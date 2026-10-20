@@ -35,6 +35,7 @@ import {
   formatCopInput,
   parseCopInput,
   quoteTotals,
+  extrasTotals as extrasTotalsHelper,
   rowSubtotal,
   bogotaNowLong,
   bogotaDateLong,
@@ -103,6 +104,11 @@ function changeCategory(list: Row[], setList: (v: Row[]) => void, i: number, cat
   setRow(list, setList, i, { categoryKey, itemName: "", description: "", unitPrice: 0, free: false });
 }
 
+function cleanDesc(d?: string) {
+  if (!d) return "";
+  return d.replace(/stock[:\s].*/gi, "").replace(/\b\d+\s+disponibles?\b/gi, "").trim();
+}
+
 function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: string, inventory: InventoryEntry[]) {
   if (invId === "__free__") {
     setRow(list, setList, i, { free: true, itemName: "", description: "", unitPrice: 0 });
@@ -112,7 +118,7 @@ function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: 
   if (!inv) return;
   setRow(list, setList, i, {
     itemName: inv.name,
-    description: inv.description || "",
+    description: cleanDesc(inv.description),
     unitPrice: inv.unitPrice > 0 ? inv.unitPrice : 0,
     free: false,
   });
@@ -464,7 +470,7 @@ export function QuoteEditor({
   const [saving, setSaving] = useState(false);
 
   const itemsTotals = useMemo(() => quoteTotals(items, ivaRate), [items, ivaRate]);
-  const extrasTotals = useMemo(() => quoteTotals(extras, ivaRate), [extras, ivaRate]);
+  const extrasTotals = useMemo(() => extrasTotalsHelper(extras, ivaRate), [extras, ivaRate]);
 
   async function save(e?: React.FormEvent) {
     e?.preventDefault();
@@ -920,13 +926,13 @@ export function QuoteEditor({
                     Adicionales (IVA inc.)
                   </p>
                   <p className="mt-1 text-sm font-medium tabular-nums text-[#f4efe4]/85 font-mono">
-                    {cop(extrasTotals.subtotal)}
+                    {cop(extrasTotals.total)}
                   </p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--gold)]">Total propuesta</p>
                   <p className="mt-1 text-lg font-bold tabular-nums text-[var(--gold)] font-mono">
-                    {cop(itemsTotals.total + extrasTotals.subtotal)}
+                    {cop(itemsTotals.total + extrasTotals.total)}
                   </p>
                 </div>
               </div>

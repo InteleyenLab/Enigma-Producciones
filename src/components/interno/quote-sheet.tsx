@@ -12,6 +12,7 @@
 import { Globe, Mail, Phone } from "lucide-react";
 import Image from "next/image";
 import { ProposalTable } from "./proposal-table";
+import { ExtrasTable } from "./extras-table";
 import type { SheetVariant } from "./description-cell";
 import {
   cop,
@@ -159,18 +160,6 @@ export function QuoteSheet({
         </div>
       </div>
 
-      {/* ── Evento (equivalente al bloque «Servicio» del modelo) ── */}
-      <div className="relative mt-[6mm]">
-        <p className="font-pop text-[14px] font-bold text-[#0b0a08]">
-          Evento: {quote.eventType || "Producción de eventos"}
-        </p>
-        <p className="mt-0.5 text-[10.5px] leading-snug text-[#333]">
-          {quote.eventDate}
-          {quote.eventDate && quote.venue ? " · " : ""}
-          {quote.venue}
-        </p>
-      </div>
-
       <div className="relative mt-[4mm] h-[1.2px] w-full bg-gradient-to-r from-[#404040] via-[#a3a3a3]/60 to-transparent" />
 
       {/* ── Tabla principal: detalle de la propuesta ── */}
@@ -223,12 +212,10 @@ export function QuoteSheet({
             </p>
             <p className="text-[8.5px] font-medium text-[#555]">Precios en moneda colombiana (COP) · IVA (19%) incluido</p>
           </div>
-          <p className="mb-2 max-w-[150mm] text-[9.5px] italic leading-snug text-[#555]">
-            Complementos que nuestro equipo sugiere para tu tipo de evento: marcan la diferencia
-            entre un buen evento y uno memorable. Agrégatelos a tiempo y asegura su disponibilidad
-            para tu fecha.
+          <p className="mb-2 max-w-[150mm] text-[9.5px] leading-snug text-[#555]">
+            Complementos técnicos recomendados para optimizar la experiencia y asegurar disponibilidad en su fecha.
           </p>
-          <ProposalTable items={extras} emptyLabel="" idPrefix="x" variant={variant} />
+          <ExtrasTable items={extras} emptyLabel="" idPrefix="x" variant={variant} ivaRate={ivaRate} />
         </div>
       )}
 
@@ -251,8 +238,7 @@ export function QuoteSheet({
               <li className="flex gap-2">
                 <span className="mt-[4px] h-[5px] w-[5px] shrink-0 rotate-45 bg-[#595959]" aria-hidden />
                 <span>
-                  Los <span className="font-semibold">adicionales sugeridos</span> se cotizan por
-                  separado y <span className="font-semibold">no incluyen IVA</span>.
+                  Los <span className="font-semibold">adicionales sugeridos</span> incluyen IVA (19%) y se cotizan por separado.
                 </span>
               </li>
             )}

@@ -92,10 +92,19 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-gold/10 pt-6 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-gold/10 pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
             © 2026 ENIGMA Producciones · {t.footer.rights}
           </p>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <Link href="/terminos" className="transition-colors hover:text-gold">Términos y Condiciones</Link>
+            <span>·</span>
+            <Link href="/privacidad" className="transition-colors hover:text-gold">Política de Privacidad</Link>
+            <span>·</span>
+            <Link href="/aviso-legal" className="transition-colors hover:text-gold">Aviso Legal</Link>
+            <span>·</span>
+            <Link href="/cookies" className="transition-colors hover:text-gold">Política de Cookies</Link>
+          </div>
           <p className="text-xs text-muted-foreground">{t.footer.madeIn}</p>
         </div>
       </div>

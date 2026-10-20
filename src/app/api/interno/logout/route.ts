@@ -14,5 +14,9 @@ export async function POST(req: Request) {
     path: "/",
     maxAge: 0,
   });
+  res.cookies.set("enigma_token", "", {
+    path: "/",
+    maxAge: 0,
+  });
   return res;
 }

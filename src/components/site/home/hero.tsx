@@ -40,15 +40,7 @@ export function HomeHero() {
         style={{ opacity: contentOpacity }}
         className="container mx-auto flex flex-1 flex-col items-center justify-center px-4 pt-28 pb-16 text-center"
       >
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-          className="mb-6 inline-flex items-center gap-3 rounded-full border border-gold/30 bg-[#0b0a08]/40 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.3em] text-gold backdrop-blur-sm"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
-          {t.hero.badge}
-        </motion.p>
+
 
         <h1 className="max-w-4xl font-display text-[2.7rem] leading-[1.05] font-semibold text-scene-fg sm:text-6xl lg:text-7xl">
           {["1", "2"].map((line, li) => (

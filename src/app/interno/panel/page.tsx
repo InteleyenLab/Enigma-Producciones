@@ -98,23 +98,9 @@ export default async function PanelPage({
 
         {/* Vista dinámica según la pestaña activa */}
         {activeTab === "dashboard" && (
-          <div className="space-y-8">
-            {/* Widget de Métricas y Actividad Reciente */}
+          <div className="space-y-6">
+            {/* Widget de Métricas y Actividad */}
             <RecentActivity quotes={quotes} ivaRate={settings.ivaRate} sessionToken={sp?.s} />
-
-            {/* Acceso rápido a Cotizaciones */}
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-bold text-[var(--text-main)]">Cotizaciones recientes</h2>
-                <Link
-                  href={`/interno/panel?tab=cotizaciones${tokenParam}`}
-                  className="text-xs font-semibold text-[var(--gold)] hover:underline"
-                >
-                  Ver todas ({quotes.length}) →
-                </Link>
-              </div>
-              <QuotesTable quotes={quotes} ivaRate={settings.ivaRate} />
-            </div>
           </div>
         )}
 
