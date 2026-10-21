@@ -1,129 +1,136 @@
-# Plan de Implementación: Ronda de Modificaciones y Perfeccionamiento del Cotizador ENIGMA
+# Ecosistema Cotizador, Inventario 2026, Versionado y CRM — ENIGMA Producciones
 
-Este plan detalla la ejecución integral de las mejoras solicitadas para el cotizador privado, la gestión de clientes, la experiencia de usuario y el diseño del formato impreso / PDF.
+Actualización integral de la plataforma administrativa de ENIGMA Producciones para separar estrictamente los datos internos de inventario de las propuestas comerciales, incorporar control automático de versiones con línea de tiempo auditable, centralizar la seguridad mediante credenciales privadas con un módulo completo de Roles y Permisos (dejando únicamente el perfil de Superadministrador activo inicialmente), automatizar la persistencia en Cloud Firestore y desplegar un CRM visual estilo EspoCRM junto con analítica gerencial filtrable por Año, Mes, Semana y Día.
 
----
+## User Review & Critical Decisions
 
-## 1. Limpieza de Cabecera y Navegación Rápida entre Vistas
+> [!IMPORTANT]
+> Las siguientes decisiones estratégicas han sido confirmadas e incorporadas como reglas obligatorias del plan de construcción:
 
-### 1.1 Eliminación de botones redundantes en el panel principal
-- En `src/app/interno/panel/page.tsx`:
-  - Retirar los botones `NUEVA COTIZACIÓN` y `Sincronizar Google Sheets` que se encontraban en el cuerpo superior de la página, dado que el botón principal de alta jerarquía ya está fijado permanentemente en la cabecera superior y las opciones en el menú `Admin`.
-
-### 1.2 Menú desplegable de vistas en el Logo ENIGMA
-- En `src/components/interno/panel-topbar.tsx`:
-  - Convertir el logo de ENIGMA en un componente interactivo con indicador visual y menú desplegable (al hacer clic o hover interactivo):
-    - **Dashboard de Métricas**: Muestra indicadores de rendimiento, estadísticas de equipos y recordatorios.
-    - **Listado de Cotizaciones**: Acceso directo e inmediato a la tabla de cotizaciones sin tener que desplazarse al fondo.
-    - **Configuración y Catálogo**: Enlace directo a la gestión de inventario y Google Sheets.
-- En `src/app/interno/panel/page.tsx`:
-  - Permitir navegación por ancla/pestañas entre la vista de Dashboard y la Tabla de Cotizaciones para una visualización limpia e inmediata.
+- **Decisión Confirmada 1 — Todos los 219 equipos importados inician deshabilitados para el cotizador (`En Cotizador = Inactivo`)**: Se importarán los 219 ítems oficiales del archivo `ENIGMA_Inventario_2026` con toda su estructura (`ID`, `Categoría`, `Ítem`, `Nombre original 2025`, `Cantidad/Stock`, `Estado`, `Precio`, `Notas`), pero con el switch de visibilidad en el cotizador **apagado (`false`) en todos los equipos por defecto**, para que el Superadministrador los revise y habilite manualmente uno por uno o por lote.
+- **Decisión Confirmada 2 — Módulo de Roles y Usuarios listo pero solo el Superadministrador activo inicialmente**: Se construirá el motor completo de Usuarios, Roles y Permisos granulares dentro de Configuración para que el Superadministrador pueda crear libremente nuevos perfiles (como Asesores de Ventas) y asignarles permisos en el futuro. Inicialmente **solo existirá y estará activo el usuario Superadministrador**, y se eliminará por completo el botón *"Continuar con Google"* del login.
+- **Decisión Confirmada 3 — Login en Modo Oscuro Marca ENIGMA + Dashboard en Modo Claro de Alto Contraste con Selector Oscuro**: La pantalla de acceso (`/interno`) conserva la estética oscura e identidad visual de la web pública de ENIGMA con su logo original, mientras que el panel privado (`/interno/panel`) opera por defecto en un tema claro corporativo de alto contraste WCAG AA/AAA con opción de cambio instantáneo a modo oscuro.
 
 ---
 
-## 2. Base de Datos Dedicada de Clientes y Autocompletado Inteligente
+## 1. Overview & Core Concept
 
-### 2.1 Modelo de Clientes en Prisma
-- Actualizar `prisma/schema.prisma` con un nuevo modelo:
-  ```prisma
-  model Client {
-    id        String   @id @default(cuid())
-    code      String   @unique // CL-0001, CL-0002...
-    name      String
-    phone     String
-    email     String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    @@index([name])
-    @@index([code])
-  }
-  ```
-- Ejecutar migración / prisma db push.
-
-### 2.2 Endpoint de Clientes (`/api/interno/clients`)
-- Búsqueda en tiempo real por nombre o por código (`code`).
-- Soporte para listar sugerencias y autocompletar nombre, teléfono/whatsapp y correo.
-- Upsert automático al guardar o crear una cotización: si el cliente es nuevo se registra con consecutivo automático `CL-XXXX`, y si ya existe se actualizan sus datos de contacto.
-
-### 2.3 Autocompletado y Capitalización en el Editor
-- **Autocompletado reactivo**: Al escribir las primeras letras del nombre o el código del cliente, desplegar un menú de sugerencias para autorrellenar con 1 clic todos los campos de contacto.
-- **Capitalización ortográfica (Title Case)**: Si el usuario escribe `jesus del rio` o en minúsculas, el sistema lo normaliza automáticamente a `Jesus Del Rio` en la base de datos y en el PDF.
+- **Qué Hace**: Transforma el panel interno de ENIGMA Producciones en un sistema ERP/CRM técnico para eventos en Cartagena donde el inventario maestro resguarda la información sensible (stock, estado físico, notas técnicas y precios base), el cotizador transfiere exclusivamente el nombre limpio del equipo a la propuesta y registra cada modificación en un historial inmutable de versiones (`v1`, `v2`, `v3`...), y la gerencia monitorea el embudo comercial (CRM Kanban) y las métricas de ventas por periodo y usuario.
+- **Audiencia Objetivo**: Dirección General / Superadministrador de ENIGMA Producciones (y futuros usuarios o asesores comerciales que el Superadministrador habilite desde el panel de Roles).
+- **Valor Principal**:
+  1. **Privacidad Comercial**: Ningún dato de stock, estado de reparación o nota interna de bodega se filtra jamás a las descripciones del cotizador ni al PDF del cliente.
+  2. **Trazabilidad Total**: Ninguna cotización editada sobrescribe silenciosamente su historial; cada cambio queda respaldado como una versión consultable con autor, fecha/hora exacta y detalle de diferencias.
+  3. **Persistencia Transparente en Firestore**: La conexión con Cloud Firestore permanece activa de forma predeterminada en segundo plano para cualquier sesión autenticada y su panel de control vive exclusivamente en la Configuración del Superadministrador.
 
 ---
 
-## 3. Formulario de Cotización: Restricciones, Calendarios e Inputs
+## 2. User Experience & Visual Design
 
-### 3.1 Identificador y Expedición Inmodificables
-- **Identificador de cliente**: Casilla completamente bloqueada (`readOnly`, sin cursor ni selección manual), asignando el código autogenerado.
-- **Fecha de expedición**: Casilla bloqueada que registra la fecha/hora en vivo de emisión (hora de Colombia).
-- **Eliminación de sugerencias**: Quitar los textos secundarios debajo del ID y de la fecha de expiración.
+### Flujos de Usuario Principales
 
-### 3.2 Calendarios Interactivos para Fechas
-- **Fecha de validez / expiración**: Se sugiere por defecto a 15 días, integrando un selector de calendario (`date picker`) desplegable dentro de la casilla para que el administrador elija cualquier fecha precisa.
-- **Fecha del evento**: Reemplazar el campo de texto libre por un selector de fecha con calendario interactivo, formateando la fecha de forma elegante en español (ej. *19 de diciembre de 2026*).
+1. **Acceso Privado sin Google OAuth (`/interno`)**:
+   - El usuario ingresa desde la pantalla de acceso con la estética oscura oficial de ENIGMA Producciones (`/images/logo-e.png`), ingresando únicamente **Usuario y Contraseña**.
+   - El sistema valida las credenciales contra la base de datos de usuarios internos (sincronizada con Firestore), emite la sesión firmada con el rol correspondiente (`SUPERADMIN`) y redirige al Dashboard Privado.
+2. **Gestión de Inventario Maestro 2026 (`/interno/panel/inventario`)**:
+   - Muestra los **219 equipos oficiales** organizados por categorías nativas (*Sonido profesional*, *Iluminación de escenario*, *Iluminación ambiental*, *Monitoreo e in-ear*, *Pantallas LED*, *Efectos especiales*, *DJ Booth*, *Pistas de baile*, *Tarimas y plataformas*, *Estructuras*, *Backdrop y cortinas*, *Energía*, *Cables*, *Repuestos*, *Otros*) con opción de crear nuevas categorías y equipos con todos los campos del archivo maestro (`Código INV-XXX`, `Nombre`, `Nombre original 2025`, `Categoría`, `Stock`, `Estado: Disponible / Pendiente / Sin stock / Consumible / Por comprar`, `Precio`, `Notas técnicas`).
+   - Cada fila incluye un **Switch Controlador de Flujo ("Visible en Cotizador")**. Inicialmente los 219 ítems están en estado desactivado (`false`); al encender el switch de cualquier ítem, este pasa inmediatamente a estar disponible en los desplegables del Cotizador.
+3. **Cotizador Limpio y Control de Versiones (`/interno/panel/[id]`)**:
+   - Al seleccionar un equipo habilitado en el cotizador, **solo se transfiere el Nombre del equipo**. Las descripciones previas que contuvieran textos de stock o estado se depuran por completo.
+   - Al guardar una modificación sobre una cotización existente (agregar/quitar equipos, cambiar cantidades, precios, adicionales o estado), el sistema conserva la instantánea previa y genera automáticamente una **Nueva Versión (`v2`, `v3`, etc.)**.
+   - En la **Vista Ejecutiva**, la **Línea de Tiempo Visual** muestra la bitácora exacta de versiones: quién realizó el cambio, fecha y hora exacta, resumen de ítems añadidos/eliminados/modificados, variación del total en COP y un botón para inspeccionar o restaurar cualquier versión anterior.
+4. **Clientes, Filtros Cronológicos, CRM EspoCRM y Analítica Gerencial**:
+   - **Módulo de Clientes y Cotizaciones**: Buscador instantáneo combinado con un selector cronológico jerárquico por **Año → Mes → Semana → Día específico**.
+   - **CRM Profesional (Inspiración EspoCRM)**: Tablero Kanban interactivo por etapas de negociación (*Prospecto Nuevo*, *Propuesta Enviada*, *En Negociación / Ajustes*, *Confirmado / Ganado*, *Perdido / Pospuesto*) con transiciones fluidas al mover tarjetas, ficha lateral de interacciones con el cliente (llamadas, WhatsApp, reuniones, acuerdos) y programación de recordatorios con alertas en el módulo de Notificaciones.
+   - **Panel Estadístico para Dirección (Dashboard)**: KPIs financieros y operativos filtrables por periodo (Año, Mes, Semana, Día) y tabla comparativa de rendimiento por usuario/asesor (cotizaciones emitidas, tasa de conversión, monto cotizado vs. monto cerrado).
+5. **Configuración Exclusiva del Superadministrador (`/interno/panel/config`)**:
+   - **Pestaña de Roles y Usuarios**: Inicialmente cuenta únicamente con el perfil **Superadministrador** activo. Incluye el constructor completo para crear nuevos usuarios (usuario, contraseña segura, nombre, rol) y definir o personalizar roles con matriz de permisos granulares (ver/editar inventario, ver stock, crear cotizaciones, gestionar clientes/CRM, ver analítica global, administrar configuración) para cuando el propietario decida registrar más usuarios.
+   - **Pestaña de Base de Datos & Nube Firestore**: Reubica aquí el estado e interruptor de sincronización de **Cloud Firestore** (retirándolo por completo de la barra lateral). La sincronización opera siempre encendida de forma predeterminada.
 
-### 3.3 Datos Obligatorios
-- Validar que **Nombre del cliente**, **Teléfono / WhatsApp** y **Correo electrónico** sean obligatorios (`required`). Si falta alguno, impedir el guardado y mostrar mensaje claro de advertencia.
+### Identidad Visual, Tema y Tipografía
 
-### 3.4 Textos y Encabezados Ejecutivos
-- Renombrar el bloque a **"Datos del cliente"**.
-- Sustituir la leyenda descriptiva por una inscripción profesional y corporativa.
-
-### 3.5 Corrección en "Ítems de la propuesta" y "Adicionales"
-- **Selector de ítem**: El ítem elegido debe mostrarse visible dentro del mismo selector (combo/select), sin proyectarse en un texto separado debajo.
-- **Selector de cantidad**: Ampliar el ancho del control numérico para que números de 2 o 3 dígitos se lean con total holgura.
-- **Valor unitario**: Corregir el campo para permitir edición fluida y formateo numérico con separación de miles en tiempo real (ej. `$ 150.000 COP`).
-- **Adicionales con IVA del 19% incluido**: Los precios de los adicionales integran el IVA del 19% directamente en cada ítem y en el total del bloque de adicionales. Todos los valores expresados en pesos colombianos (COP).
-- **Estado por defecto**: Toda nueva cotización se crea en estado `borrador`. Solo pasará a `enviada` mediante la acción explícita de envío.
-- **Botón Guardar Cambios**: Estilizado en color verde esmeralda prominente (`bg-emerald-600 hover:bg-emerald-500 text-white`) con confirmación visual de guardado en la base de datos.
-
----
-
-## 4. Filtro de Sincronización Google Sheets: Exclusivo '¿En web? = SÍ'
-
-### 4.1 Lógica del Cerebro de Sincronización
-- En `src/app/api/interno/inventory/sheets-sync/route.ts`:
-  - Detectar la columna `¿En web?` (o `en web`, `web`).
-  - **Filtro estricto**: Importar y registrar en el inventario del cotizador ÚNICAMENTE aquellos equipos donde la columna `¿En web?` sea igual a `Sí`, `SI`, `Si` o `true`.
-  - Los equipos marcados con `No` se descartan automáticamente para no saturar el cotizador.
-  - Omitir datos irrelevantes de cantidades de inventario en la descripción pública para mantener fichas técnicas limpias.
+- **Dirección Estética**:
+  - **Login (`/interno`)**: Estética nocturna cinematográfica idéntica a la web pública de ENIGMA (`#090D16` / `#111827`), acentos en azul eléctrico (`#2563EB`) y tipografía blanca nítida sobre superficies oscuras.
+  - **Dashboard Privado (`/interno/panel`)**: Interfaz empresarial de alta densidad inspirada en **EspoCRM y Wayland**, con **Modo Claro de Alto Contraste por defecto** (`#F8FAFC` lienzo base, `#FFFFFF` tarjetas, `#0F172A` texto primario con relación de contraste $>15:1$, bordes definidos `#CBD5E1`) y conmutador instantáneo a **Modo Oscuro Ejecutivo** (`#0B0F17` lienzo, `#111827` superficies, `#F8FAFC` texto primario).
+- **Jerarquía Tipográfica y Disciplina Tabular**:
+  - Encabezados y navegación en `Outfit` / `Plus Jakarta Sans` con pesos definidos (`600`–`700`).
+  - Cuerpo de interfaz y tablas de alta densidad en `Plus Jakarta Sans`.
+  - Todos los códigos (`INV-001`, `CL-0001`, `#1586`), precios en COP, porcentajes de IVA, fechas y contadores utilizan estrictamente números tabulares (`font-mono tabular-nums`) para alineación vertical perfecta.
+- **Iconografía Unificada**: Uso exclusivo de la librería `lucide-react` con trazo uniforme (`stroke-[1.8]`) en todos los módulos, eliminando emojis o iconos decorativos en encabezados y filas de tablas.
 
 ---
 
-## 5. Perfeccionamiento del Inventario de Equipos y Precio Unitario
+## 3. Key Product Decisions & Trade-Offs
 
-### 5.1 Limpieza de la pestaña Inventario
-- En `src/components/interno/config-panel.tsx`:
-  - Eliminar el recuadro superior informativo que dice *"Catálogo de equipos: 299 equipos en 14 categorías..."* y su botón derecho redundante.
-  - En el modal/formulario de edición de cada ítem de inventario, habilitar el campo **"PRECIO UNITARIO SUGERIDO"** con separación de miles y formato de moneda COP en vivo.
-
----
-
-## 6. Reestructuración del Encabezado en el Formato de Cotización (PDF / Print)
-
-### 6.1 Nueva jerarquía visual de la cabecera del documento
-- En `src/components/interno/quote-pdf.tsx` (y vista print):
-  - **Superior Izquierda**:
-    - Logo oficial de ENIGMA Producciones.
-    - Nombre de la empresa: **ENIGMA Producciones**.
-    - Ciudad y país: **Cartagena de Indias, Colombia**.
-    - (La palabra "Cotización" se retira de esta posición).
-  - **Superior Derecha**:
-    - Bloque de identificación y vigencia:
-      - `Cotización No. #XXXX`
-      - `Fecha de expedición: [Fecha en vivo]`
-      - `Válida hasta: [Fecha de vencimiento]`
-  - Estructura limpia y balanceada en formato A4 / impresión ejecutiva.
+- **Decisión 1: Separación Estricta entre Inventario y Cotizador + Switch Desactivado Inicialmente**
+  - *Enfoque Elegido*: El modelo de inventario almacena todos los metadatos operativos (`itemCode`, `originalName2025`, `stock`, `equipmentStatus`, `unitPrice`, `notes`, `activeInQuoter`), pero el endpoint y el selector del cotizador filtran únicamente aquellos con `activeInQuoter = true` y proyectan solo `{ id, category, name }` al insertar una línea en la cotización.
+  - *Por Qué*: Evita por diseño que un asesor o el autocompletado inserte cantidades de stock o notas internas (`"DAÑADOS PARA REPARAR"`, `"DONDE PAPA DE CARLOS"`) en documentos visibles para el cliente, y respeta la instrucción de iniciar los 219 ítems con el switch apagado hasta revisión manual.
+- **Decisión 2: Versionado Inmutable de Cotizaciones (`QuoteVersion`)**
+  - *Enfoque Elegido*: Cada vez que se actualiza una cotización en la base de datos, se calcula el diferencial (`diff`) respecto al estado anterior (ítems agregados, eliminados, cambios de cantidad/precio, cambio de estado o notas) y se inserta un registro inmutable de versión con el snapshot completo, el autor del cambio y el resumen legible.
+  - *Por Qué*: Permite auditar qué cambió días o semanas después del envío inicial, visualizar la evolución en la Línea de Tiempo de la Vista Ejecutiva y restaurar o consultar cualquier versión previa sin perder datos estadísticos.
+- **Decisión 3: Autenticación por Usuario/Contraseña + Firestore Siempre Activo en Segundo Plano**
+  - *Enfoque Elegido*: Eliminar el botón de Google OAuth del login; autenticar contra el directorio de usuarios internos protegidos con hash criptográfico (con el Superadministrador preconfigurado) y mantener la sincronización bidireccional con Cloud Firestore siempre activa de forma automática, ubicando el panel de control y diagnóstico de Firestore únicamente en la vista de Configuración del Superadministrador.
+  - *Por Qué*: Garantiza que solo las credenciales creadas por el Superadministrador tengan acceso a la plataforma y que la persistencia en la nube funcione de manera transparente sin pedir inicios de sesión adicionales con Google.
 
 ---
 
-## 7. Plan de Verificación y Pruebas
-1. **Prueba de navegación**: Probar el menú desplegable en el logo ENIGMA para alternar entre Dashboard y Cotizaciones.
-2. **Prueba de clientes**: Crear una cotización con un cliente nuevo (ej. `jesus del rio`), verificar que se autocorrige a `Jesus Del Rio`, que se genera su código `CL-XXXX` inmodificable y que en la siguiente cotización se autocompleta escribiendo "Jes".
-3. **Prueba de obligatoriedad**: Intentar guardar sin teléfono o correo y verificar la validación.
-4. **Prueba de ítems y valores**: Seleccionar ítems de la lista, verificar que el nombre quede dentro del selector, que el valor unitario permita escribir con separación de miles y que la cantidad sea legible.
-5. **Prueba de adicionales con IVA**: Comprobar el cálculo de adicionales con el 19% de IVA integrado.
-6. **Prueba de sincronización**: Ejecutar sincronización y comprobar que solo se importan los equipos con `¿En web? = Sí`.
-7. **Prueba de PDF**: Visualizar la vista previa de impresión y confirmar la nueva distribución (logo y ciudad a la izquierda, consecutivo y fechas a la derecha).
-8. **Compilación y linter**: Ejecutar `compile_applet` y `lint_applet`.
+## 4. Technical Architecture & Data Strategy *(Technical Reference)*
+
+### Diagrama de Arquitectura del Sistema
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                        ENIGMA PRODUCCIONES — APP INTERNA                         │
+├───────────────────────┬──────────────────────────┬───────────────────────────────┤
+│   ACCESO & ROLES      │   OPERACIÓN COMERCIAL    │     DIRECCIÓN & DATOS         │
+│                       │                          │                               │
+│  ┌─────────────────┐  │  ┌────────────────────┐  │  ┌─────────────────────────┐  │
+│  │ Login Privado   │  │  │ Cotizador Limpio   │  │  │ Dashboard Estadístico   │  │
+│  │ (Usuario/Clave) │  │  │ (Solo Nombre Ítem) │  │  │ (Año/Mes/Semana/Día +   │  │
+│  │ Estética ENIGMA │  │  └─────────┬──────────┘  │  │  Métricas por Usuario)  │  │
+│  └────────┬────────┘  │            │             │  └────────────┬────────────┘  │
+│           │           │            ▼             │               │               │
+│           ▼           │  ┌────────────────────┐  │               ▼               │
+│  ┌─────────────────┐  │  │ Motor de Versiones │  │  ┌─────────────────────────┐  │
+│  │ Gestor de Roles │  │  │ & Línea de Tiempo  │  │  │ Inventario Maestro 2026 │  │
+│  │ (Superadmin     │  │  │ (v1 → v2 → v3 Diff)│  │  │ 219 Equipos + Switch    │  │
+│  │  Activo + CRUD  │  │  └─────────┬──────────┘  │  │ Activador (Off inicial) │  │
+│  │  Futuros Roles) │  │            │             │  └────────────┬────────────┘  │
+│  └────────┬────────┘  │            ▼             │               │               │
+│           │           │  ┌────────────────────┐  │               │               │
+│           │           │  │ CRM EspoCRM Kanban │  │               │               │
+│           │           │  │ Etapas + Bitácora  │  │               │               │
+│           │           │  │ + Recordatorios    │  │               │               │
+│           └───────────┴────────────┼─────────────┴───────────────┘               │
+│                                    │                                             │
+│                                    ▼                                             │
+│        ┌───────────────────────────────────────────────────────────────┐         │
+│        │ Capa de Persistencia Dual (SQLite Local + Cloud Firestore)    │         │
+│        │ Sincronización Automática Permanente (Panel en Configuración) │         │
+│        └───────────────────────────────────────────────────────────────┘         │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Modelo de Datos y Entidades Clave
+
+1. **Inventario Maestro (`InventoryItem`)**:
+   - Campos: `id`, `itemCode` (`INV-001` a `INV-219`), `category`, `name`, `originalName` (nombre 2025), `stock` (cantidad numérica, uso exclusivo de inventario), `equipmentStatus` (`Disponible`, `Pendiente`, `Sin stock`, `Consumible`, `Por comprar`), `unitPrice` (exclusivo de inventario), `notes` (notas internas de inventario), `active` (Switch Controlador de Flujo hacia el cotizador, inicializado en `false` para los 219 ítems).
+   - Limpieza retroactiva: Al inicializar, un proceso de saneamiento elimina cualquier texto de stock o nota técnica de las descripciones de cotizaciones e ítems existentes.
+2. **Cotizaciones y Versiones (`Quote` & Historial de Versiones)**:
+   - Cada cotización almacena su estado actual más un arreglo/tabla estructurada de **Versiones (`versions`)**.
+   - Cada entrada de versión contiene: `versionNumber` (`1`, `2`, `3`...), `createdAt` (timestamp ISO), `authorName` y `authorUsername` (ej. `Carlos Puello · Superadministrador`), `summary` (descripción automática de los cambios realizados), `changes` (lista detallada de ítems agregados, eliminados, cambios de cantidad/precio o estado) y `snapshot` (copia íntegra de `items`, `extras`, `total`, `status`, `eventDate`, `venue`).
+3. **Usuarios, Roles y Permisos (`InternalUser` & `InternalRole`)**:
+   - Perfil preconfigurado y activo: **Superadministrador** (`role: "SUPERADMIN"`, acceso total).
+   - Estructura lista para que el Superadministrador cree nuevos roles (ej. `Asesor de Ventas`) y usuarios desde `/interno/panel/config`, definiendo permisos booleanos (`canViewInventoryStock`, `canEditInventory`, `canManageAllQuotes`, `canViewAnalytics`, `canManageUsersAndRoles`, `canManageSettings`).
+4. **CRM y Clientes (`Client`, Etapas de Pipeline, Interacciones y Recordatorios)**:
+   - Cada cliente y oportunidad comercial cuenta con: `stage` (`prospecto`, `propuesta_enviada`, `negociacion`, `ganado`, `perdido`), `assignedTo` (usuario responsable), `interactions` (historial de llamadas, mensajes de WhatsApp, correos y notas con fecha y autor) y `reminders` (fecha/hora de seguimiento, motivo y estado completado/pendiente conectado con el centro de Notificaciones).
+
+### Mapeo de Componentes Interactivos y Manejo de Estado
+
+- **Buscador y Filtro Cronológico (`Año / Mes / Semana / Día`)**:
+  - Barra de segmentación temporal presente en **Dashboard**, **Cotizaciones** y **Clientes & CRM**. Permite elegir un Año (ej. `2026`), filtrar por Mes (`Enero`–`Diciembre`), por Semana del mes (`Semana 1`–`5`) o seleccionar un Día exacto en calendario, actualizando en tiempo real las tablas, totales cotizados y gráficas de rendimiento.
+- **Gestor de Inventario 2026**:
+  - Incluye filtro por Categoría, filtro por Estado (`Disponible`, `Pendiente`, `Sin stock`, `Consumible`, `Por comprar`), filtro por visibilidad en cotizador (`Activos en cotizador` vs. `Ocultos`), modal para crear/editar equipos y categorías nuevas, y botón rápido en cada fila para encender/apagar su disponibilidad en el cotizador con persistencia inmediata en SQLite y Firestore.
+- **Línea de Tiempo Visual en Vista Ejecutiva**:
+  - Muestra cronológicamente desde la creación (`v1`) hasta la última versión (`vN`) con tarjetas desplegables que detallan exactamente qué ítems o valores cambiaron, quién hizo el cambio y un botón *"Ver / Restaurar esta versión"*.
+- **Tablero CRM Estilo EspoCRM**:
+  - Tarjetas de clientes/negociaciones con movimiento fluido entre columnas (drag & drop y cambio rápido por menú accesible), modal de detalle del cliente con pestañas de *Cotizaciones Asociadas*, *Bitácora de Interacciones* y *Recordatorios Comerciales*.

@@ -91,9 +91,24 @@ export async function authFetch(input: RequestInfo | URL, init?: RequestInit): P
     } catch {}
   }
 
-  return fetch(finalUrl, {
+  const res = await fetch(finalUrl, {
     ...init,
     headers,
     credentials: "include",
   });
+
+  const method = (init?.method || "GET").toUpperCase();
+  const urlStr = typeof input === "string" ? input : "";
+  if (
+    res.ok &&
+    typeof window !== "undefined" &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(method) &&
+    !urlStr.includes("/api/interno/cloud-sync")
+  ) {
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("enigma-cloud-sync", { detail: { url: urlStr, method } }));
+    }, 150);
+  }
+
+  return res;
 }

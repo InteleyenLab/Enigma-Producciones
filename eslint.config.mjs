@@ -1,4 +1,5 @@
 import { FlatCompat } from "@eslint/eslintrc";
+import firebaseRulesPlugin from "@firebase/eslint-plugin-security-rules";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -10,7 +11,11 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  {
+    ignores: ["dist/**/*", "node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills/**", "scripts/**"],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  firebaseRulesPlugin.configs["flat/recommended"],
   {
     rules: {
       // TypeScript rules

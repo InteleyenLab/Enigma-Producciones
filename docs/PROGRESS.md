@@ -1,22 +1,40 @@
 # PROGRESS — Estado del Proyecto, Trampas Conocidas y Cierre de Sesión
 
 ## 1. Estado Actual
-- **Versión activa**: `v1.0` en producción interna y pública (Fase 1 completada al 100%).
-- **Compilación y Linter**: `npm run build` y `npm run lint` pasan con **0 errores**.
-- **Base de datos**: SQLite unificada en `/app/applet/db/custom.db` (con symlink en `/app/db/custom.db`), cotización base `#1586` y directorio de clientes (`CL-0001`+) operativos.
+- **Versión activa**: `v2.0` en producción interna y pública (Fase 1 y Fase 2 completadas al 100%).
+- **Compilación y Linter**: `npm run build`, `npx tsc --noEmit` y `npm run lint` pasan con **0 errores**.
+- **Base de datos**: SQLite unificada en `/app/applet/db/custom.db` (con symlink en `/app/db/custom.db`) sincronizada automáticamente y de forma persistente con Cloud Firestore (`ai-studio-enigmawebapp-ca29cd34-45db-443a-b299-30e9c08ea994`).
 
-## 2. Lo que ya está Hecho (v1.0)
+## 2. Lo que ya está Hecho (v1.0 + v2.0)
 - [x] Sitio público bilingüe (`ES`/`EN`) con hero limpio (sin insignia de ciudad redundante) y Home depurado (sin secciones duplicadas de *Quiénes Somos* ni *Nuestros Servicios*).
 - [x] Catálogo de servicios (`/servicios` y `/servicios/[slug]`) actualizado con especificaciones reales del Inventario 2026 y textos corporativos del Portafolio ENIGMA 2026.
 - [x] Páginas legales completas (`/terminos`, `/privacidad`, `/aviso-legal`, `/cookies`) enlazadas en el pie de página (`SiteFooter`).
 - [x] Cierre de sesión (`Logout`) corregido sin reinicio accidental de sesión al salir.
 - [x] Hoja de cotización tamaño Oficio (`QuoteSheet` 216 × 356 mm en escala de grises) sin duplicación del bloque de Evento.
 - [x] Tabla de adicionales sugeridos (`ExtrasTable`) con leyenda corporativa corta y cálculo automático de `V. Unitario + IVA (19%) = Total`.
-- [x] Limpieza total de textos de stock en la base de datos de inventario, sincronizador de Google Sheets y editor de cotizaciones.
+- [x] **Módulo de Inventario 2026 y Controlador de Flujo (`/interno/panel/inventario`)**:
+  - Importación maestra de los 219 equipos oficiales (`INV-001`..`INV-219`) desde `ENIGMA_Inventario_2026` con todos sus campos (`ID`, `Categoría`, `Nombre del equipo 2026`, `Nombre original 2025`, `Cantidad / Stock`, `Estado del equipo`, `Precio base`, `Notas`).
+  - Todos los 219 equipos inician con el **Controlador de Flujo (`active = false`) desactivado** para que el Superadministrador habilite manualmente mediante el switch aquellos que desee mostrar en el Cotizador.
+  - Creación de nuevos equipos y nuevas categorías personalizadas con la estructura 2026.
+  - **Aislamiento estricto al Cotizador**: El selector del cotizador (`/interno/panel/nueva` y editor) transfiere únicamente el `Nombre del equipo` (`itemName`), eliminando cualquier rastro de stock, estado o notas en descripciones nuevas o históricas.
+- [x] **Control de Versiones e Historial Inmutable de Cotizaciones (`QuoteTimelineDrawer` + `src/lib/quote-versions.ts`)**:
+  - Cada modificación a una cotización genera automáticamente una nueva versión (`v1`, `v2`, `v3`...) sin sobrescribir el historial estadístico.
+  - Registro detallado de diferencias (ítems agregados/eliminados/modificados, ajustes de precios/cantidades, cambio de estado o metadatos), fecha/hora exacta y usuario autor.
+  - Línea de Tiempo Visual en la Vista Ejecutiva (`/interno/panel/[id]`) con inspección de cambios por versión, vista previa de cualquier versión anterior y restauración en un clic.
+- [x] **Seguridad, Roles y Conectividad Persistente con Firestore (`/interno/panel/config`)**:
+  - Eliminación definitiva del botón *"Continuar con Google"* en `/interno`; acceso exclusivamente privado mediante Usuario y Contraseña manteniendo la estética oscura de la marca pública en Login.
+  - Módulo completo de **Roles y Usuarios (Credenciales)** listo para crear perfiles personalizados (incluyendo plantilla preconfigurada de *Asesor de Ventas*), dejando inicialmente activo únicamente al **Superadministrador (`enigma`)**.
+  - Reubicación del control de **Nube Firestore** fuera de la barra lateral (`InternalSidebar`) hacia la pestaña exclusiva **Base de Datos & Nube Firestore** del Superadministrador, con conexión persistente y siempre encendida por defecto para todos los usuarios.
+- [x] **Filtros Cronológicos, Analítica de Dirección y CRM Profesional (`/interno/panel/crm`)**:
+  - Motor de segmentación cronológica por **Año, Mes, Semana y Día** integrado en Clientes, Cotizaciones y Dashboard.
+  - Panel Estadístico para Dirección con tabla de rendimiento por asesor de ventas (cotizaciones emitidas, aprobadas, tasa de cierre, facturación y ticket promedio).
+  - CRM inspirado en EspoCRM con Pipeline Kanban de 6 etapas, transiciones animadas con `motion/react`, bitácora de interacciones (llamadas, WhatsApp, reuniones, correos, notas) y recordatorios vinculados al centro de Notificaciones (`/interno/panel/notificaciones`).
+- [x] **Interfaz Visual Accesible y Librería de Iconos**:
+  - Tema predeterminado **Claro de Alto Contraste** en el Dashboard Privado (`/interno/panel*`) con conmutador a **Modo Oscuro**, conservando el modo oscuro corporativo en la portada de Login (`/interno`).
+  - Iconografía unificada con `lucide-react`.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
-- [ ] **Fase 2 (v1.1)**: Implementar cuentas individuales con roles `ADMIN` vs `COMERCIAL` (ver tareas `T-2.1` a `T-2.5` en `docs/IMPLEMENTATION_PLAN.md`).
-- [ ] **Fase 3 (v1.2)**: Pestaña de gestión de `Lead`s en el panel interno con conversión directa a cotización (`T-3.1` a `T-3.3`).
+- [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 
 ## 4. Trampas Conocidas (Lecciones Aprendidas — No Repetir)
 1. **Doble ruta de SQLite (`../db/custom.db`)**: Prisma CLI resuelve rutas relativas desde `prisma/`, mientras que Next.js las resuelve desde `process.cwd()`. **Solución vigente**: `src/lib/db.ts` fuerza ruta absoluta a `/app/applet/db/custom.db` y existe enlace simbólico en `/app/db/custom.db`. Nunca cambiar a ruta relativa.

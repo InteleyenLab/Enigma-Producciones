@@ -8,39 +8,55 @@ import { LoginForm } from "@/components/interno/login-form";
 export const dynamic = "force-dynamic";
 
 export default async function InternoLoginPage() {
-  // Si ya hay sesión válida, ir directo al panel.
+  // Si ya hay sesión válida, ir directo al panel privado.
   const store = await cookies();
   if (verifySessionToken(store.get(SESSION_COOKIE)?.value)) {
     redirect("/interno/panel");
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-16 bg-[#0b0a08] text-[#f4efe4]">
+      {/* Halo ambiental sutil idéntico a la estética de la Página Pública de ENIGMA */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,162,39,0.12)_0%,transparent_65%)]"
+      />
+
+      <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 text-center">
-          {/* El logo lleva de vuelta a la página principal de la web */}
+          {/* Logo Original de ENIGMA con la estética de la Página Pública */}
           <Link
             href="/"
-            className="mx-auto mb-4 block w-fit rounded-lg transition hover:opacity-80"
+            className="group mx-auto mb-5 block w-fit transition-transform hover:scale-105"
             aria-label="Ir a la página principal de ENIGMA"
             title="Ir a la página principal"
           >
-            <Image
-              src="/images/logo-e.png"
-              alt="ENIGMA Producciones"
-              width={72}
-              height={72}
-              className="mx-auto"
-              priority
-            />
+            <div className="gold-ring-card relative mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#16130e] shadow-2xl shadow-black/80 p-3 transition">
+              <Image
+                src="/images/logo-e.png"
+                alt="ENIGMA Producciones"
+                width={56}
+                height={56}
+                className="object-contain"
+                priority
+              />
+            </div>
           </Link>
-          <h1 className="font-serif text-3xl font-semibold tracking-[0.18em] text-[#f4efe4]">ENIGMA</h1>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.32em] text-[var(--gold)]">Cotizador</p>
-          <p className="mt-3 text-xs leading-relaxed text-[#f4efe4]/45">
-            Ingresa tus credenciales para gestionar cotizaciones.
+
+          <h1 className="font-serif text-3xl font-bold tracking-[0.18em] text-gradient-gold">
+            ENIGMA
+          </h1>
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#c9a227]">
+            PRODUCCIONES · PORTAL PRIVADO
+          </p>
+          <div className="gold-line mx-auto my-3 w-28" />
+          <p className="text-xs leading-relaxed text-[#a89c82]">
+            Ingresa tus credenciales privadas para acceder al sistema de cotizaciones, inventario 2026 y CRM.
           </p>
         </div>
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]">
+
+        {/* Tarjeta del formulario con la paleta y acabado de la Página Pública de ENIGMA */}
+        <div className="gold-ring-card rounded-2xl bg-[#16130e]/95 p-6 shadow-2xl shadow-black/90 backdrop-blur-sm">
           <LoginForm />
         </div>
       </div>

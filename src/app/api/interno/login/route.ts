@@ -1,7 +1,13 @@
 // Login de la app interna. POST { user, password } → cookie de sesión firmada.
-// Rate limit en memoria por IP: 5 fallos → bloqueo 10 min (análisis de riesgo 14 oct 2026).
+// Autenticación estrictamente por Usuario y Contraseña.
+// Rate limit en memoria por IP: 5 fallos → bloqueo 10 min.
 import { NextRequest, NextResponse } from "next/server";
-import { verifyCredentials, createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/interno-auth";
+import {
+  verifyCredentialsAsync,
+  createSessionToken,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE,
+} from "@/lib/interno-auth";
 
 const MAX_FAILS = 5;
 const LOCK_MS = 10 * 60 * 1000; // 10 minutos
@@ -39,26 +45,33 @@ export async function POST(req: NextRequest) {
     const ip = clientIp(req);
     const lockedFor = isLocked(ip);
     const body = await req.json().catch(() => ({}));
-    const user = verifyCredentials(body?.user, body?.password);
-    if (!user) {
+
+    const authResult = await verifyCredentialsAsync(body?.user, body?.password);
+
+    if (!authResult) {
       if (lockedFor > 0) {
         return NextResponse.json(
           { error: `Demasiados intentos. Espera ${Math.ceil(lockedFor / 60)} min.` },
-          { status: 429 },
+          { status: 429 }
         );
       }
       registerFail(ip);
-      return NextResponse.json({ error: "Credenciales incorrectas" }, { status: 401 });
+      return NextResponse.json({ error: "Usuario o contraseña incorrectos" }, { status: 401 });
     }
-    attempts.delete(ip);
-    const token = createSessionToken();
-    const res = NextResponse.json({ ok: true, user, token });
 
-    // En entornos con HTTPS (como el preview de AI Studio en iframe de Cloud Run),
-    // SameSite=None y Secure=true son obligatorios para que el navegador no bloquee
-    // la cookie en contextos embebidos/cross-site.
+    attempts.delete(ip);
+    const token = createSessionToken(authResult.username);
+    const res = NextResponse.json({
+      ok: true,
+      user: authResult.username,
+      displayName: authResult.displayName,
+      roleId: authResult.roleId,
+      token,
+    });
+
     const proto = req.headers.get("x-forwarded-proto") || "";
-    const isHttps = proto === "https" || req.url.startsWith("https") || process.env.NODE_ENV === "production";
+    const isHttps =
+      proto === "https" || req.url.startsWith("https") || process.env.NODE_ENV === "production";
 
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,

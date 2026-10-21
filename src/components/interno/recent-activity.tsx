@@ -186,7 +186,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
     const approved = quotes.filter((q) => q.status === "aprobada").length;
     const rejected = quotes.filter((q) => q.status === "rechazada").length;
 
-    const res = [];
+    const res: Array<{ name: string; value: number; color: string }> = [];
     if (approved > 0) res.push({ name: "Aprobadas", value: approved, color: "#10b981" });
     if (sent > 0) res.push({ name: "Enviadas", value: sent, color: isLight ? "#d97706" : "#f59e0b" });
     if (drafts > 0) res.push({ name: "Borradores", value: drafts, color: isLight ? "#64748b" : "#94a3b8" });
@@ -294,7 +294,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 sm:p-6 shadow-sm transition-colors duration-200">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] shadow-inner">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 shadow-inner">
               <TrendingUp className="h-5 w-5" />
             </span>
             <div>
@@ -308,7 +308,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
               </div>
               <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Volumen comercial, tasa de conversión y análisis de inventario para{" "}
-                <span className="capitalize font-semibold text-[var(--gold)]">
+                <span className="capitalize font-semibold text-[var(--text-main)]">
                   {currentMonthName} {currentYear}
                 </span>
                 .
@@ -326,10 +326,10 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
         {/* ─── Tarjetas de Métricas Clave (KPIs) ────────────────────────── */}
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Métrica 1: Cotizaciones creadas este mes */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--gold)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--gold)]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--text-main)]">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-main)]">
               <span>Este mes ({currentMonthName})</span>
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-4 w-4 text-[var(--text-muted)]" />
             </div>
             <div className="mt-2.5 flex items-baseline gap-2">
               <p className="font-display text-3xl font-extrabold text-[var(--text-main)]">
@@ -339,7 +339,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
             </div>
             <p className="mt-2 text-xs text-[var(--text-muted)]">
               Volumen cotizado:{" "}
-              <strong className="font-mono text-xs font-bold text-[var(--gold)]">
+              <strong className="font-mono text-xs font-bold text-[var(--text-main)]">
                 ${cop(totalThisMonth)}
               </strong>
             </p>
@@ -378,10 +378,10 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
           </div>
 
           {/* Métrica 4: Tasa de Conversión */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--gold)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--gold)]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--text-main)]">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-main)]">
               <span>Tasa de Conversión</span>
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 text-[var(--text-muted)]" />
             </div>
             <div className="mt-2.5 flex items-baseline gap-2">
               <p className="font-display text-3xl font-extrabold text-[var(--text-main)]">
@@ -402,7 +402,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="font-display text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-[var(--gold)]" />
+                  <BarChart3 className="h-4 w-4 text-[var(--text-muted)]" />
                   Volumen Mensual de Cotizaciones y Presupuesto
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -435,8 +435,8 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                         return [`${val} propuestas`, "Cotizaciones"];
                       }}
                       contentStyle={{
-                        backgroundColor: isLight ? "#ffffff" : "#16130e",
-                        borderColor: isLight ? "#cbd5e1" : "#c9a227",
+                        backgroundColor: isLight ? "#ffffff" : "#1e1e22",
+                        borderColor: isLight ? "#e5e4de" : "#2d2d32",
                         borderRadius: "0.75rem",
                         fontSize: "12px",
                         boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.2)",
@@ -445,7 +445,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                     <Bar
                       dataKey="quotesCount"
                       name="quotesCount"
-                      fill={isLight ? "#b48312" : "#c9a227"}
+                      fill={isLight ? "#2563eb" : "#3b82f6"}
                       radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
@@ -456,7 +456,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
             </div>
             <div className="mt-3 flex items-center justify-center gap-6 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-2.5">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--gold)]" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#2563eb]" />
                 Cantidad de cotizaciones registradas por mes
               </span>
             </div>
@@ -466,7 +466,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <h3 className="font-display text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                <PieIcon className="h-4 w-4 text-[var(--gold)]" />
+                <PieIcon className="h-4 w-4 text-[var(--text-muted)]" />
                 Distribución Comercial & Conversión
               </h3>
               <p className="text-xs text-[var(--text-muted)]">
@@ -493,10 +493,11 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: isLight ? "#ffffff" : "#16130e",
-                          borderColor: isLight ? "#cbd5e1" : "#c9a227",
+                          backgroundColor: isLight ? "#ffffff" : "#111827",
+                          borderColor: isLight ? "#cbd5e1" : "#1e293b",
                           borderRadius: "0.75rem",
                           fontSize: "12px",
+                          color: isLight ? "#0f172a" : "#f8fafc",
                         }}
                       />
                     </PieChart>
@@ -526,7 +527,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="font-display text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <Flame className="h-4 w-4 text-[var(--gold)]" />
+                  <Flame className="h-4 w-4 text-orange-500" />
                   Equipos más Cotizados & Comparativa de Ingresos
                 </h3>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -545,7 +546,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                   <div key={item.name} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono font-bold text-[var(--gold)]">
+                        <span className="font-mono font-bold text-[var(--text-main)]">
                           #{idx + 1}
                         </span>
                         <span className="font-medium text-[var(--text-main)] truncate max-w-[200px] sm:max-w-xs">
@@ -564,7 +565,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                     {/* Barra de progreso */}
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--card-hover)]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--gold-light)] transition-all duration-500"
+                        className="h-full rounded-full bg-blue-600 dark:bg-blue-500 transition-all duration-500"
                         style={{ width: `${item.percentage}%` }}
                       />
                     </div>
@@ -614,10 +615,10 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[var(--gold)]">
+                          <span className="font-mono text-xs font-bold text-[var(--text-main)]">
                             {quoteNumberLabel(alert.number)}
                           </span>
-                          <span className="truncate text-xs font-semibold text-[var(--text-main)] group-hover:text-[var(--gold)]">
+                          <span className="truncate text-xs font-semibold text-[var(--text-main)] group-hover:underline">
                             {formatClientName(alert.clientName)}
                           </span>
                         </div>
@@ -643,7 +644,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                               : `Vence en ${alert.daysRemaining}d`}
                           </span>
                         </div>
-                        <ArrowRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--gold)] group-hover:translate-x-0.5 transition-all" />
+                        <ArrowRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--text-main)] group-hover:translate-x-0.5 transition-all" />
                       </div>
                     </Link>
                   ))}
@@ -653,7 +654,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
 
             <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-muted)] flex items-center justify-between">
               <span>Alertas activas para propuestas sin cerrar</span>
-              <span className="font-medium text-[var(--gold)]">Seguimiento preventivo</span>
+              <span className="font-medium text-[var(--text-main)]">Seguimiento preventivo</span>
             </div>
           </div>
         </div>

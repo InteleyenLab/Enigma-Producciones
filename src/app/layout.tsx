@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
@@ -14,6 +14,13 @@ const body = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -54,7 +61,7 @@ export default function RootLayout({
           HTML antes de que React hidrate. */}
       <body
         suppressHydrationWarning
-        className={`${display.variable} ${body.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
+        className={`${display.variable} ${body.variable} ${inter.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
         {/* Modo oscuro permanente para ENIGMA Producciones */}
         <script

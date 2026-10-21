@@ -1,18 +1,41 @@
-// Inventario de equipos: GET lista, POST crea. Requiere sesión.
+// Inventario de equipos 2026: GET lista (con metadatos y categorías), POST crea ítem o categoría. Requiere sesión.
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
-import { INVENTORY_CATEGORIES } from "@/lib/quote";
+import { resolveUserWithRole } from "@/lib/interno-users";
+import {
+  addCustomCategory,
+  getAllInventoryCategories,
+  getCleanInventoryForQuoter,
+  getFullInventoryForAdmin,
+  loadInventoryMetaMap,
+  saveInventoryMetaMap,
+} from "@/lib/inventory-service";
+import type { EquipmentStatus } from "@/lib/inventory-2026-data";
 
-const VALID_CATEGORIES = new Set(INVENTORY_CATEGORIES.map((c) => c.key));
+const VALID_STATUSES = new Set<EquipmentStatus>([
+  "Disponible",
+  "En mantenimiento",
+  "Fuera de servicio",
+]);
 
 export async function GET(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
-    const items = await db.inventoryItem.findMany({ orderBy: [{ category: "asc" }, { order: "asc" }, { name: "asc" }] });
-    return NextResponse.json({ items });
+    const mode = req.nextUrl.searchParams.get("mode");
+    const categories = await getAllInventoryCategories();
+
+    if (mode === "quoter") {
+      const items = await getCleanInventoryForQuoter();
+      return NextResponse.json({ items, categories });
+    }
+
+    const { role } = await resolveUserWithRole(username);
+    const items = await getFullInventoryForAdmin(role.permissions.canViewStock);
+    return NextResponse.json({ items, categories, canEdit: role.permissions.canEditInventory });
   } catch (e) {
     console.error("GET /api/interno/inventory", e);
     return NextResponse.json({ error: "server_error" }, { status: 500 });
@@ -20,28 +43,93 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
+    const { role } = await resolveUserWithRole(username);
+    if (!role.permissions.canEditInventory) {
+      return NextResponse.json(
+        { error: "No tienes permisos para modificar el inventario maestro." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
+
+    // Crear nueva categoría personalizada
+    if (body?.action === "create_category") {
+      const label = typeof body?.label === "string" ? body.label.trim() : "";
+      if (!label) {
+        return NextResponse.json(
+          { error: "El nombre de la categoría es obligatorio." },
+          { status: 400 }
+        );
+      }
+      const created = await addCustomCategory(label);
+      const categories = await getAllInventoryCategories();
+      return NextResponse.json({ category: created, categories });
+    }
+
     const name = typeof body?.name === "string" ? body.name.trim().slice(0, 160) : "";
     const category = typeof body?.category === "string" ? body.category.trim() : "";
-    if (!name || !VALID_CATEGORIES.has(category)) {
-      return NextResponse.json({ error: "Categoría y nombre del ítem son obligatorios." }, { status: 400 });
+    const allCategories = await getAllInventoryCategories();
+    const validKeys = new Set(allCategories.map((c) => c.key));
+
+    if (!name || !validKeys.has(category)) {
+      return NextResponse.json(
+        { error: "Categoría y nombre del equipo son obligatorios." },
+        { status: 400 }
+      );
     }
+
+    const count = await db.inventoryItem.count();
+    const metaMap = await loadInventoryMetaMap();
+
+    const defaultCode = `INV-${String(count + 1).padStart(3, "0")}`;
+    const itemCode =
+      typeof body?.itemCode === "string" && body.itemCode.trim()
+        ? body.itemCode.trim().slice(0, 20)
+        : defaultCode;
+
+    const equipmentStatus: EquipmentStatus = VALID_STATUSES.has(body?.equipmentStatus)
+      ? body.equipmentStatus
+      : "Disponible";
+
     const item = await db.inventoryItem.create({
       data: {
         category,
         name,
-        description: typeof body?.description === "string" ? body.description.trim().slice(0, 400) : "",
+        description: "", // NUNCA guardar stock ni notas en description
         unitPrice: Math.max(0, Math.round(Number(body?.unitPrice)) || 0),
-        unit: typeof body?.unit === "string" && body.unit.trim() ? body.unit.trim().slice(0, 30) : "unidad",
-        order: Math.round(Number(body?.order)) || 0,
-        active: body?.active === undefined ? true : Boolean(body.active),
+        unit:
+          typeof body?.unit === "string" && body.unit.trim()
+            ? body.unit.trim().slice(0, 30)
+            : "unidad",
+        order: body?.order !== undefined ? Math.round(Number(body.order)) || count + 1 : count + 1,
+        active: body?.active === undefined ? false : Boolean(body.active),
       },
     });
-    return NextResponse.json({ item });
+
+    metaMap[item.id] = {
+      itemCode,
+      originalName:
+        typeof body?.originalName === "string" ? body.originalName.trim().slice(0, 160) : "",
+      stock: Math.max(0, Math.round(Number(body?.stock)) || 0),
+      equipmentStatus,
+      inWeb: Boolean(body?.inWeb),
+      notes: typeof body?.notes === "string" ? body.notes.trim().slice(0, 500) : "",
+    };
+
+    await saveInventoryMetaMap(metaMap);
+
+    return NextResponse.json({
+      item: {
+        ...item,
+        ...metaMap[item.id],
+      },
+    });
   } catch (e) {
     console.error("POST /api/interno/inventory", e);
     return NextResponse.json({ error: "server_error" }, { status: 500 });

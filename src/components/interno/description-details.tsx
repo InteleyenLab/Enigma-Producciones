@@ -60,7 +60,7 @@ export function DescriptionDetailsBlock({
   return (
     <div className="relative mt-[6mm]">
       <p
-        className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-[#5c4710]"
+        className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-[#374151]"
         style={{ fontFamily: "var(--font-pop), sans-serif" }}
       >
         {title}
@@ -68,13 +68,13 @@ export function DescriptionDetailsBlock({
       <ul className="space-y-2">
         {entries.map(({ it, rowId }) => (
           <li key={rowId} id={`det-${rowId}`} className="flex gap-2 text-[9.5px] leading-relaxed text-[#333]">
-            <span className="mt-[4px] h-[5px] w-[5px] shrink-0 rotate-45 bg-[#c9a227]" aria-hidden />
+            <span className="mt-[4px] h-[5px] w-[5px] shrink-0 rotate-45 bg-[#4b5563]" aria-hidden />
             <span>
               <span className="font-semibold text-[#0b0a08]">{it.itemName || "Ítem"}: </span>
               {it.description}
               <a
                 href={`#${rowId}`}
-                className="ml-1.5 whitespace-nowrap border-0 bg-transparent p-0 text-[8.5px] font-semibold lowercase tracking-wide text-[#a8841c] underline underline-offset-2"
+                className="ml-1.5 whitespace-nowrap border-0 bg-transparent p-0 text-[8.5px] font-semibold lowercase tracking-wide text-[#4b5563] underline underline-offset-2"
               >
                 volver
               </a>

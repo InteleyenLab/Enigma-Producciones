@@ -169,22 +169,22 @@ export function GoogleSheetsSyncTab({
   return (
     <div className="space-y-6">
       {/* Botón directo de 1 clic: Sincronizar catálogo oficial ENIGMA 2026 */}
-      <div className="rounded-2xl border-2 border-[var(--gold)]/40 bg-gradient-to-r from-[#1c1811] via-[#241e14] to-[#1a160f] p-5 shadow-2xl shadow-black/60">
+      <div className="rounded-2xl border border-blue-500/30 bg-[var(--card)] p-5 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--gold)] text-black shadow-lg shadow-[var(--gold)]/30 font-bold">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20 font-bold">
               <Package className="h-6 w-6 stroke-[2.5]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#f4efe4]">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[var(--text-main)]">
                   Inventario Oficial ENIGMA 2026 (232 Equipos)
                 </h3>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
+                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   Verificado
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#a89c82]">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Sincroniza y actualiza de inmediato todas las 232 referencias oficiales con sus cantidades, estados y notas.
               </p>
             </div>
@@ -194,7 +194,7 @@ export function GoogleSheetsSyncTab({
             type="button"
             onClick={handleSyncOfficial}
             disabled={syncing}
-            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--gold)] to-[var(--gold-light)] px-5 py-3 text-xs sm:text-sm font-bold text-black shadow-lg shadow-[var(--gold)]/30 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98] disabled:opacity-50 cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition-all hover:scale-[1.01] active:scale-[0.98] disabled:opacity-50 cursor-pointer shrink-0"
           >
             {syncing ? (
               <>
@@ -212,39 +212,39 @@ export function GoogleSheetsSyncTab({
       </div>
 
       {/* Tarjeta de conexión por enlace Google Sheets */}
-      <div className="rounded-2xl border border-[var(--gold)]/25 bg-gradient-to-br from-[#16130e] via-[#1a1712] to-[#120f0b] p-6 shadow-xl">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-6 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--gold)]/40 bg-[var(--gold)]/15 text-[var(--gold)] shadow-inner">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 shadow-2xs">
               <FileSpreadsheet className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-lg font-bold text-[#f4efe4] sm:text-xl">
+                <h2 className="font-display text-lg font-bold text-[var(--text-main)] sm:text-xl">
                   Sincronización por Enlace de Google Sheets
                 </h2>
-                <span className="rounded-full bg-[var(--gold)]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[var(--gold)] border border-[var(--gold)]/30">
+                <span className="rounded-full bg-blue-50 dark:bg-blue-950/40 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
                   Google Drive
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#a89c82] max-w-2xl leading-relaxed">
+              <p className="mt-1 text-xs text-[var(--text-muted)] max-w-2xl leading-relaxed">
                 Pega el enlace de tu hoja de cálculo en Google Drive para sincronizar en vivo. Compatible con enlaces compartidos, exportaciones CSV y carpetas de Drive.
               </p>
             </div>
           </div>
 
           {/* Indicador de última sincronización */}
-          <div className="flex shrink-0 flex-col md:items-end justify-center rounded-xl border border-[var(--line)]/50 bg-[#0b0a08]/60 px-4 py-2.5">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-[#a89c82]">Última sincronización</span>
-            <span className="mt-0.5 text-xs font-semibold text-[var(--gold)]">
+          <div className="flex shrink-0 flex-col md:items-end justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-2.5">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Última sincronización</span>
+            <span className="mt-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
               {formattedLastSync ? formattedLastSync : "Sin sincronizar aún"}
             </span>
           </div>
         </div>
 
         {/* Input del enlace */}
-        <div className="mt-6 border-t border-[var(--line)]/40 pt-5">
-          <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
             Enlace compartido de Google Sheets o Google Drive
           </label>
           <div className="flex flex-col sm:flex-row gap-3">
@@ -257,7 +257,7 @@ export function GoogleSheetsSyncTab({
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder="https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5n.../edit?usp=sharing"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[#0b0a08] px-4 py-3 text-xs sm:text-sm text-[#f4efe4] placeholder:text-[#a89c82]/50 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/50 transition font-mono"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-3 text-xs sm:text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition font-mono"
               />
             </div>
 
@@ -265,7 +265,7 @@ export function GoogleSheetsSyncTab({
               type="button"
               onClick={handleSyncUrl}
               disabled={syncing}
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--gold)] to-[var(--gold-light)] px-6 py-3 text-xs sm:text-sm font-bold text-black shadow-md shadow-[var(--gold)]/25 transition-all hover:scale-[1.01] hover:brightness-110 active:scale-[0.99] disabled:opacity-50 cursor-pointer shrink-0"
+              className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer shrink-0"
             >
               {syncing ? (
                 <>
@@ -281,7 +281,7 @@ export function GoogleSheetsSyncTab({
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#a89c82]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[var(--text-muted)]">
             <span>El enlace se guarda automáticamente para sincronizaciones futuras.</span>
             <div className="flex items-center gap-3">
               {sheetUrl && (
@@ -289,7 +289,7 @@ export function GoogleSheetsSyncTab({
                   href={sheetUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--gold)] hover:underline"
+                  className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium hover:underline"
                 >
                   Abrir en Drive <ExternalLink className="h-3 w-3" />
                 </a>
@@ -297,11 +297,11 @@ export function GoogleSheetsSyncTab({
               <button
                 type="button"
                 onClick={() => setShowPasteBox((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[var(--gold)] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer"
               >
                 <ClipboardPaste className="h-3 w-3" /> {showPasteBox ? "Ocultar panel de texto" : "Pegar CSV directamente"}
               </button>
-              <label className="inline-flex items-center gap-1 text-[var(--gold)] hover:underline cursor-pointer">
+              <label className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer">
                 <Upload className="h-3 w-3" /> Subir archivo CSV
                 <input
                   ref={fileInputRef}
@@ -317,25 +317,25 @@ export function GoogleSheetsSyncTab({
 
         {/* Panel para pegar texto CSV si el enlace tiene permisos restringidos en Google */}
         {showPasteBox && (
-          <div className="mt-4 rounded-xl border border-[var(--gold)]/30 bg-[#0d0c09] p-4 space-y-3">
+          <div className="mt-4 rounded-xl border border-blue-500/30 bg-[var(--surface-bg)] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#f4efe4]">
+              <label className="text-xs font-semibold text-[var(--text-main)]">
                 Pegar filas o contenido CSV directamente de tu Google Sheet:
               </label>
-              <span className="text-[11px] text-[#a89c82]">Copia y pega desde tu hoja de cálculo</span>
+              <span className="text-[11px] text-[var(--text-muted)]">Copia y pega desde tu hoja de cálculo</span>
             </div>
             <textarea
               rows={4}
               value={pastedCsv}
               onChange={(e) => setPastedCsv(e.target.value)}
               placeholder=",ID,Categoría,Ítem,Nombre original (2025),Cant.,Estado,Precio,¿En web?,Notas / especificaciones&#10;,INV-001,Sonido profesional,Bajo doble AudioCenter K-LA218 4000W,bajo doble audiocenter,4,Disponible,,Sí,"
-              className="w-full rounded-xl border border-[var(--line)] bg-[#0b0a08] p-3 text-xs font-mono text-[#f4efe4] placeholder:text-[#a89c82]/40 outline-none focus:border-[var(--gold)]"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-xs font-mono text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowPasteBox(false)}
-                className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs text-[#a89c82] hover:text-[#f4efe4]"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
               >
                 Cancelar
               </button>
@@ -343,7 +343,7 @@ export function GoogleSheetsSyncTab({
                 type="button"
                 onClick={() => executeSync({ csvContent: pastedCsv })}
                 disabled={syncing || !pastedCsv.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-4 py-1.5 text-xs font-bold text-black hover:bg-[var(--gold-light)] disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 <Check className="h-3.5 w-3.5" /> Procesar texto pegado
               </button>
@@ -360,8 +360,8 @@ export function GoogleSheetsSyncTab({
                 <p className="font-semibold text-amber-300">Aviso de sincronización:</p>
                 <p className="mt-1 leading-relaxed text-amber-200/90">{errorMsg}</p>
                 {isPrivateError && (
-                  <div className="mt-3 rounded-lg border border-amber-500/20 bg-black/40 p-3 text-[11px] space-y-2">
-                    <p className="font-semibold text-[var(--gold)]">Solución rápida:</p>
+                  <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-950/20 p-3 text-[11px] space-y-2">
+                    <p className="font-semibold text-amber-300">Solución rápida:</p>
                     <p className="text-amber-100/80">
                       1. En tu Google Sheet pulsa <strong>Compartir</strong> y cambia el acceso a <strong>&quot;Cualquier persona con el enlace&quot; (Lector)</strong>.
                     </p>
@@ -378,38 +378,38 @@ export function GoogleSheetsSyncTab({
 
       {/* Resultados de sincronización reciente */}
       {syncResult && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/10 p-5 space-y-4">
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-              <h3 className="text-sm font-bold text-[#f4efe4]">Resultado de la sincronización</h3>
+              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              <h3 className="text-sm font-bold text-[var(--text-main)]">Resultado de la sincronización</h3>
             </div>
-            <span className="text-xs text-emerald-300 font-medium">Catálogo actualizado correctamente</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Catálogo actualizado correctamente</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-emerald-500/20 bg-[#14110c] p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-[#a89c82]">Equipos procesados</p>
-              <p className="mt-1 text-xl font-bold text-[#f4efe4] font-mono">{syncResult.totalProcessed}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Equipos procesados</p>
+              <p className="mt-1 text-xl font-bold text-[var(--text-main)] font-mono">{syncResult.totalProcessed}</p>
             </div>
-            <div className="rounded-xl border border-emerald-500/20 bg-[#14110c] p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-[#a89c82]">Nuevos añadidos</p>
-              <p className="mt-1 text-xl font-bold text-emerald-400 font-mono">+{syncResult.addedCount}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Nuevos añadidos</p>
+              <p className="mt-1 text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">+{syncResult.addedCount}</p>
             </div>
-            <div className="rounded-xl border border-emerald-500/20 bg-[#14110c] p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-[#a89c82]">Actualizados</p>
-              <p className="mt-1 text-xl font-bold text-[var(--gold)] font-mono">{syncResult.updatedCount}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Actualizados</p>
+              <p className="mt-1 text-xl font-bold text-blue-600 dark:text-blue-400 font-mono">{syncResult.updatedCount}</p>
             </div>
-            <div className="rounded-xl border border-emerald-500/20 bg-[#14110c] p-3 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-[#a89c82]">Total en catálogo</p>
-              <p className="mt-1 text-xl font-bold text-white font-mono">{syncResult.totalCatalog}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-3 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Total en catálogo</p>
+              <p className="mt-1 text-xl font-bold text-[var(--text-main)] font-mono">{syncResult.totalCatalog}</p>
             </div>
           </div>
 
           {syncResult.sampleItems && syncResult.sampleItems.length > 0 && (
-            <div className="mt-3 overflow-hidden rounded-xl border border-[var(--line)]/50 bg-[#0d0c09]">
+            <div className="mt-3 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--card)]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#16130e] text-[#a89c82] border-b border-[var(--line)]/50">
+                <thead className="bg-[var(--surface-bg)] text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
                   <tr>
                     <th className="p-2.5">Acción</th>
                     <th className="p-2.5">Equipo</th>
@@ -417,23 +417,23 @@ export function GoogleSheetsSyncTab({
                     <th className="p-2.5 text-right">Tarifa asignada</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--line)]/30 text-[#f4efe4]">
+                <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-main)]">
                   {syncResult.sampleItems.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-white/[0.02]">
+                    <tr key={idx} className="hover:bg-blue-50/50 dark:hover:bg-blue-950/20">
                       <td className="p-2.5">
                         <span
                           className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                             item.action === "Nuevo"
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : "bg-[var(--gold)]/20 text-[var(--gold)] border border-[var(--gold)]/30"
+                              ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
+                              : "bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30"
                           }`}
                         >
                           {item.action}
                         </span>
                       </td>
                       <td className="p-2.5 font-medium">{item.name}</td>
-                      <td className="p-2.5 text-[#a89c82]">{item.category}</td>
-                      <td className="p-2.5 text-right font-mono text-[var(--gold)]">
+                      <td className="p-2.5 text-[var(--text-muted)]">{item.category}</td>
+                      <td className="p-2.5 text-right font-mono font-semibold text-blue-600 dark:text-blue-400">
                         {item.price > 0 ? `${cop(item.price)} / ${item.unit}` : "Por cotizar / día"}
                       </td>
                     </tr>
@@ -447,34 +447,34 @@ export function GoogleSheetsSyncTab({
 
       {/* Guía de columnas y soporte de Google Drive */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5">
           <div className="flex items-center gap-2 mb-3">
-            <ShieldCheck className="h-4 w-4 text-[var(--gold)]" />
-            <h3 className="font-serif text-sm font-semibold text-[#f4efe4]">
+            <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <h3 className="font-display text-sm font-bold text-[var(--text-main)]">
               Pasos para compartir tu Google Sheet
             </h3>
           </div>
-          <ol className="space-y-3 text-xs text-[#a89c82]">
+          <ol className="space-y-3 text-xs text-[var(--text-muted)]">
             <li className="flex items-start gap-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--gold)]/20 text-[11px] font-bold text-[var(--gold)]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 1
               </span>
               <span>Abre tu documento de hoja de cálculo en <strong>Google Drive</strong>.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--gold)]/20 text-[11px] font-bold text-[var(--gold)]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 2
               </span>
               <span>Haz clic en el botón <strong>&quot;Compartir&quot;</strong> arriba a la derecha.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--gold)]/20 text-[11px] font-bold text-[var(--gold)]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 3
               </span>
               <span>En <strong>Acceso general</strong>, selecciona <strong>&quot;Cualquier persona con el enlace&quot;</strong> (como Lector).</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--gold)]/20 text-[11px] font-bold text-[var(--gold)]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-[11px] font-bold text-blue-600 dark:text-blue-400">
                 4
               </span>
               <span>Copia el enlace, pégalo arriba y presiona <strong>&quot;Sincronizar enlace&quot;</strong>.</span>
@@ -482,47 +482,47 @@ export function GoogleSheetsSyncTab({
           </ol>
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5 flex flex-col justify-between">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif text-sm font-semibold text-[#f4efe4]">
+              <h3 className="font-display text-sm font-bold text-[var(--text-main)]">
                 Columnas reconocidas automáticamente
               </h3>
               <button
                 type="button"
                 onClick={copyHeaders}
-                className="flex items-center gap-1 text-[11px] font-medium text-[var(--gold)] hover:underline cursor-pointer"
+                className="flex items-center gap-1 text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
               >
                 {copiedHeader ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedHeader ? "¡Copiados!" : "Copiar encabezados"}</span>
               </button>
             </div>
             <div className="space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between rounded-lg border border-[var(--line)]/50 bg-[#0d0c09] px-3 py-1.5">
-                <span className="font-mono text-[var(--gold)]">Categoría</span>
-                <span className="text-[#a89c82]">Sonido profesional, Iluminación, Tarimas, etc.</span>
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5">
+                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">Categoría</span>
+                <span className="text-[var(--text-muted)]">Sonido profesional, Iluminación, Tarimas, etc.</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[var(--line)]/50 bg-[#0d0c09] px-3 py-1.5">
-                <span className="font-mono text-[var(--gold)]">Ítem / Equipo</span>
-                <span className="text-[#a89c82]">Nombre comercial de la referencia</span>
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5">
+                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">Ítem / Equipo</span>
+                <span className="text-[var(--text-muted)]">Nombre comercial de la referencia</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[var(--line)]/50 bg-[#0d0c09] px-3 py-1.5">
-                <span className="font-mono text-[var(--gold)]">Cant. / Estado</span>
-                <span className="text-[#a89c82]">Stock y disponibilidad (Disponible / Sin stock)</span>
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5">
+                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">Cant. / Estado</span>
+                <span className="text-[var(--text-muted)]">Stock y disponibilidad (Disponible / Sin stock)</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[var(--line)]/50 bg-[#0d0c09] px-3 py-1.5">
-                <span className="font-mono text-[var(--gold)]">Precio</span>
-                <span className="text-[#a89c82]">Tarifa unitaria sugerida por día</span>
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5">
+                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">Precio</span>
+                <span className="text-[var(--text-muted)]">Tarifa unitaria sugerida por día</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-[var(--line)]/50 bg-[#0d0c09] px-3 py-1.5">
-                <span className="font-mono text-[var(--gold)]">Notas / especificaciones</span>
-                <span className="text-[#a89c82]">Detalles técnicos para la cotización</span>
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5">
+                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">Notas / especificaciones</span>
+                <span className="text-[var(--text-muted)]">Detalles técnicos para la cotización</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[var(--line)]/40 bg-[#0b0a08]/80 p-2.5 text-[11px] text-[#a89c82]">
-            <p className="font-medium text-[#f4efe4]">Sincronización segura:</p>
+          <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-2.5 text-[11px] text-[var(--text-muted)]">
+            <p className="font-medium text-[var(--text-main)]">Sincronización segura:</p>
             <p className="mt-0.5">
               Tus cotizaciones emitidas anteriormente se mantienen intactas. La sincronización solo actualiza el catálogo disponible para nuevas cotizaciones.
             </p>

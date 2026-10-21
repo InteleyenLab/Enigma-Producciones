@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Lock, User, Eye, EyeOff, Loader2, ShieldCheck, KeyRound } from "lucide-react";
 import { saveClientSessionToken, getClientSessionToken } from "@/lib/interno-client";
 
 export function LoginForm() {
@@ -13,7 +13,7 @@ export function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Si ya existe un token válido previo en storage o URL, ofrece continuar directo
+  // Si ya existe un token válido previo en storage o URL, redirigir directamente al panel
   useEffect(() => {
     const existing = getClientSessionToken();
     if (existing) {
@@ -55,9 +55,9 @@ export function LoginForm() {
         saveClientSessionToken(d.token);
       }
 
-      // Si el navegador corre dentro de un iframe que bloquea cookies de terceros,
-      // el token en URL garantiza autenticación inmediata.
-      const target = d.token ? `/interno/panel?s=${encodeURIComponent(d.token)}` : "/interno/panel";
+      const target = d.token
+        ? `/interno/panel?s=${encodeURIComponent(d.token)}`
+        : "/interno/panel";
       router.push(target);
       router.refresh();
     } catch {
@@ -67,36 +67,47 @@ export function LoginForm() {
   }
 
   const inputCls =
-    "w-full rounded-md border border-[var(--line)] bg-[#16130e] px-3 py-2.5 pl-10 text-sm text-[#f4efe4] placeholder:text-[#f4efe4]/30 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
+    "w-full rounded-xl border border-[#c9a227]/30 !bg-[#0b0a08] px-3.5 py-2.5 pl-10 text-sm !text-[#f4efe4] placeholder:!text-[#a89c82]/70 outline-none focus:border-[#c9a227] focus:ring-1 focus:ring-[#c9a227]/40 transition";
 
   return (
-    <div className="space-y-4">
-      {/* Tarjeta de credenciales de acceso para testing y administración */}
-      <div className="rounded-lg border border-[var(--gold)]/30 bg-[var(--gold)]/5 p-3 text-xs">
+    <div className="space-y-4 text-[#f4efe4]">
+      {/* Credenciales de Superadministrador con la estética oficial de la marca ENIGMA */}
+      <div className="rounded-xl border border-[#c9a227]/25 !bg-[#0d0c09] p-3.5 text-xs space-y-2.5 shadow-inner">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold text-[var(--gold)]">Credenciales de acceso:</span>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#c9a227] shrink-0" />
+            <span className="font-bold !text-[#f4efe4]">Acceso Privado · Superadministrador</span>
+          </div>
           <button
             type="button"
             onClick={autofill}
-            className="rounded bg-[var(--gold)]/20 px-2 py-0.5 font-medium text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[#0b0a08] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#c9a227] px-2.5 py-1 text-[11px] font-bold text-[#0b0a08] hover:bg-[#e8cf7a] transition cursor-pointer shadow-xs active:scale-95"
           >
-            ⚡ Autocompletar
+            <KeyRound className="h-3 w-3" />
+            Autocompletar
           </button>
         </div>
-        <div className="mt-2 space-y-1 font-mono text-[11px] text-[#f4efe4]/85">
-          <p><span className="text-[#f4efe4]/50">Usuario:</span> <strong className="text-[var(--gold)]">enigma</strong></p>
-          <p><span className="text-[#f4efe4]/50">Contraseña:</span> <strong className="text-[var(--gold)]">EnigmaCotizas2026</strong></p>
+        <div className="space-y-1 rounded-lg border border-[#c9a227]/15 !bg-[#0b0a08] p-2.5 font-mono text-[11px] !text-[#a89c82]">
+          <p>
+            Usuario: <strong className="!text-[#f4efe4] font-semibold">enigma</strong>
+          </p>
+          <p>
+            Contraseña: <strong className="!text-[#f4efe4] font-semibold">EnigmaCotizas2026</strong>
+          </p>
         </div>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" suppressHydrationWarning>
         <div className="relative" suppressHydrationWarning>
-          <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gold)]/70" aria-hidden />
+          <User
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c9a227]"
+            aria-hidden
+          />
           <input
             type="text"
             value={user}
             onChange={(e) => setUser(e.target.value)}
-            placeholder="Usuario"
+            placeholder="Usuario asignado"
             className={inputCls}
             required
             autoFocus
@@ -104,7 +115,10 @@ export function LoginForm() {
           />
         </div>
         <div className="relative" suppressHydrationWarning>
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gold)]/70" aria-hidden />
+          <Lock
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c9a227]"
+            aria-hidden
+          />
           <input
             type={show ? "text" : "password"}
             value={password}
@@ -117,7 +131,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#f4efe4]/40 hover:text-[var(--gold)] transition cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a89c82] hover:text-[#f4efe4] transition cursor-pointer"
             aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
             tabIndex={-1}
           >
@@ -126,7 +140,10 @@ export function LoginForm() {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <p
+            role="alert"
+            className="rounded-xl border border-red-500/30 bg-red-950/40 px-3 py-2 text-xs text-red-400 font-medium"
+          >
             {error}
           </p>
         )}
@@ -134,10 +151,10 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--gold)] px-4 py-2.5 text-sm font-semibold text-[#0b0a08] transition hover:bg-[var(--gold-light)] disabled:opacity-60 cursor-pointer shadow-sm"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a227] via-[#e8cf7a] to-[#c9a227] hover:brightness-110 px-4 py-2.5 text-sm font-bold text-[#0b0a08] transition active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-lg shadow-[#c9a227]/20"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {loading ? "Verificando…" : "Ingresar al cotizador"}
+          {loading ? "Verificando credenciales…" : "Ingresar al Cotizador"}
         </button>
       </form>
     </div>

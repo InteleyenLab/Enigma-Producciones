@@ -80,15 +80,15 @@ export default async function QuotePdfPage({
   return (
     <>
       {/* Barra de acciones (solo pantalla, no sale en el PDF) */}
-      <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--line)] bg-[#0b0a08] px-4 py-3 print:hidden">
+      <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-800 bg-[#0f172a] px-4 py-3 print:hidden">
         <Link
           href={sp.s ? `/interno/panel/${quote.id}?s=${encodeURIComponent(sp.s)}` : `/interno/panel/${quote.id}`}
-          className="flex items-center gap-1.5 text-sm text-[#f4efe4]/70 transition hover:text-[var(--gold)]"
+          className="flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Volver a editar
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al editor
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="mr-1 hidden text-xs text-[#f4efe4]/45 lg:inline">
+          <span className="mr-1 hidden text-xs text-slate-400 lg:inline">
             Cotización {quoteNumberLabel(quote.number)} · {quote.clientName}
           </span>
           <CopyLinkButton url={`${origin}/cotizacion/${token}`} />

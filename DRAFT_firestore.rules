@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn();
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'inteleyen@gmail.com' ||
+        request.auth.token.email == 'enigmaproduccionesctg@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprints (Pillar 2)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024)) &&
+        data.role is string && data.role.size() <= 32 && (data.role == 'staff' || data.role == 'admin') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidQuoteRecord(data) {
+      return data.keys().hasAll(['id', 'number', 'token', 'clientName', 'status', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'number', 'token', 'clientCode', 'clientName', 'clientPhone', 'eventType', 'eventDate', 'venue', 'status', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.number is number && data.number >= 1 &&
+        data.token is string && data.token.size() >= 1 && data.token.size() <= 128 &&
+        (!('clientCode' in data) || (data.clientCode is string && data.clientCode.size() <= 64)) &&
+        data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 240 &&
+        (!('clientPhone' in data) || (data.clientPhone is string && data.clientPhone.size() <= 64)) &&
+        (!('eventType' in data) || (data.eventType is string && data.eventType.size() <= 120)) &&
+        (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 120)) &&
+        (!('venue' in data) || (data.venue is string && data.venue.size() <= 240)) &&
+        data.status is string && data.status.size() <= 32 &&
+        (data.status == 'borrador' || data.status == 'enviada' || data.status == 'aprobada' || data.status == 'cerrada' || data.status == 'rechazada') &&
+        data.payload is string && data.payload.size() >= 2 && data.payload.size() <= 200000 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClientRecord(data) {
+      return data.keys().hasAll(['id', 'code', 'name', 'phone', 'email', 'notes', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'code', 'name', 'phone', 'email', 'notes', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 240 &&
+        data.phone is string && data.phone.size() <= 64 &&
+        data.email is string && data.email.size() <= 254 &&
+        data.notes is string && data.notes.size() <= 5000 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryRecord(data) {
+      return data.keys().hasAll(['id', 'category', 'name', 'unitPrice', 'stock', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'category', 'name', 'description', 'unitPrice', 'stock', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 240 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 5000)) &&
+        data.unitPrice is number && data.unitPrice >= 0 &&
+        data.stock is number && data.stock >= 0 &&
+        data.payload is string && data.payload.size() >= 2 && data.payload.size() <= 20000 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceSetting(data) {
+      return data.keys().hasAll(['id', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'payload', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.payload is string && data.payload.size() >= 2 && data.payload.size() <= 100000 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. User Profiles (PII Isolated to Owner or Admin)
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isVerified() && (resource.data.uid == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'staff' || isAdmin());
+      allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming()) && (
+        (
+          request.auth.uid == userId &&
+          existing().uid == userId &&
+          incoming().uid == existing().uid &&
+          incoming().role == existing().role &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'updatedAt'])
+        ) || (
+          isAdmin() &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'role', 'updatedAt'])
+        )
+      );
+      allow delete: if isVerified() && isValidId(userId) && isAdmin();
+    }
+
+    // 2. Admins Lookup Collection
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerified() && isValidId(adminId) && isValidAdminRecord(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // 3. Persistent Quotes Collection
+    match /quotes/{quoteId} {
+      allow get: if isVerified() && isValidId(quoteId) && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerified() && isValidId(quoteId) &&
+        isValidQuoteRecord(incoming()) &&
+        incoming().id == quoteId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(quoteId) && isValidQuoteRecord(incoming()) && (
+        (
+          (existing().ownerId == request.auth.uid || isAdmin()) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'number', 'token', 'clientCode', 'clientName', 'clientPhone',
+            'eventType', 'eventDate', 'venue', 'status', 'payload', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isVerified() && isValidId(quoteId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Persistent Clients Directory Collection
+    match /clients/{clientId} {
+      allow get: if isVerified() && isValidId(clientId) && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerified() && isValidId(clientId) &&
+        isValidClientRecord(incoming()) &&
+        incoming().id == clientId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(clientId) && isValidClientRecord(incoming()) && (
+        (
+          (existing().ownerId == request.auth.uid || isAdmin()) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'phone', 'email', 'notes', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isVerified() && isValidId(clientId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 5. Persistent Equipment Inventory Collection
+    match /inventory/{itemId} {
+      allow get: if isVerified() && isValidId(itemId) && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerified() && isValidId(itemId) &&
+        isValidInventoryRecord(incoming()) &&
+        incoming().id == itemId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(itemId) && isValidInventoryRecord(incoming()) && (
+        (
+          (existing().ownerId == request.auth.uid || isAdmin()) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'category', 'name', 'description', 'unitPrice', 'stock', 'payload', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isVerified() && isValidId(itemId) && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 6. Persistent Workspace Settings Collection
+    match /settings/{settingId} {
+      allow get: if isVerified() && isValidId(settingId) && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerified() && isValidId(settingId) &&
+        isValidWorkspaceSetting(incoming()) &&
+        incoming().id == settingId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(settingId) && isValidWorkspaceSetting(incoming()) && (
+        (
+          (existing().ownerId == request.auth.uid || isAdmin()) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedAt'])
+        )
+      );
+      allow delete: if isVerified() && isValidId(settingId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile for ENIGMA Workspace",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL",
+          "maxLength": 1024
+        },
+        "role": {
+          "type": "string",
+          "description": "Workspace role",
+          "enum": ["admin", "staff"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup document",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "QuoteRecord": {
+      "title": "QuoteRecord",
+      "description": "Persistent quote document for ENIGMA Producciones",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Quote unique ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "number": {
+          "type": "number",
+          "description": "Sequential quote number (#1586+)"
+        },
+        "token": {
+          "type": "string",
+          "description": "Public shareable token",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "clientCode": {
+          "type": "string",
+          "description": "Client code (e.g. CL-0001)",
+          "maxLength": 64
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Client full name or company",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "clientPhone": {
+          "type": "string",
+          "description": "Client phone number",
+          "maxLength": 64
+        },
+        "eventType": {
+          "type": "string",
+          "description": "Type of event",
+          "maxLength": 120
+        },
+        "eventDate": {
+          "type": "string",
+          "description": "Event date text",
+          "maxLength": 120
+        },
+        "venue": {
+          "type": "string",
+          "description": "Event venue in Cartagena",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Commercial status of the quote",
+          "enum": ["borrador", "enviada", "aprobada", "cerrada", "rechazada"],
+          "maxLength": 32
+        },
+        "payload": {
+          "type": "string",
+          "description": "Serialized full quote record for lossless synchronization",
+          "maxLength": 200000
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who synced or created the quote",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["id", "number", "token", "clientName", "status", "payload", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ClientRecord": {
+      "title": "ClientRecord",
+      "description": "Persistent client directory document",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Client unique ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "description": "Sequential client code CL-0001+",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "Client full name",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "phone": {
+          "type": "string",
+          "description": "Client phone",
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "description": "Client email",
+          "maxLength": 254
+        },
+        "notes": {
+          "type": "string",
+          "description": "Commercial notes and observations",
+          "maxLength": 5000
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who synced or created the client",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["id", "code", "name", "phone", "email", "notes", "ownerId", "createdAt", "updatedAt"]
+    },
+    "InventoryRecord": {
+      "title": "InventoryRecord",
+      "description": "Persistent equipment catalog item",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Inventory item ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Equipment category",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "description": "Equipment reference name",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "description": "Technical specifications",
+          "maxLength": 5000
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit rental price in COP"
+        },
+        "stock": {
+          "type": "number",
+          "description": "Total units in inventory"
+        },
+        "payload": {
+          "type": "string",
+          "description": "Serialized inventory fields",
+          "maxLength": 20000
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who synced the item",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["id", "category", "name", "unitPrice", "stock", "payload", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WorkspaceSetting": {
+      "title": "WorkspaceSetting",
+      "description": "Persistent global configuration for ENIGMA Workspace",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Setting document ID (default)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "payload": {
+          "type": "string",
+          "description": "Serialized workspace settings",
+          "minLength": 2,
+          "maxLength": 100000
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who updated settings",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": ["id", "payload", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Stores authenticated user profiles"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminRecord",
+      "description": "Stores administrator UIDs for role verification"
+    },
+    "/quotes/{quoteId}": {
+      "schema": "QuoteRecord",
+      "description": "Stores persistent quotes for ENIGMA Producciones"
+    },
+    "/clients/{clientId}": {
+      "schema": "ClientRecord",
+      "description": "Stores persistent client directory records"
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryRecord",
+      "description": "Stores persistent equipment catalog items"
+    },
+    "/settings/{settingId}": {
+      "schema": "WorkspaceSetting",
+      "description": "Stores persistent company and quote configuration"
+    }
+  }
+}

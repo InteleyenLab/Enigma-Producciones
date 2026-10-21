@@ -133,6 +133,135 @@ html.theme-anim * {
     box-shadow 0.35s ease !important;
 }
 
+/* =========================================================================
+   WORKSPACE INTERNO ENIGMA — Paleta Enterprise (Inspirada en Wayland B2B)
+   Tonos neutros sofisticados: acero oscuro, grises carbón, blanco hueso y
+   acentos azul profesional industrial (#2563eb / #1d4ed8) y esmeralda (#16a34a).
+   Cero dorado en el cotizador y panel administrativo.
+   ========================================================================= */
+
+.interno-root {
+  /* Neutralizar dorado en todo el espacio del cotizador interno */
+  --gold: #2563eb;
+  --gold-light: #3b82f6;
+  --gold-dark: #1d4ed8;
+  --gold-hover: #1d4ed8;
+  --gg1: #3b82f6;
+  --gg2: #2563eb;
+  --gg3: #1d4ed8;
+  --gg4: #1e40af;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.011em;
+}
+
+.interno-root h1,
+.interno-root h2,
+.interno-root h3,
+.interno-root h4,
+.interno-root h5,
+.interno-root .font-display {
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  letter-spacing: -0.022em;
+}
+
+/* Modo claro del cotizador: Máximo contraste profesional */
+.interno-root[data-theme="light"],
+.interno-root.light {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --card-hover: #f1f5f9;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --surface-bg: #f8fafc;
+  --header-bg: #ffffff;
+  --sidebar-bg: #f8fafc;
+  --sidebar-active: #e2e8f0;
+  --border-subtle: #cbd5e1;
+  --line: #cbd5e1;
+  --border: #cbd5e1;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+}
+
+/* Forzar contraste nítido en inputs, selects y textos en modo claro del cotizador */
+.interno-root[data-theme="light"] input,
+.interno-root[data-theme="light"] select,
+.interno-root[data-theme="light"] textarea {
+  color: #0f172a !important;
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.interno-root[data-theme="light"] select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.interno-root[data-theme="dark"] select option {
+  background-color: #111827 !important;
+  color: #f8fafc !important;
+}
+
+.interno-root[data-theme="light"] input::placeholder,
+.interno-root[data-theme="light"] textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Selección de texto en cotizador: azul corporativo nítido */
+.interno-root ::selection {
+  background-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+/* Modo oscuro del cotizador: Acero oscuro y carbón enterprise */
+.interno-root[data-theme="dark"],
+.interno-root.dark {
+  color-scheme: dark;
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --card-hover: #1f2937;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+  --surface-bg: #090d16;
+  --header-bg: #111827;
+  --sidebar-bg: #0d121f;
+  --sidebar-active: #1f2937;
+  --border-subtle: #1e293b;
+  --line: #1e293b;
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #3b82f6;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

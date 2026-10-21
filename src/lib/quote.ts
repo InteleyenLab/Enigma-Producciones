@@ -156,27 +156,31 @@ export function issueCityLine(city = "Cartagena"): string {
 // ─── Categorías del inventario (desplegables en cascada) ────────────────────
 
 export const INVENTORY_CATEGORIES: { key: string; label: string }[] = [
-  { key: "ilum-ambiental", label: "Iluminación ambiental" },
-  { key: "ilum-escenario", label: "Iluminación de escenario" },
   { key: "sonido-profesional", label: "Sonido profesional" },
-  { key: "sonido-ambiental", label: "Sonido ambiental" },
-  { key: "dj-booth", label: "DJ Booth" },
-  { key: "estructuras", label: "Estructuras" },
-  { key: "efectos", label: "Efectos especiales" },
-  { key: "pantallas-led", label: "Pantallas LED" },
-  { key: "tarimas", label: "Tarimas y plataformas" },
-  { key: "backdrop", label: "Backdrop y cortinas" },
-  { key: "pistas", label: "Pistas de baile y pasarela" },
-  { key: "energia", label: "Energía" },
   { key: "monitoreo", label: "Monitoreo e in-ear" },
+  { key: "ilum-escenario", label: "Iluminación de escenario" },
+  { key: "ilum-ambiental", label: "Iluminación ambiental" },
+  { key: "pantallas-led", label: "Pantallas LED" },
+  { key: "efectos", label: "Efectos especiales" },
+  { key: "dj-booth", label: "DJ Booth" },
+  { key: "pistas", label: "Pistas de baile" },
+  { key: "tarimas", label: "Tarimas y plataformas" },
+  { key: "estructuras", label: "Estructuras" },
+  { key: "backdrop", label: "Backdrop y cortinas" },
+  { key: "energia", label: "Energía" },
+  { key: "cables", label: "Cables" },
+  { key: "repuestos", label: "Repuestos" },
   { key: "otros", label: "Otros" },
 ];
 
-export function categoryLabel(key: string): string {
-  return INVENTORY_CATEGORIES.find((c) => c.key === key)?.label ?? key;
+export function categoryLabel(key: string, customCategories?: { key: string; label: string }[]): string {
+  const found =
+    INVENTORY_CATEGORIES.find((c) => c.key === key) ||
+    customCategories?.find((c) => c.key === key);
+  return found?.label ?? key;
 }
 
-/** Entrada de inventario que recibe el editor (desde la BD). */
+/** Entrada de inventario que recibe el módulo de inventario o el editor (desde la BD). */
 export interface InventoryEntry {
   id: string;
   category: string;
@@ -186,6 +190,13 @@ export interface InventoryEntry {
   unit: string;
   active: boolean;
   order: number;
+  // Campos exclusivos del módulo de Inventario (NUNCA se transfieren al cotizador):
+  itemCode?: string;
+  originalName?: string;
+  stock?: number;
+  equipmentStatus?: "Disponible" | "Pendiente" | "Sin stock" | "Consumible" | "Por comprar" | string;
+  inWeb?: boolean;
+  notes?: string;
 }
 
 /** Configuración del cotizador que recibe el editor / PDF. */

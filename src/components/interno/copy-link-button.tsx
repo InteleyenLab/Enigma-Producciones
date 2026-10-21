@@ -27,7 +27,7 @@ export function CopyLinkButton({ url }: { url: string }) {
         }
       }}
       title="Copiar el enlace interactivo para el cliente"
-      className="flex items-center gap-1.5 rounded-md border border-[var(--line)] px-3 py-2 text-sm text-[#f4efe4]/80 transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
+      className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] transition hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer shadow-2xs"
     >
       {ok ? <Check className="h-4 w-4 text-emerald-400" aria-hidden /> : <Link2 className="h-4 w-4" aria-hidden />}
       {ok ? "Enlace copiado" : "Copiar enlace del cliente"}

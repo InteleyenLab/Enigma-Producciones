@@ -75,14 +75,29 @@ function emptyRow(): Row {
   return { categoryKey: "", itemName: "", description: "", qty: 1, unitPrice: 0, free: false };
 }
 
+function cleanDesc(d?: string) {
+  if (!d) return "";
+  return d
+    .replace(/stock\s*[:=-]?\s*\d+/gi, "")
+    .replace(/\b\d+\s*(unidades?\s+)?disponibles?\b/gi, "")
+    .replace(/\b(estado|stock|disponibilidad)\s*:\s*[^·|\n]+/gi, "")
+    .replace(/\(\s*stock[^)]*\)/gi, "")
+    .replace(/[·|]\s*$/g, "")
+    .trim();
+}
+
 function toRows(items: QuoteItem[]): Row[] {
-  const rows = items.map((it) => ({ ...it, free: !it.categoryKey }));
+  const rows = items.map((it) => ({
+    ...it,
+    description: cleanDesc(it.description),
+    free: !it.categoryKey,
+  }));
   return rows.length ? rows : [emptyRow()];
 }
 
 const inputCls =
-  "w-full rounded-md border border-[var(--line)] bg-[#0f0d09] px-3 py-2 text-sm text-[#f4efe4] placeholder:text-[#f4efe4]/25 outline-none focus:border-[var(--gold)] focus:ring-1 focus:ring-[var(--gold)]/40 transition";
-const labelCls = "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-[#f4efe4]/60";
+  "w-full rounded-md border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary,#2563eb)] focus:ring-1 focus:ring-[var(--primary,#2563eb)]/40 transition";
+const labelCls = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]";
 
 /* Grid de columnas compartido por encabezado y filas.
    Cantidad expandida a 88px para máxima visibilidad del número ingresado. */
@@ -104,11 +119,6 @@ function changeCategory(list: Row[], setList: (v: Row[]) => void, i: number, cat
   setRow(list, setList, i, { categoryKey, itemName: "", description: "", unitPrice: 0, free: false });
 }
 
-function cleanDesc(d?: string) {
-  if (!d) return "";
-  return d.replace(/stock[:\s].*/gi, "").replace(/\b\d+\s+disponibles?\b/gi, "").trim();
-}
-
 function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: string, inventory: InventoryEntry[]) {
   if (invId === "__free__") {
     setRow(list, setList, i, { free: true, itemName: "", description: "", unitPrice: 0 });
@@ -116,10 +126,11 @@ function changeItem(list: Row[], setList: (v: Row[]) => void, i: number, invId: 
   }
   const inv = inventory.find((x) => x.id === invId);
   if (!inv) return;
+  // Restricción estricta: el cotizador SOLO transfiere el Nombre del equipo (sin stock, estado ni precio)
   setRow(list, setList, i, {
     itemName: inv.name,
-    description: cleanDesc(inv.description),
-    unitPrice: inv.unitPrice > 0 ? inv.unitPrice : 0,
+    description: "",
+    unitPrice: 0,
     free: false,
   });
 }
@@ -185,26 +196,26 @@ function ItemsEditor({
   const totals = useMemo(() => quoteTotals(list, ivaRate), [list, ivaRate]);
 
   return (
-    <section className={`rounded-xl border ${accent ? "border-[var(--gold)]/40" : "border-[var(--line)]"} bg-[var(--card)]`}>
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
+    <section className={`rounded-xl border ${accent ? "border-blue-500/40" : "border-[var(--border-subtle)]"} bg-[var(--card)] shadow-2xs`}>
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
         <div>
-          <h2 className={`font-serif text-lg font-semibold ${accent ? "text-[var(--gold)]" : "text-[#f4efe4]"}`}>
+          <h2 className={`font-display text-lg font-bold ${accent ? "text-blue-600 dark:text-blue-400" : "text-[var(--text-main)]"}`}>
             {title}
           </h2>
-          <p className="text-xs text-[#f4efe4]/50">{hint}</p>
+          <p className="text-xs text-[var(--text-muted)]">{hint}</p>
         </div>
         <button
           type="button"
           onClick={() => setList([...list, emptyRow()])}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs text-[#f4efe4]/80 transition hover:border-[var(--gold)]/60 hover:text-[var(--gold)] cursor-pointer"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] transition hover:bg-[var(--card-hover)] hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden /> Agregar fila
         </button>
       </div>
 
-      <div className="divide-y divide-[var(--line)]/50">
+      <div className="divide-y divide-[var(--border-subtle)]">
         {/* Encabezado escritorio */}
-        <div className={`hidden gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/40 xl:grid ${ROW_COLS}`}>
+        <div className={`hidden gap-2 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] bg-[var(--surface-bg)] border-b border-[var(--border-subtle)] xl:grid ${ROW_COLS}`}>
           <span>Categoría</span>
           <span>Ítem</span>
           <span className="text-right">Cantidad</span>
@@ -256,7 +267,7 @@ function ItemsEditor({
                       onClick={() =>
                         setRow(list, setList, i, { free: false, itemName: "", description: "", unitPrice: 0 })
                       }
-                      className="shrink-0 rounded-md border border-[var(--line)] p-2 text-[#f4efe4]/50 transition hover:text-[var(--gold)] cursor-pointer"
+                      className="shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-2 text-[var(--text-muted)] transition hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
                       title="Volver al catálogo del inventario"
                       aria-label="Volver al inventario"
                     >
@@ -343,7 +354,7 @@ function ItemsEditor({
               </div>
 
               {/* Subtotal */}
-              <div className="text-right text-sm font-semibold tabular-nums text-[#f4efe4]/90 xl:pt-2.5 font-mono">
+              <div className="text-right text-sm font-bold tabular-nums text-[var(--text-main)] xl:pt-2.5 font-mono">
                 <span className={labelCls + " xl:sr-only"}>Subtotal</span>
                 {cop(rowSubtotal(it))}
               </div>
@@ -352,7 +363,7 @@ function ItemsEditor({
                 <button
                   type="button"
                   onClick={() => removeRow(list, setList, i)}
-                  className="rounded-lg p-2 text-[#f4efe4]/40 transition hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
+                  className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-red-500/10 hover:text-red-500 cursor-pointer"
                   aria-label={`Eliminar fila ${i + 1}`}
                   title="Eliminar fila"
                 >
@@ -364,13 +375,13 @@ function ItemsEditor({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] bg-[#0f0d09]/60 px-4 py-3 text-sm">
-        <span className="text-xs text-[#f4efe4]/50">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-3 text-sm">
+        <span className="text-xs text-[var(--text-muted)]">
           {isExtras ? "Adicionales con IVA del 19% incluido en cada ítem (moneda colombiana COP)" : `Subtotal ${title}:`}
         </span>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-[#f4efe4]/60">Total {title}:</span>
-          <span className="font-mono text-base font-bold text-[var(--gold)]">{cop(totals.subtotal)}</span>
+          <span className="text-xs font-semibold text-[var(--text-muted)]">Total {title}:</span>
+          <span className="font-mono text-base font-bold text-blue-600 dark:text-blue-400">{cop(totals.subtotal)}</span>
         </div>
       </div>
     </section>
@@ -581,7 +592,7 @@ export function QuoteEditor({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={withInternalSession("/interno/panel")}
-          className="flex items-center gap-1.5 text-sm text-[#f4efe4]/60 transition hover:text-[var(--gold)]"
+          className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--text-main)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al panel
         </Link>
@@ -591,7 +602,7 @@ export function QuoteEditor({
               href={withInternalSession(`/interno/panel/${initial.id}/pdf`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-xl border border-[var(--gold)]/50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--gold)] transition hover:bg-[var(--gold)]/10"
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--text-main)] transition hover:bg-[var(--card-hover)]"
             >
               <FileText className="h-4 w-4" aria-hidden /> Ver PDF
             </a>
@@ -599,7 +610,7 @@ export function QuoteEditor({
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-950/40 transition hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-950/20 transition hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
             <span>{saving ? "Guardando…" : isNew ? "Crear cotización" : "Guardar cambios"}</span>
@@ -609,10 +620,10 @@ export function QuoteEditor({
 
       <div className="grid gap-6">
         {/* ── Datos del cliente ── */}
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)]">
-          <div className="border-b border-[var(--line)] px-4 py-3">
-            <h2 className="font-serif text-lg font-semibold text-[#f4efe4]">Datos del cliente</h2>
-            <p className="text-xs text-[#f4efe4]/50">
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] shadow-2xs">
+          <div className="border-b border-[var(--border-subtle)] px-4 py-3">
+            <h2 className="font-display text-lg font-bold text-[var(--text-main)]">Datos del cliente</h2>
+            <p className="text-xs text-[var(--text-muted)]">
               Información de contacto, identificación automática del cliente y validez de la propuesta.
             </p>
           </div>
@@ -620,7 +631,7 @@ export function QuoteEditor({
             {/* 1. Nombre del cliente con autocompletado */}
             <div ref={clientInputRef} className="relative">
               <label className={labelCls} htmlFor="clientName">
-                1. Nombre del cliente * <span className="text-emerald-400 font-bold">(Obligatorio)</span>
+                1. Nombre del cliente * <span className="text-emerald-600 dark:text-emerald-400 font-bold">(Obligatorio)</span>
               </label>
               <input
                 id="clientName"
@@ -641,8 +652,8 @@ export function QuoteEditor({
 
               {/* Menú de autocompletado de clientes */}
               {showSuggestions && clientSuggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-[#c9a227]/40 bg-[#16130e] p-1.5 shadow-2xl shadow-black ring-1 ring-black/50 backdrop-blur-md">
-                  <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-[#c9a227] font-bold">
+                <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-1.5 shadow-2xl ring-1 ring-black/10 backdrop-blur-md">
+                  <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400 font-bold">
                     Sugerencias de clientes existentes
                   </div>
                   {clientSuggestions.map((c) => (
@@ -650,19 +661,19 @@ export function QuoteEditor({
                       key={c.id}
                       type="button"
                       onClick={() => selectClient(c)}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-[#c9a227]/20 cursor-pointer"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-[var(--card-hover)] cursor-pointer"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[11px] font-bold text-[var(--gold)]">{c.code}</span>
-                          <span className="font-semibold text-[#f4efe4] truncate">{c.name}</span>
+                          <span className="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400">{c.code}</span>
+                          <span className="font-semibold text-[var(--text-main)] truncate">{c.name}</span>
                         </div>
-                        <div className="flex items-center gap-3 text-[10px] text-[#a89c82] mt-0.5">
+                        <div className="flex items-center gap-3 text-[10px] text-[var(--text-muted)] mt-0.5">
                           {c.phone && <span>Tel: {c.phone}</span>}
                           {c.email && <span className="truncate">{c.email}</span>}
                         </div>
                       </div>
-                      <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -712,7 +723,7 @@ export function QuoteEditor({
                 tabIndex={-1}
                 className={
                   inputCls +
-                  " cursor-not-allowed select-none bg-[#14120e] text-[var(--gold)] font-mono pointer-events-none opacity-85"
+                  " cursor-not-allowed select-none bg-[var(--surface-bg)] text-blue-600 dark:text-blue-400 font-mono font-bold pointer-events-none opacity-90"
                 }
                 aria-readonly
               />
@@ -740,7 +751,7 @@ export function QuoteEditor({
                   className="absolute right-2 h-7 w-7 opacity-0 cursor-pointer"
                   title="Abrir calendario para seleccionar fecha de expiración"
                 />
-                <Calendar className="pointer-events-none absolute right-3 h-4 w-4 text-[var(--gold)]" />
+                <Calendar className="pointer-events-none absolute right-3 h-4 w-4 text-[var(--text-muted)]" />
               </div>
             </div>
 
@@ -756,7 +767,7 @@ export function QuoteEditor({
                 tabIndex={-1}
                 className={
                   inputCls +
-                  " cursor-not-allowed select-none bg-[#14120e] font-mono text-[var(--gold)] pointer-events-none opacity-85"
+                  " cursor-not-allowed select-none bg-[var(--surface-bg)] font-mono text-blue-600 dark:text-blue-400 font-bold pointer-events-none opacity-90"
                 }
                 aria-readonly
               />
@@ -785,7 +796,7 @@ export function QuoteEditor({
             {/* 8. Fecha del evento (con calendario integrado) */}
             <div>
               <label className={labelCls} htmlFor="eventDate">
-                8. Fecha del evento * <span className="text-emerald-400 font-bold">(Obligatorio)</span>
+                8. Fecha del evento * <span className="text-emerald-600 dark:text-emerald-400 font-bold">(Obligatorio)</span>
               </label>
               <div className="relative flex items-center">
                 <input
@@ -805,14 +816,14 @@ export function QuoteEditor({
                   className="absolute right-2 h-7 w-7 opacity-0 cursor-pointer"
                   title="Abrir calendario para seleccionar fecha del evento"
                 />
-                <Calendar className="pointer-events-none absolute right-3 h-4 w-4 text-[var(--gold)]" />
+                <Calendar className="pointer-events-none absolute right-3 h-4 w-4 text-[var(--text-muted)]" />
               </div>
             </div>
 
             {/* 9. Lugar del evento */}
             <div>
               <label className={labelCls} htmlFor="venue">
-                9. Lugar del evento * <span className="text-emerald-400 font-bold">(Obligatorio)</span>
+                9. Lugar del evento * <span className="text-emerald-600 dark:text-emerald-400 font-bold">(Obligatorio)</span>
               </label>
               <input
                 id="venue"
@@ -849,10 +860,10 @@ export function QuoteEditor({
         />
 
         {/* ── Términos y notas ── */}
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)]">
-          <div className="border-b border-[var(--line)] px-4 py-3">
-            <h2 className="font-serif text-lg font-semibold text-[#f4efe4]">Términos y condiciones</h2>
-            <p className="text-xs text-[#f4efe4]/50">Un término por línea. Se prellenan desde Configuración.</p>
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] shadow-2xs">
+          <div className="border-b border-[var(--border-subtle)] px-4 py-3">
+            <h2 className="font-display text-lg font-bold text-[var(--text-main)]">Términos y condiciones</h2>
+            <p className="text-xs text-[var(--text-muted)]">Un término por línea. Se prellenan desde Configuración.</p>
           </div>
           <div className="grid gap-4 p-4 lg:grid-cols-2">
             <div>
@@ -884,7 +895,7 @@ export function QuoteEditor({
         </section>
 
         {/* ── Estado y Totales con botón de guardar en verde ── */}
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)]">
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] shadow-2xs">
           <div className="grid gap-4 p-4 lg:grid-cols-[240px_1fr] lg:items-center">
             <div>
               <label className={labelCls} htmlFor="status">
@@ -902,36 +913,36 @@ export function QuoteEditor({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[10px] text-[#f4efe4]/40">
+              <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                 Por defecto inicia en «Borrador» y se actualiza al ser enviada o aprobada.
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--gold)]/30 bg-[#0f0d09] p-4">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4 shadow-2xs">
               <div className="grid gap-3 text-center sm:grid-cols-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/45">Subtotal ítems</p>
-                  <p className="mt-1 text-sm font-medium tabular-nums text-[#f4efe4]/85 font-mono">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-semibold">Subtotal ítems</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums text-[var(--text-main)] font-mono">
                     {cop(itemsTotals.subtotal)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/45">IVA ({ivaRate}%)</p>
-                  <p className="mt-1 text-sm font-medium tabular-nums text-[#f4efe4]/85 font-mono">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-semibold">IVA ({ivaRate}%)</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums text-[var(--text-main)] font-mono">
                     {cop(itemsTotals.iva)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#f4efe4]/45">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] font-semibold">
                     Adicionales (IVA inc.)
                   </p>
-                  <p className="mt-1 text-sm font-medium tabular-nums text-[#f4efe4]/85 font-mono">
+                  <p className="mt-1 text-sm font-bold tabular-nums text-[var(--text-main)] font-mono">
                     {cop(extrasTotals.total)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[var(--gold)]">Total propuesta</p>
-                  <p className="mt-1 text-lg font-bold tabular-nums text-[var(--gold)] font-mono">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400 font-bold">Total propuesta</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400 font-mono">
                     {cop(itemsTotals.total + extrasTotals.total)}
                   </p>
                 </div>
@@ -939,11 +950,11 @@ export function QuoteEditor({
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-[var(--line)] px-4 py-3">
+          <div className="flex justify-end border-t border-[var(--border-subtle)] px-4 py-3">
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-950/40 transition hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-950/20 transition hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
               <span>{saving ? "Guardando…" : isNew ? "Crear cotización" : "Guardar cambios"}</span>
