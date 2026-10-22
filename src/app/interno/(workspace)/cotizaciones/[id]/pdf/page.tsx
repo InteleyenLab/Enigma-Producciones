@@ -1,18 +1,3 @@
-// Página del PDF (/interno/panel/[id]/pdf) — previsualización y centro de descarga.
-// · Renderiza la HOJA ÚNICA tamaño OFICIO (216 × 356 mm) — QuoteSheet v2.3 en
-//   escala de grises: la MISMA hoja que usa la versión interactiva del cliente
-//   (/cotizacion/<token>). Sustituye a la antigua plantilla v1.0 de 2 hojas A4.
-// · Variante por defecto «full»: todas las descripciones salen COMPLETAS en el
-//   PDF (legible en WhatsApp, iPhone, Chrome, Acrobat…). Con ?layers=1 se
-//   previsualiza la variante interactiva por capas OCG (solo Adobe Acrobat).
-// · Barra de acciones (solo pantalla, no sale en el PDF):
-//     – Descargar PDF → GET /interno/panel/[id]/download (archivo real con el
-//       nombre «Cliente · Cotización #N.pdf»; requiere Chromium en el servidor).
-//     – versión interactiva → el mismo archivo con capas OCG (experimental).
-//     – Copiar enlace del cliente → /cotizacion/<token> (enlace secreto).
-//     – Imprimir → window.print(): respaldo universal (Guardar como PDF usa el
-//       título de la pestaña como nombre sugerido del archivo).
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,8 +27,6 @@ const inter = Inter({
 
 export const dynamic = "force-dynamic";
 
-// Título de la pestaña = nombre del PDF guardado por el navegador al imprimir
-// (p. ej. «Jesus del rio moreno · Cotización #1586.pdf»), sin necesidad de Chromium.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   try {
@@ -71,8 +54,6 @@ export default async function QuotePdfPage({
   ]);
   if (!quote) notFound();
 
-  // «full» (texto completo universal) es el modo POR DEFECTO; «layers» es la
-  // variante interactiva experimental y hay que pedirla explícitamente.
   const variant = sp.layers === "1" ? "layers" : "full";
   const token = await ensureShareToken(quote);
   const origin = await originFromHeaders();
@@ -82,7 +63,7 @@ export default async function QuotePdfPage({
       {/* Barra de acciones (solo pantalla, no sale en el PDF) */}
       <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-800 bg-[#0f172a] px-4 py-3 print:hidden">
         <Link
-          href={sp.s ? `/interno/panel/${quote.id}?s=${encodeURIComponent(sp.s)}` : `/interno/panel/${quote.id}`}
+          href={sp.s ? `/interno/cotizaciones/${quote.id}?s=${encodeURIComponent(sp.s)}` : `/interno/cotizaciones/${quote.id}`}
           className="flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al editor
@@ -92,9 +73,9 @@ export default async function QuotePdfPage({
             Cotización {quoteNumberLabel(quote.number)} · {quote.clientName}
           </span>
           <CopyLinkButton url={`${origin}/cotizacion/${token}`} />
-          <DownloadLayersLink href={`/interno/panel/${quote.id}/download?mode=layers`} />
+          <DownloadLayersLink href={`/interno/cotizaciones/${quote.id}/download?mode=layers`} />
           <PrintButton />
-          <DownloadButton href={`/interno/panel/${quote.id}/download`} />
+          <DownloadButton href={`/interno/cotizaciones/${quote.id}/download`} />
         </div>
       </div>
 

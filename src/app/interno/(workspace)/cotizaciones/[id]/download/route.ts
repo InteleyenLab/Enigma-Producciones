@@ -1,6 +1,6 @@
-// Descarga REAL del PDF: GET /interno/panel/<id>/download[?mode=layers]
+// Descarga REAL del PDF: GET /interno/cotizaciones/<id>/download[?mode=layers]
 //
-// 1. Imprime la hoja (/interno/panel/<id>/pdf) con Chromium headless
+// 1. Imprime la hoja (/interno/cotizaciones/<id>/pdf) con Chromium headless
 //    (scripts/print-quote.mjs) respetando el diseño exacto de la hoja.
 // 2. modo «full» (POR DEFECTO): el PDF sale con todas las descripciones
 //    completas — legible en cualquier visor (WhatsApp, iPhone, Chrome).
@@ -8,9 +8,6 @@
 //    «mostrar más...» en una capa OCG; SOLO se activa en Adobe Acrobat
 //    Reader / Foxit de escritorio (versión experimental).
 // 3. Devuelve el archivo con el nombre «Cliente · Cotización #1586.pdf».
-//
-// Si el post-proceso falla, se entrega el PDF impreso tal cual (degradación
-// elegante); si falla la impresión, error 500 con mensaje claro.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -21,14 +18,8 @@ import { pdfFileName } from "@/lib/share";
 
 export const dynamic = "force-dynamic";
 
-// ⚠️ NUNCA dentro del proyecto: el antiguo <cwd>/.pdf-tmp era vigilado por el
-// watcher de Turbopack y un error de permisos sobre él tumbaba el sitio entero
-// (panic «Failed to write app endpoint /page»). /tmp queda fuera del árbol
-// vigilado → imposible que el watcher lo toque.
 const TMP = path.join(process.env.TMPDIR || "/tmp", "enigma-pdf");
 
-/** Ejecuta un proceso hijo SIN bloquear el event loop (spawnSync lo congelaría
- *  y el Chromium que imprime no podría pedir la página a este mismo server). */
 function run(
   cmd: string,
   args: string[],
@@ -75,12 +66,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!quote) return new Response("Cotización no encontrada.", { status: 404 });
 
   const url = new URL(req.url);
-  // «full» (texto completo universal) es el modo POR DEFECTO; «layers» es la
-  // variante interactiva experimental y hay que pedirla explícitamente.
   const mode = url.searchParams.get("mode") === "layers" ? "layers" : "full";
   const filename = pdfFileName(quote.clientName, quote.number);
 
-  // Nombre ASCII de respaldo para visores antiguos (el moderno usa filename*).
   const ascii =
     filename
       .normalize("NFKD")
@@ -98,9 +86,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   try {
     const port = process.env.PORT || "3000";
-    // full → la hoja por defecto ya es texto completo; layers → vista previa
-    // de la variante interactiva (?layers=1).
-    const pageUrl = `http://127.0.0.1:${port}/interno/panel/${id}/pdf${mode === "layers" ? "?layers=1" : ""}`;
+    const pageUrl = `http://127.0.0.1:${port}/interno/cotizaciones/${id}/pdf${mode === "layers" ? "?layers=1" : ""}`;
     const match = (req.headers.get("cookie") ?? "").match(new RegExp(`${SESSION_COOKIE}=([^;]+)`));
     const cookiePair = match ? `${SESSION_COOKIE}=${match[1]}` : "";
 
@@ -112,14 +98,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     );
     if (print.code !== 0 || !existsSync(raw)) {
       console.error("[download] falló la impresión:\n", print.stdout, "\n", print.stderr);
-      // Degradación clara: en hostings sin Chromium (p. ej. Node.js compartido de
-      // Hostinger) la descarga por servidor no está disponible; el flujo oficial
-      // es la página PDF + Imprimir/Guardar como PDF del navegador.
       return Response.json(
         {
           error:
             "La descarga por servidor requiere Chromium (no disponible en este hosting). Usa la página PDF → botón Imprimir → «Guardar como PDF».",
-          hint: "/interno/panel/" + id + "/pdf",
+          hint: "/interno/cotizaciones/" + id + "/pdf",
         },
         { status: 503 },
       );

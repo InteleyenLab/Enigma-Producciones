@@ -10,7 +10,7 @@ import { loadSettings } from "@/lib/interno-settings";
 
 export const dynamic = "force-dynamic";
 
-export default async function ConfigPage({
+export default async function ConfiguracionPage({
   searchParams,
 }: {
   searchParams?: Promise<{ s?: string; tab?: string }>;
@@ -22,8 +22,8 @@ export default async function ConfigPage({
   if (!role.permissions.canAccessConfig) {
     redirect(
       sp?.s
-        ? `/interno/panel?s=${encodeURIComponent(sp.s)}`
-        : "/interno/panel"
+        ? `/interno/dashboard?s=${encodeURIComponent(sp.s)}`
+        : "/interno/dashboard"
     );
   }
 
@@ -45,7 +45,7 @@ export default async function ConfigPage({
           </span>
         </div>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Gestión de roles y credenciales de acceso, persistencia automática con Cloud Firestore, términos legales y parámetros del PDF.
+          Gestión de roles y credenciales de acceso, base de datos local del servidor, términos legales y parámetros del PDF.
         </p>
       </div>
 

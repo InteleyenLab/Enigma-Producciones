@@ -18,12 +18,16 @@
 | Ruta | Pantalla | Permiso | Propósito |
 | :--- | :--- | :--- | :--- |
 | `/interno` | Login Interno | Público (redirige si hay sesión) | Formulario de acceso con usuario y contraseña. |
-| `/interno/panel` | Panel Principal | `ADMIN` / `COMERCIAL` (v1.1) | Tres pestañas mediante `?tab=`: `dashboard` (métricas y actividad), `cotizaciones` (tabla filtrable) y `clientes` (directorio `CL-XXXX`). |
-| `/interno/panel/nueva` | Crear Cotización | `ADMIN` / `COMERCIAL` (v1.1) | Editor con fecha Bogotá en vivo, código de cliente automático y tablas de propuesta + adicionales. |
-| `/interno/panel/[id]` | Editar Cotización | `ADMIN` / `COMERCIAL` (v1.1) | Edición de cotización existente, cambio de estado (`borrador`, `enviada`, `aprobada`, `rechazada`) y acceso al PDF. |
-| `/interno/panel/[id]/pdf` | Centro de Impresión y PDF | `ADMIN` / `COMERCIAL` (v1.1) | Previsualización exacta en hoja oficio (216 × 356 mm), botón de descarga PDF, copia de enlace público e impresión nativa. |
-| `/interno/panel/[id]/download` | Descarga Binaria PDF | `ADMIN` / `COMERCIAL` (v1.1) | Endpoint GET que renderiza el PDF con Playwright y opcionalmente inyecta capas OCG con Python (`?mode=layers`). |
-| `/interno/panel/config` | Configuración e Inventario | Solo `ADMIN` | CRUD de inventario por categorías, sincronización con Google Sheets y ajustes de empresa/IVA/condiciones. |
+| `/interno` | Login Interno | Público (redirige si hay sesión) | Formulario de acceso con usuario y contraseña. Redirige a `/interno/dashboard`. |
+| `/interno/dashboard` | Dashboard Principal | `ADMIN` / `COMERCIAL` (v1.1) | Métricas, filtros cronológicos, cotizaciones y directorio de clientes. (Redirección 308 desde `/interno/panel`). |
+| `/interno/cotizaciones/nueva` | Crear Cotización | `ADMIN` / `COMERCIAL` (v1.1) | Editor con fecha Bogotá en vivo, código automático y tablas. (Redirección 308 desde `/interno/panel/nueva`). |
+| `/interno/cotizaciones/[id]` | Vista / Edición de Cotización | `ADMIN` / `COMERCIAL` (v1.1) | Vista ejecutiva, estados y versiones. (Redirección 308 desde `/interno/panel/:id`). |
+| `/interno/cotizaciones/[id]/pdf` | Centro de Impresión y PDF | `ADMIN` / `COMERCIAL` (v1.1) | Previsualización exacta en hoja oficio (216 × 356 mm). (Redirección 308 desde `/interno/panel/:id/pdf`). |
+| `/interno/cotizaciones/[id]/download` | Descarga Binaria PDF | `ADMIN` / `COMERCIAL` (v1.1) | Endpoint GET que renderiza el PDF oficial. (Redirección 308 desde `/interno/panel/:id/download`). |
+| `/interno/inventario` | Catálogo de Equipos 2026 | `ADMIN` / `COMERCIAL` | Gestión de inventario técnico por categorías. (Redirección 308 desde `/interno/panel/inventario`). |
+| `/interno/crm` | Pipeline CRM Comercial | `ADMIN` / `COMERCIAL` | Tablero Kanban de etapas y oportunidades. (Redirección 308 desde `/interno/panel/crm`). |
+| `/interno/configuracion` | Configuración Global | Solo `ADMIN` | Ajustes de empresa, IVA, y condiciones comerciales. (Redirección 308 desde `/interno/panel/config`). |
+| `/interno/notificaciones` | Centro de Alertas y Tareas | `ADMIN` / `COMERCIAL` | Notificaciones de cotizaciones vencidas y tareas de CRM. (Redirección 308 desde `/interno/panel/notificaciones`). |
 
 ## 2. Flujos Principales por Rol
 
@@ -34,12 +38,12 @@
 
 ### 2.2 Administrador / Comercial → Creación y Envío de Cotización
 1. Ingresa en `/interno` → `POST /api/interno/login` valida credenciales, fija cookie y devuelve `token`.
-2. Navega a `/interno/panel?s=<token>` → pulsa **«Nueva cotización»** (`/interno/panel/nueva`).
+2. Navega a `/interno/dashboard?s=<token>` → pulsa **«Nueva cotización»** (`/interno/cotizaciones/nueva`).
 3. Escribe el nombre del cliente:
    - Si coincide con un cliente existente en el autocompletado, carga su código (`CL-XXXX`), teléfono y correo.
    - Si es nuevo, se formatea en *Title Case* al guardar y recibe el siguiente código consecutivo.
 4. Agrega filas en **Detalle de la propuesta** (calcula Subtotal + IVA 19% al pie) y en **Adicionales sugeridos** (cada fila suma automáticamente el 19% de IVA a su valor unitario para mostrar `V. Unitario`, `IVA (19%)` y `Total`).
-5. Pulsa **«Crear cotización»** → redirige a `/interno/panel/[id]/pdf`.
+5. Pulsa **«Crear cotización»** → redirige a `/interno/cotizaciones/[id]/pdf`.
 6. Desde la barra superior del PDF, copia el enlace público (`/cotizacion/[token]`) o descarga/imprime el archivo `Cliente · Cotización #1586.pdf`.
 
 ### 2.3 Cierre de Sesión Seguro (`Logout`)
@@ -48,7 +52,7 @@
 3. Se llama a `POST /api/interno/logout` para expirar `enigma_interno_session` y `enigma_token` en el servidor, y se redirige a `/interno` sin recargar el token anterior.
 
 ## 3. Estados Vacíos, Errores y Caminos Alternativos
-- **Sin cotizaciones o sin clientes**: `/interno/panel` muestra tarjeta con mensaje guía y botón directo a `/interno/panel/nueva`.
+- **Sin cotizaciones o sin clientes**: `/interno/dashboard` muestra tarjeta con mensaje guía y botón directo a `/interno/cotizaciones/nueva`.
 - **Bloqueo de cookies en iframe (AI Studio / navegadores estrictos)**: `withInternalSession()` propaga `?s=<token>` en los enlaces internos y `authFetch()` inyecta `Authorization: Bearer <token>` y `X-Session-Token`.
 - **Descripciones largas en la hoja de cotización**:
   - Modo por defecto (`variant="full"`): muestra el texto íntegro en el PDF para lectura inmediata en WhatsApp, iOS y Android.

@@ -11,7 +11,7 @@ export default async function InternoLoginPage() {
   // Si ya hay sesión válida, ir directo al panel privado.
   const store = await cookies();
   if (verifySessionToken(store.get(SESSION_COOKIE)?.value)) {
-    redirect("/interno/panel");
+    redirect("/interno/dashboard");
   }
 
   return (

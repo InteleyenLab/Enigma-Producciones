@@ -68,7 +68,7 @@ export function NotificationsView({
           rem.dueTime ? ` a las ${rem.dueTime}` : ""
         }.`,
         date: `${rem.dueDateIso} ${rem.dueTime || ""}`.trim(),
-        href: "/interno/panel/crm",
+        href: "/interno/crm",
         actionText: "Abrir Pipeline CRM",
       });
     }
@@ -90,7 +90,7 @@ export function NotificationsView({
                 q.clientName
               )} le quedan ${diffDays} días de vigencia comercial.`,
               date: "Vence pronto",
-              href: `/interno/panel/${q.id}`,
+              href: `/interno/cotizaciones/${q.id}`,
               actionText: "Ver cotización",
             });
           }
@@ -111,7 +111,7 @@ export function NotificationsView({
             q.number
           )} confirmada por el cliente. Revisa la lista técnica de equipos para reserva.`,
           date: "Confirmado",
-          href: `/interno/panel/${q.id}`,
+          href: `/interno/cotizaciones/${q.id}`,
           actionText: "Planificar producción",
         });
       });
@@ -126,7 +126,7 @@ export function NotificationsView({
           ? "Por seguridad inicial, los 219 equipos de ENIGMA_Inventario_2026 están desactivados en el cotizador. Activa con el switch los que desees habilitar."
           : `Actualmente tienes ${activeInventoryCount} referencias habilitadas con el switch para aparecer en el Cotizador.`,
       date: "Inventario 2026",
-      href: "/interno/panel/inventario",
+      href: "/interno/inventario",
       actionText: "Gestionar switches de inventario",
     });
 
@@ -139,7 +139,7 @@ export function NotificationsView({
         description:
           "Base de prospectos y clientes recurrentes listos para segmentar por Año, Mes, Semana y Día.",
         date: "Directorio",
-        href: "/interno/panel?tab=clientes",
+        href: "/interno/dashboard?tab=clientes",
         actionText: "Ver clientes",
       });
     }

@@ -1,6 +1,6 @@
 {
-  "summary":  "Plan de implementación integral para la actualización del sistema Cotizador, Inventario 2026 (219 ítems desactivados por defecto en cotizador), Control de Versiones con Línea de Tiempo, Gestión de Roles y Usuarios (solo Superadministrador activo inicialmente), Persistencia automática en Cloud Firestore, CRM estilo EspoCRM y Analítica de Dirección con filtros por Año/Mes/Semana/Día.",
-  "updatedAt":  "2026-10-21T19:05:45.185388307Z",
+  "summary":  "Plan de optimización y estandarización semántica de la arquitectura de rutas y nombres de archivos de ENIGMA Producciones.\n- Estandariza las rutas privadas bajo /interno con nombres semánticos claros: /interno/dashboard, /interno/cotizaciones/nueva, /interno/cotizaciones/[id], /interno/inventario, /interno/crm, /interno/configuracion y /interno/notificaciones.\n- Preserva intactas las rutas públicas para mantener el SEO y enlaces comerciales existentes.\n- Configura reglas de redirección automática 308 en next.config.ts para asegurar 100% retrocompatibilidad y cero enlaces rotos.\n- Actualiza exhaustivamente los enlaces internos y componentes de navegación.",
+  "updatedAt":  "2026-10-22T16:53:20.325201858Z",
   "requestFeedback":  true,
   "userFacing":  true
 }

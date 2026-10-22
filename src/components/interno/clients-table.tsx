@@ -135,7 +135,7 @@ export function ClientsTable({
 
           <div className="flex items-center gap-2">
             <Link
-              href={withInternalSession("/interno/panel/crm", sessionToken)}
+              href={withInternalSession("/interno/crm", sessionToken)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] transition"
             >
               <Kanban className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
@@ -310,7 +310,7 @@ export function ClientsTable({
                           <Link
                             key={q.id}
                             href={withInternalSession(
-                              `/interno/panel/${q.id}`,
+                              `/interno/cotizaciones/${q.id}`,
                               sessionToken
                             )}
                             className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--primary,#1d4ed8)] hover:underline"
@@ -333,7 +333,7 @@ export function ClientsTable({
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     <Link
                       href={withInternalSession(
-                        `/interno/panel/nueva?client=${encodeURIComponent(cl.name)}`,
+                        `/interno/cotizaciones/nueva?client=${encodeURIComponent(cl.name)}`,
                         sessionToken
                       )}
                       className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary,#1d4ed8)] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[var(--primary-hover,#1e40af)] cursor-pointer shadow-2xs"

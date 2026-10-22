@@ -119,7 +119,7 @@ export function QuotesTable({
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.quote?.id) {
         toast({ title: `Cotización duplicada como #${d.quote.number}` });
-        router.push(withInternalSession(`/interno/panel/${d.quote.id}`));
+        router.push(withInternalSession(`/interno/cotizaciones/${d.quote.id}`));
       } else {
         toast({
           title: "No se pudo duplicar la cotización",
@@ -145,7 +145,7 @@ export function QuotesTable({
           Crea la primera propuesta de servicio para tu cliente con la plantilla profesional de ENIGMA.
         </p>
         <Link
-          href={withInternalSession("/interno/panel/nueva")}
+          href={withInternalSession("/interno/cotizaciones/nueva")}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] text-white px-5 py-2.5 text-sm font-semibold transition"
         >
           <FilePlus2 className="h-4 w-4" aria-hidden />
@@ -324,7 +324,7 @@ export function QuotesTable({
                       </td>
                       <td className="px-4 py-3.5">
                         <Link
-                          href={withInternalSession(`/interno/panel/${q.id}`)}
+                          href={withInternalSession(`/interno/cotizaciones/${q.id}`)}
                           className="font-bold text-[var(--text-main)] hover:underline transition-colors"
                         >
                           {formatClientName(q.clientName)}
@@ -362,7 +362,7 @@ export function QuotesTable({
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           <Link
-                            href={withInternalSession(`/interno/panel/${q.id}`)}
+                            href={withInternalSession(`/interno/cotizaciones/${q.id}`)}
                             className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-bg)] hover:text-[var(--text-main)]"
                             title="Ver / Editar cotización y versiones"
                           >
@@ -370,7 +370,7 @@ export function QuotesTable({
                           </Link>
                           <Link
                             href={withInternalSession(
-                              `/interno/panel/${q.id}/pdf`
+                              `/interno/cotizaciones/${q.id}/pdf`
                             )}
                             target="_blank"
                             className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-bg)] hover:text-[var(--text-main)]"
@@ -434,7 +434,7 @@ export function QuotesTable({
                       )}
                     </p>
                     <Link
-                      href={withInternalSession(`/interno/panel/${q.id}`)}
+                      href={withInternalSession(`/interno/cotizaciones/${q.id}`)}
                       className="block truncate font-bold text-[var(--text-main)]"
                     >
                       {formatClientName(q.clientName)}
@@ -455,14 +455,14 @@ export function QuotesTable({
                   </span>
                   <div className="flex items-center gap-1">
                     <Link
-                      href={withInternalSession(`/interno/panel/${q.id}`)}
+                      href={withInternalSession(`/interno/cotizaciones/${q.id}`)}
                       className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--text-muted)]"
                       aria-label="Editar"
                     >
                       <Pencil className="h-4 w-4" />
                     </Link>
                     <Link
-                      href={withInternalSession(`/interno/panel/${q.id}/pdf`)}
+                      href={withInternalSession(`/interno/cotizaciones/${q.id}/pdf`)}
                       target="_blank"
                       className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--text-muted)]"
                       aria-label="Ver PDF"

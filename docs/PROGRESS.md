@@ -29,8 +29,13 @@
   - Motor de segmentación cronológica por **Año, Mes, Semana y Día** integrado en Clientes, Cotizaciones y Dashboard.
   - Panel Estadístico para Dirección con tabla de rendimiento por asesor de ventas (cotizaciones emitidas, aprobadas, tasa de cierre, facturación y ticket promedio).
   - CRM inspirado en EspoCRM con Pipeline Kanban de 6 etapas, transiciones animadas con `motion/react`, bitácora de interacciones (llamadas, WhatsApp, reuniones, correos, notas) y recordatorios vinculados al centro de Notificaciones (`/interno/panel/notificaciones`).
+- [x] **Estandarización y Optimización de Rutas Semánticas (`/interno/*`)**:
+  - Reestructuración completa con nombres limpios en minúsculas y sin acrónimos crípticos: `/interno/dashboard`, `/interno/cotizaciones/nueva`, `/interno/cotizaciones/[id]`, `/interno/cotizaciones/[id]/pdf`, `/interno/inventario`, `/interno/crm`, `/interno/configuracion`, `/interno/notificaciones`.
+  - Agrupación modular con Next.js Route Groups `(workspace)` compartiendo `<PanelShell>` sin alterar la jerarquía de URLs públicas ni interferir con la pantalla de login `/interno`.
+  - Configuración de redirecciones permanentes 308 en `next.config.ts` preservando compatibilidad absoluta con enlaces antiguos (`/interno/panel/*`).
+  - Actualización completa de todos los enlaces internos (`withInternalSession`) y botones de navegación.
 - [x] **Interfaz Visual Accesible y Librería de Iconos**:
-  - Tema predeterminado **Claro de Alto Contraste** en el Dashboard Privado (`/interno/panel*`) con conmutador a **Modo Oscuro**, conservando el modo oscuro corporativo en la portada de Login (`/interno`).
+  - Tema predeterminado **Claro de Alto Contraste** en el Dashboard Privado (`/interno/*`) con conmutador a **Modo Oscuro**, conservando el modo oscuro corporativo en la portada de Login (`/interno`).
   - Iconografía unificada con `lucide-react`.
 
 ## 3. Lo que está Pendiente (Próximas Fases)

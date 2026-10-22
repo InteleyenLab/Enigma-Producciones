@@ -132,7 +132,7 @@ export function SiteHeader() {
             )}
             title={sessionOk ? "Panel privado de cotizaciones" : "Acceso administrativo /interno"}
           >
-            <Link href={sessionOk ? withInternalSession("/interno/panel") : "/interno"}>
+            <Link href={sessionOk ? withInternalSession("/interno/dashboard") : "/interno"}>
               {sessionOk ? (
                 <LockKeyhole className="mr-1 h-3.5 w-3.5" aria-hidden />
               ) : (
@@ -166,7 +166,7 @@ export function SiteHeader() {
                 ))}
                 {/* Acceso cotizador privado (login) — también en móvil */}
                 <Link
-                  href={sessionOk ? withInternalSession("/interno/panel") : "/interno"}
+                  href={sessionOk ? withInternalSession("/interno/dashboard") : "/interno"}
                   className="mt-3 flex items-center gap-2 rounded-md border border-gold/25 px-3 py-3 text-sm uppercase tracking-wide text-gold transition-colors hover:bg-gold/5"
                 >
                   {sessionOk ? (

@@ -385,7 +385,7 @@ export function CrmPipeline({
         <div className="flex items-center gap-2">
           <Link
             href={withInternalSession(
-              "/interno/panel?tab=clientes",
+              "/interno/dashboard?tab=clientes",
               sessionToken
             )}
             className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] hover:bg-[var(--card-hover)] transition"
@@ -395,7 +395,7 @@ export function CrmPipeline({
           </Link>
 
           <Link
-            href={withInternalSession("/interno/panel/nueva", sessionToken)}
+            href={withInternalSession("/interno/cotizaciones/nueva", sessionToken)}
             className="flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2 text-xs font-bold text-white shadow-xs transition"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -587,7 +587,7 @@ export function CrmPipeline({
                             {card.latestQuoteId ? (
                               <Link
                                 href={withInternalSession(
-                                  `/interno/panel/${card.latestQuoteId}`,
+                                  `/interno/cotizaciones/${card.latestQuoteId}`,
                                   sessionToken
                                 )}
                                 className="rounded-lg bg-blue-600/12 border border-blue-500/25 px-2.5 py-1.5 text-[10px] font-bold text-[var(--primary,#1d4ed8)] hover:bg-blue-600/20 transition"
@@ -597,7 +597,7 @@ export function CrmPipeline({
                             ) : (
                               <Link
                                 href={withInternalSession(
-                                  `/interno/panel/nueva?client=${encodeURIComponent(
+                                  `/interno/cotizaciones/nueva?client=${encodeURIComponent(
                                     card.clientName
                                   )}`,
                                   sessionToken
@@ -827,7 +827,7 @@ function ClientCrmDrawer({
                 {card.latestQuoteId && (
                   <Link
                     href={withInternalSession(
-                      `/interno/panel/${card.latestQuoteId}`,
+                      `/interno/cotizaciones/${card.latestQuoteId}`,
                       sessionToken
                     )}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] px-3 py-2 text-xs font-bold text-white hover:bg-[var(--primary-hover,#1e40af)] transition"

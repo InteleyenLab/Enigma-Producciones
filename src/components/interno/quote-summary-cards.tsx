@@ -108,7 +108,7 @@ export function QuoteSummaryCards({ quote, sessionToken }: QuoteSummaryCardsProp
 
           <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
             <Link
-              href={withInternalSession(`/interno/panel?tab=cotizaciones`, sessionToken)}
+              href={withInternalSession(`/interno/dashboard?tab=cotizaciones`, sessionToken)}
               className="text-[11px] text-[var(--primary,#2563eb)] hover:underline inline-flex items-center gap-1 font-medium"
             >
               <span>Ver historial de propuestas</span>

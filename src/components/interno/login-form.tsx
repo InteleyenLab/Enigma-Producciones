@@ -21,7 +21,7 @@ export function LoginForm() {
         .then((r) => r.json())
         .then((d) => {
           if (d?.authenticated) {
-            router.push(`/interno/panel?s=${encodeURIComponent(existing)}`);
+            router.push(`/interno/dashboard?s=${encodeURIComponent(existing)}`);
           }
         })
         .catch(() => {});
@@ -56,8 +56,8 @@ export function LoginForm() {
       }
 
       const target = d.token
-        ? `/interno/panel?s=${encodeURIComponent(d.token)}`
-        : "/interno/panel";
+        ? `/interno/dashboard?s=${encodeURIComponent(d.token)}`
+        : "/interno/dashboard";
       router.push(target);
       router.refresh();
     } catch {

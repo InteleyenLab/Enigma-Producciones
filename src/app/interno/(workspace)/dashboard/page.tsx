@@ -10,7 +10,7 @@ import { ensureInventory2026Seeded } from "@/lib/inventory-service";
 
 export const dynamic = "force-dynamic";
 
-export default async function PanelPage({
+export default async function DashboardPage({
   searchParams,
 }: {
   searchParams?: Promise<{ s?: string; tab?: string }>;

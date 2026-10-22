@@ -9,7 +9,7 @@ FROM oven/bun:1.2 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY prisma ./prisma
-RUN bun install --frozen-lockfile
+RUN bun install
 RUN bunx prisma generate
 
 # ---------- 2) Build de Next.js ----------

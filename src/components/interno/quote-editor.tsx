@@ -571,7 +571,7 @@ export function QuoteEditor({
       });
 
       if (isNew) {
-        router.replace(withInternalSession(`/interno/panel/${d.quote.id}`));
+        router.replace(withInternalSession(`/interno/cotizaciones/${d.quote.id}`));
       } else {
         router.refresh();
       }
@@ -591,15 +591,15 @@ export function QuoteEditor({
       {/* Barra superior con botón verde de guardar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href={withInternalSession("/interno/panel")}
+          href={withInternalSession("/interno/dashboard")}
           className="flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition hover:text-[var(--text-main)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al panel
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al dashboard
         </Link>
         <div className="flex items-center gap-2.5">
           {initial.id && (
             <a
-              href={withInternalSession(`/interno/panel/${initial.id}/pdf`)}
+              href={withInternalSession(`/interno/cotizaciones/${initial.id}/pdf`)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--text-main)] transition hover:bg-[var(--card-hover)]"

@@ -100,10 +100,10 @@ export function InternalSidebar() {
       items: [
         {
           label: "Dashboard",
-          href: "/interno/panel?tab=dashboard",
+          href: "/interno/dashboard?tab=dashboard",
           icon: LayoutDashboard,
           match: (p, s) =>
-            p === "/interno/panel" && (s.get("tab") === "dashboard" || !s.get("tab")),
+            p === "/interno/dashboard" && (s.get("tab") === "dashboard" || !s.get("tab")),
         },
       ],
     },
@@ -112,16 +112,11 @@ export function InternalSidebar() {
       items: [
         {
           label: "Cotizaciones",
-          href: "/interno/panel?tab=cotizaciones",
+          href: "/interno/dashboard?tab=cotizaciones",
           icon: FileText,
           match: (p, s) =>
-            (p === "/interno/panel" && s.get("tab") === "cotizaciones") ||
-            (p.startsWith("/interno/panel/") &&
-              p !== "/interno/panel/config" &&
-              p !== "/interno/panel/inventario" &&
-              p !== "/interno/panel/crm" &&
-              p !== "/interno/panel/notificaciones" &&
-              p !== "/interno/panel/nueva"),
+            (p === "/interno/dashboard" && s.get("tab") === "cotizaciones") ||
+            p.startsWith("/interno/cotizaciones"),
         },
       ],
     },
@@ -130,15 +125,15 @@ export function InternalSidebar() {
       items: [
         {
           label: "Clientes",
-          href: "/interno/panel?tab=clientes",
+          href: "/interno/dashboard?tab=clientes",
           icon: Users,
-          match: (p, s) => p === "/interno/panel" && s.get("tab") === "clientes",
+          match: (p, s) => p === "/interno/dashboard" && s.get("tab") === "clientes",
         },
         {
           label: "CRM Pipeline",
-          href: "/interno/panel/crm",
+          href: "/interno/crm",
           icon: Kanban,
-          match: (p) => p.startsWith("/interno/panel/crm"),
+          match: (p) => p.startsWith("/interno/crm"),
         },
       ],
     },
@@ -147,9 +142,9 @@ export function InternalSidebar() {
       items: [
         {
           label: "Inventario 2026",
-          href: "/interno/panel/inventario",
+          href: "/interno/inventario",
           icon: Boxes,
-          match: (p) => p.startsWith("/interno/panel/inventario"),
+          match: (p) => p.startsWith("/interno/inventario"),
         },
       ],
     },
@@ -158,17 +153,17 @@ export function InternalSidebar() {
       items: [
         {
           label: "Notificaciones",
-          href: "/interno/panel/notificaciones",
+          href: "/interno/notificaciones",
           icon: Bell,
-          match: (p) => p.startsWith("/interno/panel/notificaciones"),
+          match: (p) => p.startsWith("/interno/notificaciones"),
         },
         ...(profile.canAccessConfig
           ? [
               {
                 label: "Configuración & Roles",
-                href: "/interno/panel/config",
+                href: "/interno/configuracion",
                 icon: Settings,
-                match: (p: string) => p.startsWith("/interno/panel/config"),
+                match: (p: string) => p.startsWith("/interno/configuracion"),
               },
             ]
           : []),
@@ -221,7 +216,7 @@ export function InternalSidebar() {
         >
           {!collapsed && (
             <Link
-              href={withInternalSession("/interno/panel", token)}
+              href={withInternalSession("/interno/dashboard", token)}
               className="flex items-center gap-2.5 overflow-hidden"
             >
               <div className="min-w-0 flex-1">
@@ -264,7 +259,7 @@ export function InternalSidebar() {
         {/* Botón Principal + Nueva Cotización */}
         <div className="p-3">
           <Link
-            href={withInternalSession("/interno/panel/nueva", token)}
+            href={withInternalSession("/interno/cotizaciones/nueva", token)}
             onClick={() => setMobileOpen(false)}
             className={`flex items-center justify-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] font-semibold text-white transition-all hover:bg-[var(--primary-hover,#1e40af)] active:scale-[0.98] shadow-xs ${
               collapsed ? "h-11 w-11 mx-auto p-0" : "h-10 w-full px-4 text-xs tracking-wide"

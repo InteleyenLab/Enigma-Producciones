@@ -133,7 +133,7 @@ export function QuoteExecutiveHeader({
           {/* Breadcrumb unboxed estilo Wayland */}
           <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <Link
-              href={withInternalSession("/interno/panel?tab=cotizaciones", sessionToken)}
+              href={withInternalSession("/interno/dashboard?tab=cotizaciones", sessionToken)}
               className="inline-flex items-center gap-1 hover:text-[var(--text-main)] transition"
             >
               <ArrowLeft className="h-3 w-3" />
@@ -231,7 +231,7 @@ export function QuoteExecutiveHeader({
 
           {/* Botón Ver Hoja Oficio (Impresión) */}
           <Link
-            href={withInternalSession(`/interno/panel/${quote.id}/pdf`, sessionToken)}
+            href={withInternalSession(`/interno/cotizaciones/${quote.id}/pdf`, sessionToken)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--card-hover)] transition shadow-2xs"
@@ -243,7 +243,7 @@ export function QuoteExecutiveHeader({
 
           {/* Botón Descargar PDF */}
           <a
-            href={`/interno/panel/${quote.id}/download`}
+            href={`/interno/cotizaciones/${quote.id}/download`}
             download
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-bg)] border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--card-hover)] transition shadow-2xs"
             title="Descargar archivo PDF oficial"

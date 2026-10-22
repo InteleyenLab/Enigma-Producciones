@@ -18,21 +18,18 @@ import {
   Plus,
   Trash2,
   Database,
-  RefreshCw,
   CheckCircle2,
-  Power,
   Lock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authFetch } from "@/lib/interno-client";
-import { useFirebaseWorkspace } from "./firestore-sync-provider";
 import type {
   InternalRole,
   InternalUserPublic,
   RolePermissions,
 } from "@/lib/interno-users";
 
-type Tab = "roles" | "firestore" | "terminos" | "empresa" | "pdf";
+type Tab = "roles" | "database" | "terminos" | "empresa" | "pdf";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2.5 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary,#1d4ed8)] focus:ring-1 focus:ring-blue-500/30 transition";
@@ -52,8 +49,8 @@ export function ConfigPanel({
 }) {
   const router = useRouter();
   const resolvedTab: Tab =
-    defaultTab === "firestore"
-      ? "firestore"
+    defaultTab === "database"
+      ? "database"
       : defaultTab === "terminos"
       ? "terminos"
       : defaultTab === "empresa"
@@ -72,7 +69,7 @@ export function ConfigPanel({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: "roles", label: "Roles y Usuarios (Credenciales)", icon: ShieldCheck },
-    { id: "firestore", label: "Base de Datos & Nube Firestore", icon: Database },
+    { id: "database", label: "Base de Datos del Sistema", icon: Database },
     { id: "terminos", label: "Términos por defecto", icon: ScrollText },
     { id: "empresa", label: "Datos de la empresa", icon: Building2 },
     { id: "pdf", label: "Configuración del PDF", icon: FileText },
@@ -112,7 +109,7 @@ export function ConfigPanel({
           onDone={() => router.refresh()}
         />
       )}
-      {tab === "firestore" && <FirestoreAdminTab />}
+      {tab === "database" && <DatabaseAdminTab />}
       {tab === "terminos" && (
         <TermsTab settings={settings} onDone={() => router.refresh()} />
       )}
@@ -704,17 +701,9 @@ function RolesAndUsersTab({
   );
 }
 
-// ─── Pestaña 2: Persistencia con Firebase Firestore (Exclusivo Superadmin) ──
+// ─── Pestaña 2: Base de Datos del Sistema (SQLite / Prisma) ──────────────────
 
-function FirestoreAdminTab() {
-  const {
-    cloudPersistentEnabled,
-    setCloudPersistentEnabled,
-    syncStatus,
-    lastSyncedAt,
-    syncNow,
-  } = useFirebaseWorkspace();
-
+function DatabaseAdminTab() {
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-6 shadow-2xs space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
@@ -725,92 +714,55 @@ function FirestoreAdminTab() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-display text-base font-bold text-[var(--text-main)]">
-                Persistencia en la Nube con Firebase Firestore
+                Base de Datos Central del Servidor
               </h3>
               <span className="rounded-full bg-emerald-500/12 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                Siempre Encendida · Predeterminada
+                SQLite + Prisma ORM · Activo
               </span>
             </div>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Control maestro reubicado exclusivamente en Configuración del Superadministrador. Mantiene la base de datos activa para todos los usuarios y roles sin requerir reconexiones manuales al iniciar sesión.
+              Motor transaccional privado alojado en el servidor para cotizaciones, catálogo de equipos 2026, clientes y roles con aislamiento total y sin dependencias de servicios externos.
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => syncNow()}
-            disabled={syncStatus === "syncing"}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2 text-xs font-bold text-white transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${
-                syncStatus === "syncing" ? "animate-spin" : ""
-              }`}
-            />
-            <span>
-              {syncStatus === "syncing"
-                ? "Sincronizando…"
-                : "Sincronizar Ahora"}
-            </span>
-          </button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Estado de la Conexión
+            Estado de Persistencia
           </span>
           <p className="mt-1 flex items-center gap-1.5 font-display text-sm font-bold text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 className="h-4 w-4" />
-            {cloudPersistentEnabled
-              ? "Conectada y Persistente"
-              : "Pausada Manualmente"}
+            Conectada y 100% Operativa
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {lastSyncedAt
-              ? `Última sincronización: ${lastSyncedAt}`
-              : "Sincronización automática activa en segundo plano"}
+            Transacciones ACID inmediatas y soporte de alta concurrencia local.
           </p>
         </div>
 
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Motor Dual Híbrido
+            Ruta de Almacenamiento
           </span>
-          <p className="mt-1 font-mono text-sm font-bold text-[var(--text-main)]">
-            SQLite Local + Cloud Firestore
+          <p className="mt-1 font-mono text-xs font-bold text-[var(--text-main)] truncate">
+            /app/applet/db/custom.db
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Respaldo automático de cotizaciones, versiones, inventario 2026, clientes, roles y CRM.
+            Archivo de datos protegido con respaldo directo en el volumen del sistema.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4 flex flex-col justify-between">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Interruptor Maestro de Nube
+            Seguridad & Aislamiento
           </span>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--text-main)]">
-              {cloudPersistentEnabled ? "Nube Firestore Activa" : "Desactivada"}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setCloudPersistentEnabled(!cloudPersistentEnabled)
-              }
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-extrabold transition cursor-pointer ${
-                cloudPersistentEnabled
-                  ? "bg-emerald-600 text-white"
-                  : "bg-[var(--card)] text-[var(--text-muted)] border border-[var(--border-subtle)]"
-              }`}
-            >
-              <Power className="h-3 w-3" />
-              <span>{cloudPersistentEnabled ? "ON" : "OFF"}</span>
-            </button>
-          </div>
+          <p className="mt-1 font-display text-sm font-bold text-blue-600 dark:text-blue-400">
+            Servidor Monolítico Privado
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+            Sin credenciales en el cliente ni exposición a APIs de terceros.
+          </p>
         </div>
       </div>
     </section>

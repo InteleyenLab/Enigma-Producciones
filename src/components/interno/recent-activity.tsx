@@ -606,7 +606,7 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                   {expirationAlerts.slice(0, 5).map((alert) => (
                     <Link
                       key={alert.id}
-                      href={withInternalSession(`/interno/panel/${alert.id}`, token || sessionToken)}
+                      href={withInternalSession(`/interno/cotizaciones/${alert.id}`, token || sessionToken)}
                       className={`group flex items-center justify-between gap-3 rounded-xl border p-2.5 transition-all hover:scale-[1.01] ${
                         alert.isExpired
                           ? "border-red-500/30 bg-red-500/5 hover:border-red-500/60"

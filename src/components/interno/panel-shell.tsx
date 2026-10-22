@@ -41,7 +41,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // NUNCA envolver la hoja de impresión del PDF (/interno/panel/[id]/pdf)
+  // NUNCA envolver la hoja de impresión del PDF (/interno/cotizaciones/[id]/pdf)
   // para conservar exactamente el tamaño Oficio (216x356mm) y estilos de impresión
   if (pathname?.includes("/pdf")) {
     return <>{children}</>;
