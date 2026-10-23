@@ -160,7 +160,7 @@ export function InternalSidebar() {
         ...(profile.canAccessConfig
           ? [
               {
-                label: "Configuración & Roles",
+                label: "Configuración",
                 href: "/interno/configuracion",
                 icon: Settings,
                 match: (p: string) => p.startsWith("/interno/configuracion"),
