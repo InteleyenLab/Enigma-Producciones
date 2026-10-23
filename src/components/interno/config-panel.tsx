@@ -29,7 +29,7 @@ import type {
   RolePermissions,
 } from "@/lib/interno-users";
 
-type Tab = "roles" | "database" | "terminos" | "empresa" | "pdf";
+type Tab = "roles" | "terminos" | "empresa" | "pdf";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2.5 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary,#1d4ed8)] focus:ring-1 focus:ring-blue-500/30 transition";
@@ -49,9 +49,7 @@ export function ConfigPanel({
 }) {
   const router = useRouter();
   const resolvedTab: Tab =
-    defaultTab === "database"
-      ? "database"
-      : defaultTab === "terminos"
+    defaultTab === "terminos"
       ? "terminos"
       : defaultTab === "empresa"
       ? "empresa"
@@ -68,8 +66,7 @@ export function ConfigPanel({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: "roles", label: "Roles y Usuarios (Credenciales)", icon: ShieldCheck },
-    { id: "database", label: "Base de Datos del Sistema", icon: Database },
+    { id: "roles", label: "Roles y Usuarios", icon: ShieldCheck },
     { id: "terminos", label: "Términos por defecto", icon: ScrollText },
     { id: "empresa", label: "Datos de la empresa", icon: Building2 },
     { id: "pdf", label: "Configuración del PDF", icon: FileText },
@@ -109,7 +106,6 @@ export function ConfigPanel({
           onDone={() => router.refresh()}
         />
       )}
-      {tab === "database" && <DatabaseAdminTab />}
       {tab === "terminos" && (
         <TermsTab settings={settings} onDone={() => router.refresh()} />
       )}
@@ -701,75 +697,7 @@ function RolesAndUsersTab({
   );
 }
 
-// ─── Pestaña 2: Base de Datos del Sistema (SQLite / Prisma) ──────────────────
-
-function DatabaseAdminTab() {
-  return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-6 shadow-2xs space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/12 text-[var(--primary,#1d4ed8)] border border-blue-500/30 shrink-0">
-            <Database className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-display text-base font-bold text-[var(--text-main)]">
-                Base de Datos Central del Servidor
-              </h3>
-              <span className="rounded-full bg-emerald-500/12 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                SQLite + Prisma ORM · Activo
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Motor transaccional privado alojado en el servidor para cotizaciones, catálogo de equipos 2026, clientes y roles con aislamiento total y sin dependencias de servicios externos.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Estado de Persistencia
-          </span>
-          <p className="mt-1 flex items-center gap-1.5 font-display text-sm font-bold text-emerald-700 dark:text-emerald-400">
-            <CheckCircle2 className="h-4 w-4" />
-            Conectada y 100% Operativa
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Transacciones ACID inmediatas y soporte de alta concurrencia local.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Ruta de Almacenamiento
-          </span>
-          <p className="mt-1 font-mono text-xs font-bold text-[var(--text-main)] truncate">
-            /app/applet/db/custom.db
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Archivo de datos protegido con respaldo directo en el volumen del sistema.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            Seguridad & Aislamiento
-          </span>
-          <p className="mt-1 font-display text-sm font-bold text-blue-600 dark:text-blue-400">
-            Servidor Monolítico Privado
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Sin credenciales en el cliente ni exposición a APIs de terceros.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Pestaña 3: Términos por Defecto ─────────────────────────────────────────
+// ─── Pestaña 2: Términos por Defecto ─────────────────────────────────────────
 
 function TermsTab({
   settings,

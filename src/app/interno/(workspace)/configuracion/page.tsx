@@ -43,9 +43,13 @@ export default async function ConfiguracionPage({
           <span className="rounded-full bg-emerald-500/12 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
             Exclusivo Superadministrador
           </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            MySQL Conectado
+          </span>
         </div>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Gestión de roles y credenciales de acceso, base de datos local del servidor, términos legales y parámetros del PDF.
+          Gestión de roles y credenciales de acceso, términos legales comerciales y parámetros fiscales del PDF.
         </p>
       </div>
 
