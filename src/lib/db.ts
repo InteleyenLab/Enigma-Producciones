@@ -3,16 +3,26 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 function getDatabaseUrl(): string {
-  // 1. Si DATABASE_URL ya tiene una ruta absoluta válida
-  if (process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('file:')) {
-    const rawPath = process.env.DATABASE_URL.replace(/^file:/, '');
-    const absPath = path.isAbsolute(rawPath) ? rawPath : path.resolve(process.cwd(), rawPath);
-    if (fs.existsSync(absPath)) {
-      return `file:${absPath}`;
+  if (process.env.DATABASE_URL) {
+    const url = process.env.DATABASE_URL.trim();
+    if (
+      url.startsWith('mysql:') ||
+      url.startsWith('mysql2:') ||
+      url.startsWith('postgresql:') ||
+      url.startsWith('postgres:')
+    ) {
+      return url;
+    }
+    if (url.startsWith('file:')) {
+      const rawPath = url.replace(/^file:/, '');
+      const absPath = path.isAbsolute(rawPath) ? rawPath : path.resolve(process.cwd(), rawPath);
+      if (fs.existsSync(absPath)) {
+        return `file:${absPath}`;
+      }
     }
   }
 
-  // 2. Rutas canónicas en orden de prioridad
+  // 2. Rutas canónicas en orden de prioridad para entornos locales SQLite
   const candidates = [
     path.resolve(process.cwd(), 'db/custom.db'),
     '/app/applet/db/custom.db',
