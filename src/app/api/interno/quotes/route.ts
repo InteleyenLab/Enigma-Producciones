@@ -9,7 +9,7 @@ import { QUOTE_NUMBER_START, expiryFromDays, bogotaNowLong, type QuoteItem } fro
 import { formatClientName, generateClientCode } from "@/lib/client-utils";
 import { sanitizeQuoteDescription } from "@/lib/inventory-service";
 import { recordNewQuoteVersion } from "@/lib/quote-versions";
-import { recordQuoteAuthor } from "@/lib/crm-service";
+import { recordQuoteAuthor } from "@/lib/quote-authors";
 
 const VALID_STATUSES = new Set(["borrador", "enviada", "aprobada", "rechazada"]);
 

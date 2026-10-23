@@ -5,7 +5,7 @@ import { RecentActivity } from "@/components/interno/recent-activity";
 import { ClientsTable, type ClientEntry } from "@/components/interno/clients-table";
 import type { QuoteRow } from "@/components/interno/quote-row";
 import { loadSettings } from "@/lib/interno-settings";
-import { loadQuoteAuthorsMap } from "@/lib/crm-service";
+import { loadQuoteAuthorsMap } from "@/lib/quote-authors";
 import { ensureInventory2026Seeded } from "@/lib/inventory-service";
 
 export const dynamic = "force-dynamic";

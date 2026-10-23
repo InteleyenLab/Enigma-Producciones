@@ -21,6 +21,8 @@ import {
   X,
   FileCheck2,
   Sparkles,
+  Edit2,
+  Check,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authFetch } from "@/lib/interno-client";
@@ -137,7 +139,8 @@ function RolesAndUsersTab({
   const [busy, setBusy] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-  // Estados del usuario a crear / configurar
+  // Estados del usuario a crear / configurar / editar
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -179,6 +182,7 @@ function RolesAndUsersTab({
   }
 
   function openCreateModal() {
+    setEditingUserId(null);
     setDisplayName("");
     setUsername("");
     setPassword("");
@@ -190,16 +194,49 @@ function RolesAndUsersTab({
     setShowModal(true);
   }
 
+  function openEditModal(u: InternalUserPublic) {
+    setEditingUserId(u.id);
+    setDisplayName(u.displayName || "");
+    setUsername(u.username || "");
+    setPassword(u.passwordPlainHint || "");
+    setEmail(u.email || "");
+    setSelectedRoleId(u.roleId || "SUPERADMIN");
+    const roleObj = roles.find((r) => r.id === u.roleId);
+    if (roleObj) {
+      setPerms({
+        canCreateQuotes: roleObj.permissions.canCreateQuotes !== false,
+        canViewAllQuotes: Boolean(roleObj.permissions.canViewAllQuotes),
+        canManageCrm: roleObj.permissions.canManageCrm !== false,
+        canViewStock: Boolean(roleObj.permissions.canViewStock),
+        canEditInventory: Boolean(roleObj.permissions.canEditInventory),
+        canDeleteQuotes: Boolean(roleObj.permissions.canDeleteQuotes),
+        canAccessConfig: Boolean(roleObj.permissions.canAccessConfig),
+        canManageUsersAndRoles: Boolean(roleObj.permissions.canManageUsersAndRoles),
+        canManageDatabase: Boolean(roleObj.permissions.canManageDatabase),
+      });
+    }
+    setShowModal(true);
+  }
+
   async function handleSaveUserWithRole(e: React.FormEvent) {
     e.preventDefault();
     const u = username.trim().toLowerCase();
     const p = password.trim();
     const name = displayName.trim();
 
-    if (!u || !p || !name) {
+    if (!u || !name) {
       toast({
         title: "Campos requeridos",
-        description: "Completa el nombre completo, usuario y contraseña.",
+        description: "Completa el nombre completo y el usuario de acceso.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!editingUserId && !p) {
+      toast({
+        title: "Contraseña requerida",
+        description: "Asigna una contraseña para el nuevo usuario.",
         variant: "destructive",
       });
       return;
@@ -215,8 +252,9 @@ function RolesAndUsersTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "create_user",
+          id: editingUserId || undefined,
           username: u,
-          password: p,
+          password: p || undefined,
           displayName: name,
           email: email.trim(),
           roleId: selectedRoleId,
@@ -231,21 +269,23 @@ function RolesAndUsersTab({
       });
 
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Error al registrar usuario y permisos");
+      if (!r.ok) throw new Error(d.error || "Error al guardar usuario y credenciales");
 
       setUsers(d.users || []);
       if (d.roles) setRoles(d.roles);
 
       toast({
-        title: "Usuario y credenciales guardados",
-        description: `Se ha habilitado la cuenta de @${u} con su cargo y matriz de permisos configurada.`,
+        title: editingUserId ? "Usuario y credenciales actualizados" : "Usuario y credenciales guardados",
+        description: editingUserId
+          ? `Se han actualizado las credenciales y el perfil de @${u}.`
+          : `Se ha habilitado la cuenta de @${u} con su cargo y matriz de permisos configurada.`,
       });
 
       setShowModal(false);
       onDone();
     } catch (err: any) {
       toast({
-        title: "No se pudo registrar el usuario",
+        title: "No se pudo guardar el usuario",
         description: err?.message || "Verifica los datos e intenta nuevamente.",
         variant: "destructive",
       });
@@ -380,12 +420,34 @@ function RolesAndUsersTab({
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
                   {isMaster ? (
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/12 border border-emerald-500/30 px-3 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                      <Lock className="h-3.5 w-3.5" />
-                      Superadministrador Principal
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(u)}
+                        disabled={busy}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-2.5 py-1 text-xs font-semibold text-[var(--text-main)] transition cursor-pointer"
+                        title="Editar credenciales y nombre del Superadministrador"
+                      >
+                        <Edit2 className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
+                        <span>Editar</span>
+                      </button>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/12 border border-emerald-500/30 px-3 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                        <Lock className="h-3.5 w-3.5" />
+                        Superadministrador
+                      </span>
+                    </div>
                   ) : (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(u)}
+                        disabled={busy}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-2.5 py-1 text-xs font-semibold text-[var(--text-main)] transition cursor-pointer"
+                        title="Editar usuario y credenciales"
+                      >
+                        <Edit2 className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
+                        <span>Editar</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleToggleUser(u)}
@@ -428,10 +490,12 @@ function RolesAndUsersTab({
                 </div>
                 <div>
                   <h3 className="font-display text-base font-bold text-[var(--text-main)]">
-                    Crear Nuevo Usuario y Asignar Permisos
+                    {editingUserId ? "Editar Usuario y Credenciales" : "Crear Nuevo Usuario y Asignar Permisos"}
                   </h3>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Define las credenciales de inicio de sesión, su cargo y ajusta los permisos específicos.
+                    {editingUserId
+                      ? "Modifica el nombre, usuario, contraseña, cargo o permisos de esta cuenta."
+                      : "Define las credenciales de inicio de sesión, su cargo y ajusta los permisos específicos."}
                   </p>
                 </div>
               </div>
@@ -474,14 +538,16 @@ function RolesAndUsersTab({
                 </div>
 
                 <div>
-                  <label className={labelCls}>Contraseña de Acceso *</label>
+                  <label className={labelCls}>
+                    {editingUserId ? "Nueva Contraseña (dejar en blanco para mantener)" : "Contraseña de Acceso *"}
+                  </label>
                   <input
                     type="text"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 4 caracteres"
+                    placeholder={editingUserId ? "Dejar en blanco para no cambiarla" : "Mínimo 4 caracteres"}
                     className={inputCls}
-                    required
+                    required={!editingUserId}
                   />
                 </div>
 

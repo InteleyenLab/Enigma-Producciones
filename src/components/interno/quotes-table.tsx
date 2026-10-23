@@ -25,7 +25,7 @@ import {
 } from "@/lib/quote";
 import { authFetch, withInternalSession } from "@/lib/interno-client";
 import { formatClientName } from "@/lib/client-utils";
-import type { QuoteAuthorRecord } from "@/lib/crm-service";
+import type { QuoteAuthorRecord } from "@/lib/quote-authors";
 import {
   DEFAULT_CHRONO_FILTER,
   MONTHS_ES,

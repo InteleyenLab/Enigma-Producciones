@@ -119,19 +119,13 @@ export function InternalSidebar() {
       ],
     },
     {
-      title: "Clientes & CRM",
+      title: "Clientes",
       items: [
         {
           label: "Clientes",
           href: "/interno/dashboard?tab=clientes",
           icon: Users,
           match: (p, s) => p === "/interno/dashboard" && s.get("tab") === "clientes",
-        },
-        {
-          label: "CRM Pipeline",
-          href: "/interno/crm",
-          icon: Kanban,
-          match: (p) => p.startsWith("/interno/crm"),
         },
       ],
     },

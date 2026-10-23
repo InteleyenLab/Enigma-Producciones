@@ -318,14 +318,6 @@ export function ClientsTable({
               <Plus className="h-4 w-4" />
               <span>Nuevo Cliente</span>
             </button>
-
-            <Link
-              href={withInternalSession("/interno/crm", sessionToken)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-main)] transition"
-            >
-              <Kanban className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
-              <span>Pipeline CRM</span>
-            </Link>
           </div>
         </div>
 

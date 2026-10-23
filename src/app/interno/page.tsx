@@ -51,7 +51,7 @@ export default async function InternoLoginPage() {
           </p>
           <div className="gold-line mx-auto my-3 w-28" />
           <p className="text-xs leading-relaxed text-[#a89c82]">
-            Ingresa tus credenciales privadas para acceder al sistema de cotizaciones, inventario 2026 y CRM.
+            Ingresa tus credenciales privadas para acceder al sistema de cotizaciones, clientes e inventario 2026.
           </p>
         </div>
 

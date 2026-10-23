@@ -13,7 +13,6 @@ import {
 import { withInternalSession } from "@/lib/interno-client";
 import { quoteNumberLabel } from "@/lib/quote";
 import { formatClientName } from "@/lib/client-utils";
-import type { CrmReminder } from "@/lib/crm-service";
 
 interface NotificationItem {
   id: string;
@@ -28,7 +27,6 @@ interface NotificationItem {
 export function NotificationsView({
   quotes,
   clients,
-  crmReminders = [],
   activeInventoryCount = 0,
   sessionToken,
 }: {
@@ -45,7 +43,6 @@ export function NotificationsView({
     code: string;
     name: string;
   }>;
-  crmReminders?: CrmReminder[];
   activeInventoryCount?: number;
   sessionToken?: string;
 }) {
@@ -57,21 +54,6 @@ export function NotificationsView({
   const notifications: NotificationItem[] = useMemo(() => {
     const list: NotificationItem[] = [];
     const now = new Date();
-
-    // 1. Recordatorios comerciales agendados en el CRM
-    for (const rem of crmReminders) {
-      list.push({
-        id: `crm-rem-${rem.id}`,
-        type: "urgente",
-        title: `Recordatorio CRM · ${formatClientName(rem.clientName)}: ${rem.title}`,
-        description: `Seguimiento comercial programado para el ${rem.dueDateIso}${
-          rem.dueTime ? ` a las ${rem.dueTime}` : ""
-        }.`,
-        date: `${rem.dueDateIso} ${rem.dueTime || ""}`.trim(),
-        href: "/interno/crm",
-        actionText: "Abrir Pipeline CRM",
-      });
-    }
 
     // 2. Cotizaciones próximas a vencer (urgentes)
     quotes.forEach((q) => {
@@ -145,7 +127,7 @@ export function NotificationsView({
     }
 
     return list;
-  }, [quotes, clients, crmReminders, activeInventoryCount]);
+  }, [quotes, clients, activeInventoryCount]);
 
   const filtered = useMemo(() => {
     if (filter === "todas") return notifications;
@@ -173,7 +155,7 @@ export function NotificationsView({
           {(
             [
               { id: "todas", label: "Todas" },
-              { id: "urgente", label: "Recordatorios CRM & Urgentes" },
+              { id: "urgente", label: "Urgentes / Por Vencer" },
               { id: "cotizaciones", label: "Cotizaciones" },
               { id: "sistema", label: "Sistema e Inventario 2026" },
             ] as const
@@ -230,9 +212,7 @@ export function NotificationsView({
                         : "bg-blue-500/12 text-[var(--primary,#1d4ed8)] border border-blue-500/30"
                     }`}
                   >
-                    {item.id.startsWith("crm-rem-") ? (
-                      <CalendarClock className="h-5 w-5" />
-                    ) : item.type === "urgente" ? (
+                    {item.type === "urgente" ? (
                       <Clock className="h-5 w-5" />
                     ) : item.type === "aprobada" ? (
                       <CheckCircle2 className="h-5 w-5" />
