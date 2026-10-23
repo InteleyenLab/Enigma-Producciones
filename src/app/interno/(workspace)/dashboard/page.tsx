@@ -54,15 +54,13 @@ export default async function DashboardPage({
               : "Gestión Corporativa de Clientes & Cuentas"}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            {activeTab === "clientes"
-              ? "Directorio centralizado de clientes, historial de propuestas técnicas y control de relaciones comerciales."
-              : quotes.length === 0
+            {activeTab === "dashboard"
               ? "Gestiona las propuestas de servicio, clientes y métricas de la empresa."
+              : activeTab === "clientes"
+              ? "Directorio centralizado de clientes, historial de propuestas técnicas y control de relaciones comerciales."
               : `${quotes.length} ${
                   quotes.length === 1 ? "cotización" : "cotizaciones"
-                } y ${clients.length} ${
-                  clients.length === 1 ? "cliente" : "clientes"
-                } registrados en el sistema.`}
+                } registradas en el sistema.`}
           </p>
         </div>
       </div>
@@ -72,6 +70,7 @@ export default async function DashboardPage({
         <div className="space-y-6">
           <RecentActivity
             quotes={quotes}
+            clients={clients}
             authorsMap={authorsMap}
             ivaRate={settings.ivaRate}
             sessionToken={sp?.s}

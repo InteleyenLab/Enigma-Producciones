@@ -307,51 +307,6 @@ export function InternalSidebar() {
             </div>
           ))}
         </div>
-
-        {/* Perfil de Usuario y Rol Activo (Sin botón de Firestore en la barra lateral) */}
-        <div className="border-t border-[var(--border-subtle)] p-3">
-          {!collapsed ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--sidebar-active)]/60 p-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-lg bg-[var(--primary,#1d4ed8)] text-white font-bold flex items-center justify-center text-xs shrink-0">
-                  {initials || "CP"}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[var(--text-main)] truncate leading-tight">
-                    {profile.displayName}
-                  </p>
-                  <p className="flex items-center gap-1 text-[10px] font-semibold text-[var(--text-muted)] truncate mt-0.5">
-                    <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="truncate">{profile.roleName}</span>
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <InternoThemeToggle />
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-red-600 hover:bg-red-500/10 transition cursor-pointer"
-                  title="Cerrar sesión"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <InternoThemeToggle />
-              <button
-                type="button"
-                onClick={logout}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-red-600 hover:bg-red-500/10 transition cursor-pointer"
-                title="Cerrar sesión"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
       </aside>
     </>
   );

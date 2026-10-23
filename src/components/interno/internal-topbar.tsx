@@ -54,9 +54,9 @@ export function InternalTopbar() {
   const [profile, setProfile] = useState<SessionProfile>({
     username: "enigma",
     displayName: "Carlos Puello",
-    email: "Superadministrador",
+    email: "Gerencia General",
     roleId: "SUPERADMIN",
-    roleName: "Superadministrador",
+    roleName: "Gerencia General",
     canAccessConfig: true,
   });
 
@@ -77,56 +77,97 @@ export function InternalTopbar() {
       .then((r) => r.json())
       .then((d) => {
         if (d?.authenticated && d?.user) {
+          const rawRole = d.role?.name || d.user.role || "Gerencia General";
+          const cleanRole = rawRole.replace(/superadministrador/i, "").trim();
           setProfile({
             username: d.user.username || "enigma",
             displayName: d.user.displayName || "Carlos Puello",
-            email: d.user.email || d.role?.name || "Superadministrador",
+            email: d.user.email || "Gerencia General",
             roleId: d.role?.id || "SUPERADMIN",
-            roleName: d.role?.name || "Superadministrador",
+            roleName: cleanRole || "Gerencia General",
             canAccessConfig: d.role?.permissions?.canAccessConfig ?? true,
           });
         }
       })
       .catch(() => {});
 
-    // Cargar alertas de cotizaciones pendientes/aprobadas para la campana
+    // Cargar alertas y seguimiento inteligente de cotizaciones para la campana
     authFetch("/api/interno/quotes")
       .then((r) => r.json())
       .then((data) => {
         const quotes: Array<any> = Array.isArray(data?.quotes) ? data.quotes : [];
         const now = new Date();
         const list: NotificationAlert[] = [];
+        let approvedCount = 0;
+        let pendingCount = 0;
 
         for (const q of quotes) {
+          const created = new Date(q.createdAt || q.updatedAt);
+          const ageDays = Math.floor((now.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
+
           if (q.status === "enviada" || q.status === "borrador") {
+            pendingCount++;
             if (q.dueDate) {
               const due = new Date(q.dueDate);
               const diffDays = Math.ceil(
                 (due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
               );
-              if (diffDays <= 7 && diffDays >= 0) {
+              if (diffDays < 0) {
+                list.push({
+                  id: `expired-${q.id}`,
+                  type: "urgente",
+                  title: `Cotización ${quoteNumberLabel(q.number)} Vencida`,
+                  description: `${formatClientName(q.clientName)} · Venció hace ${Math.abs(diffDays)} día(s). Requiere reactivación.`,
+                  href: `/interno/cotizaciones/${q.id}`,
+                  date: "Vencida",
+                });
+              } else if (diffDays <= 5) {
                 list.push({
                   id: `due-${q.id}`,
                   type: "urgente",
-                  title: `Cotización ${quoteNumberLabel(q.number)} por vencer`,
-                  description: `${formatClientName(q.clientName)} · vence en ${diffDays} días`,
+                  title: `Próxima a vencer · ${quoteNumberLabel(q.number)}`,
+                  description: `${formatClientName(q.clientName)} · vence en ${diffDays === 0 ? "hoy" : `${diffDays} día(s)`}`,
                   href: `/interno/cotizaciones/${q.id}`,
-                  date: "Vence pronto",
+                  date: diffDays === 0 ? "Vence hoy" : `${diffDays}d`,
                 });
               }
+            } else if (ageDays >= 5 && q.status === "enviada") {
+              list.push({
+                id: `followup-${q.id}`,
+                type: "urgente",
+                title: `Seguimiento pendiente · ${quoteNumberLabel(q.number)}`,
+                description: `${formatClientName(q.clientName)} · enviada hace ${ageDays} días sin confirmar.`,
+                href: `/interno/cotizaciones/${q.id}`,
+                date: `${ageDays}d`,
+              });
             }
           } else if (q.status === "aprobada") {
-            list.push({
-              id: `appr-${q.id}`,
-              type: "aprobada",
-              title: `Evento Aprobado · ${formatClientName(q.clientName)}`,
-              description: `Cotización ${quoteNumberLabel(q.number)} confirmada para producción.`,
-              href: `/interno/cotizaciones/${q.id}`,
-              date: "Confirmado",
-            });
+            approvedCount++;
+            if (ageDays <= 30) {
+              list.push({
+                id: `appr-${q.id}`,
+                type: "aprobada",
+                title: `Evento Confirmado · ${formatClientName(q.clientName)}`,
+                description: `Cotización ${quoteNumberLabel(q.number)} lista para producción técnica.`,
+                href: `/interno/cotizaciones/${q.id}`,
+                date: "Confirmado",
+              });
+            }
           }
         }
-        setAlerts(list.slice(0, 8));
+
+        if (approvedCount > 0) {
+          list.unshift({
+            id: "goal-milestone",
+            type: "aprobada",
+            title: `Objetivo Activo: ${approvedCount} Eventos Ganados`,
+            description: `${pendingCount} cotizaciones en seguimiento y negociación en curso.`,
+            href: "/interno/dashboard?tab=cotizaciones",
+            date: "Meta",
+          });
+        }
+
+        setAlerts(list.slice(0, 10));
       })
       .catch(() => {});
   }, []);
@@ -184,17 +225,17 @@ export function InternalTopbar() {
   return (
     <>
       <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-bg)]/80 px-4 backdrop-blur-md transition-colors sm:px-6 lg:px-8">
-        {/* Buscador Superior Estilo Shopeers (con atajo ⌘K) */}
+        {/* Buscador Superior con Lupa Universal y atajo estándar */}
         <div className="flex items-center flex-1 max-w-md">
           <button
             type="button"
             onClick={() => setSearchModalOpen(true)}
             className="flex items-center gap-2.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2 text-xs text-[var(--text-muted)] hover:border-[var(--primary,#1d4ed8)] hover:text-[var(--text-main)] transition shadow-2xs cursor-pointer"
           >
-            <Search className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+            <Search className="h-4 w-4 text-[var(--primary,#1d4ed8)] shrink-0" />
             <span className="truncate">Buscar cotizaciones, clientes, equipos...</span>
-            <kbd className="ml-auto hidden sm:inline-flex items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
-              ⌘K
+            <kbd className="ml-auto hidden sm:inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+              Ctrl + K
             </kbd>
           </button>
         </div>
@@ -327,11 +368,8 @@ export function InternalTopbar() {
                   <p className="font-bold text-xs text-[var(--text-main)]">
                     {profile.displayName}
                   </p>
-                  <p className="font-mono text-[11px] text-[var(--primary,#1d4ed8)]">
-                    @{profile.username}
-                  </p>
-                  <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold text-[var(--text-muted)]">
-                    <ShieldCheck className="h-3 w-3 text-emerald-500" />
+                  <div className="flex items-center gap-1.5 mt-1 text-[11px] font-semibold text-[var(--primary,#1d4ed8)]">
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                     <span>{profile.roleName}</span>
                   </div>
                 </div>
@@ -353,7 +391,7 @@ export function InternalTopbar() {
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--text-main)] hover:bg-[var(--surface-bg)] transition"
                   >
                     <Settings className="h-4 w-4 text-[var(--text-muted)]" />
-                    <span>Configuración Global</span>
+                    <span>Configuración</span>
                   </Link>
                 )}
 
