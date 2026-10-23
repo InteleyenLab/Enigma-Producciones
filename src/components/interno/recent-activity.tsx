@@ -579,52 +579,6 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
           </div>
         </div>
 
-              <div className="h-48 w-full mt-2">
-                {mounted ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={statusPieData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={45}
-                        outerRadius={75}
-                        paddingAngle={3}
-                      >
-                        {statusPieData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: isLight ? "#ffffff" : "#111827",
-                          borderColor: isLight ? "#cbd5e1" : "#1e293b",
-                          borderRadius: "0.75rem",
-                          fontSize: "12px",
-                          color: isLight ? "#0f172a" : "#f8fafc",
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full w-full animate-pulse rounded-lg bg-[var(--card-hover)]" />
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-[var(--border-subtle)]">
-              {statusPieData.map((item) => (
-                <div key={item.name} className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                  <span className="text-[var(--text-muted)] truncate">{item.name}:</span>
-                  <strong className="text-[var(--text-main)] ml-auto font-mono">{item.value}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
 
         {/* ─── Fila Inferior: Equipos más cotizados & Recordatorio de Vencimientos ─── */}
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
