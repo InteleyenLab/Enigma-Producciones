@@ -26,7 +26,6 @@ import {
 } from "@/lib/quote";
 import type { EquipmentStatus } from "@/lib/inventory-2026-data";
 import { authFetch } from "@/lib/interno-client";
-import { GoogleSheetsSyncTab } from "./google-sheets-sync-tab";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 transition";
@@ -38,72 +37,30 @@ export function InventoryModule({
   initialCategories,
   canEdit = true,
   canViewStock = true,
-  settings,
-  defaultTab = "catalogo",
 }: {
   inventory: InventoryEntry[];
   initialCategories: { key: string; label: string }[];
   canEdit?: boolean;
   canViewStock?: boolean;
-  settings: Record<string, string>;
-  defaultTab?: "catalogo" | "sheets";
+  settings?: Record<string, string>;
+  defaultTab?: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"catalogo" | "sheets">(defaultTab);
   const [items, setItems] = useState<InventoryEntry[]>(initialInventory);
   const [categories, setCategories] =
     useState<{ key: string; label: string }[]>(initialCategories);
 
-  const TABS = [
-    {
-      id: "catalogo" as const,
-      label: "Catálogo Maestro 2026",
-      count: items.length,
-      icon: Package,
-    },
-    {
-      id: "sheets" as const,
-      label: "Sincronización Google Sheets",
-      count: null,
-      icon: FileSpreadsheet,
-    },
-  ];
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const isActive = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer ${
-                  isActive
-                    ? "bg-[var(--primary,#1d4ed8)] text-white shadow-xs"
-                    : "bg-[var(--card)] text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-main)]"
-                }`}
-              >
-                <Icon className="h-4 w-4" strokeWidth={2} />
-                <span>{t.label}</span>
-                {t.count !== null && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-[var(--surface-bg)] text-[var(--text-main)] border border-[var(--border-subtle)]"
-                    }`}
-                  >
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] text-white px-4 py-2.5 text-xs font-bold shadow-xs">
+            <Package className="h-4 w-4" strokeWidth={2} />
+            <span>Catálogo Maestro 2026</span>
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold text-white">
+              {items.length}
+            </span>
+          </div>
         </div>
 
         {/* Nota de Aislamiento de Datos Inventario vs Cotizador */}
@@ -117,26 +74,15 @@ export function InventoryModule({
         </div>
       </div>
 
-      {tab === "catalogo" && (
-        <InventoryCatalogTab
-          items={items}
-          setItems={setItems}
-          categories={categories}
-          setCategories={setCategories}
-          canEdit={canEdit}
-          canViewStock={canViewStock}
-          onRefreshServer={() => router.refresh()}
-        />
-      )}
-
-      {tab === "sheets" && (
-        <GoogleSheetsSyncTab
-          settings={settings}
-          onDone={() => {
-            router.refresh();
-          }}
-        />
-      )}
+      <InventoryCatalogTab
+        items={items}
+        setItems={setItems}
+        categories={categories}
+        setCategories={setCategories}
+        canEdit={canEdit}
+        canViewStock={canViewStock}
+        onRefreshServer={() => router.refresh()}
+      />
     </div>
   );
 }

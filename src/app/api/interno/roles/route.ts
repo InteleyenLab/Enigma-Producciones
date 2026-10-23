@@ -155,8 +155,35 @@ export async function POST(req: NextRequest) {
         .replace(/[^a-z0-9._-]/g, "");
       const displayName = String(body?.displayName || "").trim().slice(0, 120);
       const email = String(body?.email || "").trim().slice(0, 160);
-      const roleId = String(body?.roleId || "SUPERADMIN");
+      let roleId = String(body?.roleId || "SUPERADMIN");
       const plainPassword = String(body?.password || "").trim();
+
+      // Si se enviaron permisos personalizados o un nuevo rol inline
+      if (body?.customRole && typeof body.customRole === "object") {
+        const roles = await loadInternalRoles();
+        const customName = String(body.customRole.name || "").trim() || "Cargo Personalizado";
+        const customId = body.customRole.id && body.customRole.id !== "SUPERADMIN"
+          ? body.customRole.id
+          : `ROLE_${customName.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]+/g, "_")}_${Date.now().toString(36).toUpperCase()}`;
+        
+        const customPerms = normalizePermissions(body.customRole.permissions);
+        const rIdx = roles.findIndex((r) => r.id === customId);
+        const newRoleEntry: InternalRole = {
+          id: customId,
+          name: customName,
+          description: String(body.customRole.description || "").trim() || `Configuración para ${displayName || customName}`,
+          permissions: customPerms,
+          createdAt: rIdx >= 0 ? roles[rIdx].createdAt : new Date().toISOString(),
+        };
+
+        if (rIdx >= 0) {
+          roles[rIdx] = newRoleEntry;
+        } else {
+          roles.push(newRoleEntry);
+        }
+        await saveInternalRoles(roles);
+        roleId = customId;
+      }
 
       if (!rawUsername || !displayName) {
         return NextResponse.json(
@@ -209,10 +236,12 @@ export async function POST(req: NextRequest) {
 
       await saveInternalUsers(users);
       const publicUsers = await loadPublicUsers();
+      const updatedRoles = await loadInternalRoles();
       return NextResponse.json({
         ok: true,
         user: nextUser,
         users: publicUsers,
+        roles: updatedRoles,
       });
     }
 

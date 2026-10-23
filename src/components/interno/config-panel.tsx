@@ -24,11 +24,14 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authFetch } from "@/lib/interno-client";
-import { DEFAULT_TERMS_TEXT } from "@/lib/quote";
+import {
+  DEFAULT_TERMS_TEXT,
+  type ClientRolePermissions,
+  PERMISSION_DEFINITIONS,
+} from "@/lib/quote";
 import type {
   InternalRole,
   InternalUserPublic,
-  RolePermissions,
 } from "@/lib/interno-users";
 
 type Tab = "roles" | "parametros";
@@ -117,49 +120,6 @@ export function ConfigPanel({
 
 // ─── Pestaña 1: Roles y Usuarios ─────────────────────────────────────────────
 
-const PERMISSION_LABELS: { key: keyof RolePermissions; label: string; desc: string }[] = [
-  {
-    key: "canCreateQuotes",
-    label: "Crear y editar cotizaciones",
-    desc: "Permite elaborar propuestas técnicas y generar nuevas versiones.",
-  },
-  {
-    key: "canViewAllQuotes",
-    label: "Ver todas las cotizaciones y clientes",
-    desc: "Si se desactiva, el asesor solo ve sus propias cotizaciones.",
-  },
-  {
-    key: "canManageCrm",
-    label: "Gestionar Pipeline CRM e interacciones",
-    desc: "Permite mover clientes de etapa, registrar llamadas y recordatorios.",
-  },
-  {
-    key: "canViewStock",
-    label: "Ver stock interno y precios en Inventario",
-    desc: "Consulta de existencias y costos de equipos.",
-  },
-  {
-    key: "canEditInventory",
-    label: "Modificar Inventario 2026 y catálogo",
-    desc: "Permite añadir equipos, categorías y alternar visibilidad.",
-  },
-  {
-    key: "canDeleteQuotes",
-    label: "Eliminar cotizaciones",
-    desc: "Permite borrar propuestas del historial.",
-  },
-  {
-    key: "canAccessConfig",
-    label: "Acceso a Configuración Global",
-    desc: "Nivel Superadministrador / Gerencia.",
-  },
-  {
-    key: "canManageUsersAndRoles",
-    label: "Crear y administrar Usuarios y Roles",
-    desc: "Control de credenciales y permisos corporativos.",
-  },
-];
-
 function RolesAndUsersTab({
   roles,
   setRoles,
@@ -175,48 +135,81 @@ function RolesAndUsersTab({
 }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
-  const [showUserModal, setShowUserModal] = useState(false);
-  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
-  // Formulario de Usuario
+  // Estados del usuario a crear / configurar
+  const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedRoleId, setSelectedRoleId] = useState(
-    roles[0]?.id || "SUPERADMIN"
+  const [selectedRoleId, setSelectedRoleId] = useState<string>(
+    roles.find((r) => r.id === "ASESOR_VENTAS")?.id || roles[0]?.id || "SUPERADMIN"
   );
 
-  // Formulario de Rol
-  const [roleName, setRoleName] = useState("");
-  const [roleDesc, setRoleDesc] = useState("");
-  const [perms, setPerms] = useState<RolePermissions>({
+  // Permisos dinámicos para el rol seleccionado (o personalizados)
+  const [perms, setPerms] = useState<ClientRolePermissions>({
+    canCreateQuotes: true,
+    canViewAllQuotes: false,
+    canManageCrm: true,
+    canViewStock: false,
+    canEditInventory: false,
+    canDeleteQuotes: false,
     canAccessConfig: false,
     canManageUsersAndRoles: false,
     canManageDatabase: false,
-    canViewStock: false,
-    canEditInventory: false,
-    canViewAllQuotes: false,
-    canCreateQuotes: true,
-    canDeleteQuotes: false,
-    canManageCrm: true,
   });
 
-  async function handleCreateUser(e: React.FormEvent) {
+  // Al abrir el modal o cambiar el rol en el select, sincronizamos los permisos por defecto de ese cargo
+  function handleRoleChange(roleId: string) {
+    setSelectedRoleId(roleId);
+    const found = roles.find((r) => r.id === roleId);
+    if (found) {
+      setPerms({
+        canCreateQuotes: found.permissions.canCreateQuotes !== false,
+        canViewAllQuotes: Boolean(found.permissions.canViewAllQuotes),
+        canManageCrm: found.permissions.canManageCrm !== false,
+        canViewStock: Boolean(found.permissions.canViewStock),
+        canEditInventory: Boolean(found.permissions.canEditInventory),
+        canDeleteQuotes: Boolean(found.permissions.canDeleteQuotes),
+        canAccessConfig: Boolean(found.permissions.canAccessConfig),
+        canManageUsersAndRoles: Boolean(found.permissions.canManageUsersAndRoles),
+        canManageDatabase: Boolean(found.permissions.canManageDatabase),
+      });
+    }
+  }
+
+  function openCreateModal() {
+    setDisplayName("");
+    setUsername("");
+    setPassword("");
+    setEmail("");
+    const defaultRole = roles.find((r) => r.id === "ASESOR_VENTAS") || roles[0];
+    if (defaultRole) {
+      handleRoleChange(defaultRole.id);
+    }
+    setShowModal(true);
+  }
+
+  async function handleSaveUserWithRole(e: React.FormEvent) {
     e.preventDefault();
     const u = username.trim().toLowerCase();
     const p = password.trim();
     const name = displayName.trim();
+
     if (!u || !p || !name) {
       toast({
         title: "Campos requeridos",
-        description: "Completa nombre, usuario y contraseña.",
+        description: "Completa el nombre completo, usuario y contraseña.",
         variant: "destructive",
       });
       return;
     }
+
     setBusy(true);
     try {
+      const selectedRoleObj = roles.find((r) => r.id === selectedRoleId);
+      const isSuper = selectedRoleId === "SUPERADMIN";
+
       const r = await authFetch("/api/interno/roles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -227,24 +220,32 @@ function RolesAndUsersTab({
           displayName: name,
           email: email.trim(),
           roleId: selectedRoleId,
+          // Si no es superadmin, actualizamos/personalizamos los permisos del cargo inline
+          customRole: !isSuper && selectedRoleObj ? {
+            id: selectedRoleObj.id,
+            name: selectedRoleObj.name,
+            description: selectedRoleObj.description,
+            permissions: perms,
+          } : undefined,
         }),
       });
+
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Error al crear usuario");
+      if (!r.ok) throw new Error(d.error || "Error al registrar usuario y permisos");
+
       setUsers(d.users || []);
+      if (d.roles) setRoles(d.roles);
+
       toast({
-        title: "Usuario registrado con éxito",
-        description: `Se han generado las credenciales para @${u}.`,
+        title: "Usuario y credenciales guardados",
+        description: `Se ha habilitado la cuenta de @${u} con su cargo y matriz de permisos configurada.`,
       });
-      setUsername("");
-      setPassword("");
-      setDisplayName("");
-      setEmail("");
-      setShowUserModal(false);
+
+      setShowModal(false);
       onDone();
     } catch (err: any) {
       toast({
-        title: "No se pudo crear el usuario",
+        title: "No se pudo registrar el usuario",
         description: err?.message || "Verifica los datos e intenta nuevamente.",
         variant: "destructive",
       });
@@ -298,7 +299,7 @@ function RolesAndUsersTab({
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Error");
       setUsers(d.users || []);
-      toast({ title: `Usuario @${u.username} eliminado` });
+      toast({ title: `Usuario @${u.username} eliminado del sistema` });
       onDone();
     } catch (err: any) {
       toast({
@@ -310,202 +311,37 @@ function RolesAndUsersTab({
     }
   }
 
-  async function handleCreateRole(e: React.FormEvent) {
-    e.preventDefault();
-    if (!roleName.trim()) return;
-    setBusy(true);
-    try {
-      const r = await authFetch("/api/interno/roles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "upsert_role",
-          name: roleName.trim(),
-          description: roleDesc.trim(),
-          permissions: perms,
-        }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Error");
-      setRoles(d.roles || []);
-      if (d.role?.id) setSelectedRoleId(d.role.id);
-      setRoleName("");
-      setRoleDesc("");
-      setShowRoleModal(false);
-      toast({
-        title: `Cargo «${d.role?.name || roleName}» registrado exitosamente`,
-      });
-      onDone();
-    } catch (err: any) {
-      toast({
-        title: err?.message || "Error al registrar cargo",
-        variant: "destructive",
-      });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleDeleteRole(roleId: string, name: string) {
-    if (roleId === "SUPERADMIN") return;
-    setBusy(true);
-    try {
-      const r = await authFetch("/api/interno/roles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "delete_role", roleId }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Error");
-      setRoles(d.roles || []);
-      toast({ title: `Cargo «${name}» eliminado` });
-      onDone();
-    } catch (err: any) {
-      toast({
-        title: err?.message || "Error al eliminar cargo",
-        variant: "destructive",
-      });
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className="space-y-8">
-      {/* ── SECCIÓN 1: Directorio de Usuarios ── */}
+    <div className="space-y-6">
+      {/* ── Directorio Principal de Usuarios & Credenciales ── */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-6 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-[var(--primary,#1d4ed8)]" />
               <h2 className="font-display text-lg font-bold text-[var(--text-main)]">
-                Usuarios con Acceso a la Plataforma
+                Usuarios y Credenciales de Acceso
               </h2>
               <span className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-xs font-bold text-[var(--primary,#1d4ed8)]">
                 {users.length} {users.length === 1 ? "usuario" : "usuarios"}
               </span>
             </div>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Credenciales individuales para el acceso seguro al cotizador, CRM e inventario técnico.
+              Directorio de personal autorizado. Gestiona cuentas, cargos corporativos y niveles de autorización técnica o comercial.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => setShowUserModal(!showUserModal)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2 text-xs font-bold text-white transition shadow-xs cursor-pointer shrink-0"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2.5 text-xs font-bold text-white transition shadow-xs cursor-pointer shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span>{showUserModal ? "Cerrar formulario" : "Crear Nuevo Usuario"}</span>
+            <span>Crear Nuevo Usuario</span>
           </button>
         </div>
 
-        {/* Formulario colapsable para crear usuario */}
-        {showUserModal && (
-          <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-[var(--primary,#1d4ed8)]" />
-                Registrar Nuevas Credenciales
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowUserModal(false)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-main)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateUser} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label className={labelCls}>Nombre Completo *</label>
-                  <input
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="Ej: Laura Gómez"
-                    className={inputCls}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>Usuario de Inicio de Sesión *</label>
-                  <input
-                    value={username}
-                    onChange={(e) =>
-                      setUsername(
-                        e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, "")
-                      )
-                    }
-                    placeholder="Ej: laura.ventas"
-                    className={inputCls}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>Contraseña de Acceso *</label>
-                  <input
-                    type="text"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 4 caracteres"
-                    className={inputCls}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>Cargo / Rol Asignado *</label>
-                  <select
-                    value={selectedRoleId}
-                    onChange={(e) => setSelectedRoleId(e.target.value)}
-                    className={inputCls}
-                  >
-                    {roles.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className={labelCls}>Correo Electrónico (Opcional)</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="asesor@enigmaproducciones.com"
-                    className={inputCls}
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowUserModal(false)}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-4 py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-5 py-2 text-xs font-bold text-white transition shadow-xs cursor-pointer"
-                >
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  <span>Guardar y Habilitar Acceso</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {/* Tabla / Lista de Usuarios */}
+        {/* Directorio de Cuentas Existentes */}
         <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-xl overflow-hidden bg-[var(--surface-bg)]">
           {users.map((u) => {
             const roleObj = roles.find((r) => r.id === u.roleId);
@@ -580,186 +416,195 @@ function RolesAndUsersTab({
         </div>
       </section>
 
-      {/* ── SECCIÓN 2: Cargos y Roles Corporativos ── */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-6 shadow-2xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="font-display text-lg font-bold text-[var(--text-main)]">
-                Cargos Corporativos y Matriz de Permisos
-              </h2>
-              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                {roles.length} roles configurados
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Estructura jerárquica preestablecida para la operación técnica, comercial y gerencial de ENIGMA.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowRoleModal(!showRoleModal)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition cursor-pointer shrink-0"
-          >
-            <Plus className="h-4 w-4 text-[var(--primary,#1d4ed8)]" />
-            <span>{showRoleModal ? "Cerrar creador" : "Crear Cargo Personalizado"}</span>
-          </button>
-        </div>
-
-        {/* Formulario colapsable para crear rol personalizado */}
-        {showRoleModal && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-600" />
-                Definir Nuevo Cargo Corporativo
-              </h3>
+      {/* ── VENTANA EMERGENTE (MODAL) PARA CREAR NUEVO USUARIO CON SU CARGO Y PERMISOS ── */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-bg,#121214)] p-6 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+            {/* Cabecera del Modal */}
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/25 text-[var(--primary,#1d4ed8)]">
+                  <KeyRound className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[var(--text-main)]">
+                    Crear Nuevo Usuario y Asignar Permisos
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Define las credenciales de inicio de sesión, su cargo y ajusta los permisos específicos.
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowRoleModal(false)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                onClick={() => setShowModal(false)}
+                className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--card)] transition cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateRole} className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <form onSubmit={handleSaveUserWithRole} className="space-y-5">
+              {/* Bloque 1: Credenciales básicas */}
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={labelCls}>Título del Cargo *</label>
+                  <label className={labelCls}>Nombre Completo *</label>
                   <input
-                    value={roleName}
-                    onChange={(e) => setRoleName(e.target.value)}
-                    placeholder="Ej: Supervisor de Montajes"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="Ej: Laura Gómez"
                     className={inputCls}
                     required
                   />
                 </div>
+
                 <div>
-                  <label className={labelCls}>Descripción de Responsabilidades</label>
+                  <label className={labelCls}>Usuario de Inicio de Sesión *</label>
                   <input
-                    value={roleDesc}
-                    onChange={(e) => setRoleDesc(e.target.value)}
-                    placeholder="Alcance operativo dentro de la empresa..."
+                    value={username}
+                    onChange={(e) =>
+                      setUsername(
+                        e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, "")
+                      )
+                    }
+                    placeholder="Ej: laura.ventas"
+                    className={inputCls}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className={labelCls}>Contraseña de Acceso *</label>
+                  <input
+                    type="text"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mínimo 4 caracteres"
+                    className={inputCls}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className={labelCls}>Correo Electrónico (Opcional)</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="asesor@enigmaproducciones.com"
                     className={inputCls}
                   />
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                  Asignar Permisos a este Cargo
-                </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {PERMISSION_LABELS.map((perm) => (
-                    <label
-                      key={perm.key}
-                      className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-[var(--surface-bg)] transition cursor-pointer text-xs"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={perms[perm.key]}
-                        onChange={(e) =>
-                          setPerms((prev) => ({
-                            ...prev,
-                            [perm.key]: e.target.checked,
-                          }))
-                        }
-                        className="mt-0.5 rounded accent-blue-600 h-4 w-4"
-                      />
-                      <div>
-                        <p className="font-bold text-[var(--text-main)] leading-tight">
-                          {perm.label}
-                        </p>
-                        <p className="text-[11px] text-[var(--text-muted)]">
-                          {perm.desc}
-                        </p>
-                      </div>
-                    </label>
+              {/* Bloque 2: Selección del Cargo Corporativo */}
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className={labelCls}>Cargo / Nivel de Autorización *</label>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    Carga los permisos recomendados automáticamente
+                  </span>
+                </div>
+                <select
+                  value={selectedRoleId}
+                  onChange={(e) => handleRoleChange(e.target.value)}
+                  className={`${inputCls} font-bold text-sm bg-[var(--surface-bg)]`}
+                >
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
                   ))}
+                </select>
+
+                {roles.find((r) => r.id === selectedRoleId)?.description && (
+                  <p className="text-xs text-[var(--text-muted)] leading-relaxed italic">
+                    {roles.find((r) => r.id === selectedRoleId)?.description}
+                  </p>
+                )}
+              </div>
+
+              {/* Bloque 3: Matriz de Permisos con checkboxes seleccionables */}
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
+                    Matriz de Permisos Asignados al Usuario
+                  </span>
+                  {selectedRoleId === "SUPERADMIN" ? (
+                    <span className="text-[10px] font-bold text-emerald-500">
+                      Permisos Totales Fijos
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-[var(--text-muted)]">
+                      Marca o desmarca según las funciones del cargo
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {PERMISSION_DEFINITIONS.map((perm) => {
+                    const isSuper = selectedRoleId === "SUPERADMIN";
+                    const isChecked = isSuper ? true : Boolean(perms[perm.key]);
+
+                    return (
+                      <label
+                        key={perm.key}
+                        className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition ${
+                          isChecked
+                            ? "bg-blue-500/5 border-blue-500/25"
+                            : "bg-[var(--surface-bg)] border-[var(--border-subtle)] opacity-75"
+                        } ${isSuper ? "cursor-not-allowed" : "cursor-pointer hover:border-blue-500/40"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          disabled={isSuper}
+                          onChange={(e) => {
+                            if (isSuper) return;
+                            setPerms((prev) => ({
+                              ...prev,
+                              [perm.key]: e.target.checked,
+                            }));
+                          }}
+                          className="mt-0.5 rounded accent-blue-600 h-4 w-4 shrink-0"
+                        />
+                        <div>
+                          <p className="font-bold text-xs text-[var(--text-main)] leading-tight">
+                            {perm.label}
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                            {perm.desc}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              {/* Botones de acción del Modal */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
-                  onClick={() => setShowRoleModal(false)}
+                  onClick={() => setShowModal(false)}
                   className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-4 py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  disabled={busy || !roleName.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2 text-xs font-bold text-white transition shadow-xs cursor-pointer disabled:opacity-50"
+                  disabled={busy}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-5 py-2.5 text-xs font-bold text-white transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
-                  <Save className="h-4 w-4" />
-                  <span>Guardar Cargo</span>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  <span>Guardar Usuario y Permisos</span>
                 </button>
               </div>
             </form>
           </div>
-        )}
-
-        {/* Tarjetas de Cargos Corporativos */}
-        <div className="grid gap-4 md:grid-cols-2">
-          {roles.map((r) => {
-            const isSuper = r.id === "SUPERADMIN";
-            return (
-              <div
-                key={r.id}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-5 space-y-3 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck
-                        className={`h-4 w-4 ${
-                          isSuper
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-[var(--primary,#1d4ed8)]"
-                        }`}
-                      />
-                      <h4 className="font-bold text-sm text-[var(--text-main)]">
-                        {r.name}
-                      </h4>
-                    </div>
-                    {!r.isSystem && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRole(r.id, r.name)}
-                        disabled={busy}
-                        className="rounded-lg p-1 text-[var(--text-muted)] hover:text-red-600 transition cursor-pointer"
-                        title="Eliminar cargo"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
-                    {r.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
-                  {PERMISSION_LABELS.filter((p) => r.permissions[p.key]).map(
-                    (p) => (
-                      <span
-                        key={p.key}
-                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--card)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-main)]"
-                      >
-                        ✓ {p.label}
-                      </span>
-                    )
-                  )}
-                </div>
-              </div>
-            );
-          })}
         </div>
-      </section>
+      )}
     </div>
   );
 }

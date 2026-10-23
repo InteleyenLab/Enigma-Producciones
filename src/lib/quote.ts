@@ -33,6 +33,65 @@ export const DEFAULT_TERMS_TEXT = [
   "Se requiere de un día previo de montaje.",
 ].join("\n");
 
+export interface ClientRolePermissions {
+  canAccessConfig: boolean;
+  canManageUsersAndRoles: boolean;
+  canManageDatabase: boolean;
+  canViewStock: boolean;
+  canEditInventory: boolean;
+  canViewAllQuotes: boolean;
+  canCreateQuotes: boolean;
+  canDeleteQuotes: boolean;
+  canManageCrm: boolean;
+}
+
+export const PERMISSION_DEFINITIONS: {
+  key: keyof ClientRolePermissions;
+  label: string;
+  desc: string;
+}[] = [
+  {
+    key: "canCreateQuotes",
+    label: "Crear y editar cotizaciones",
+    desc: "Elaboración de propuestas técnicas y generación de versiones.",
+  },
+  {
+    key: "canViewAllQuotes",
+    label: "Ver todas las cotizaciones y clientes",
+    desc: "Permite ver todo el historial o solo las cotizaciones propias.",
+  },
+  {
+    key: "canManageCrm",
+    label: "Gestionar Pipeline CRM e interacciones",
+    desc: "Mover clientes de fase comercial, registrar llamadas y seguimientos.",
+  },
+  {
+    key: "canViewStock",
+    label: "Ver stock interno y precios en Inventario",
+    desc: "Consulta de cantidades reales disponibles y costos de equipos.",
+  },
+  {
+    key: "canEditInventory",
+    label: "Modificar Inventario 2026 y catálogo",
+    desc: "Añadir equipos, categorías y alternar visibilidad de catálogo.",
+  },
+  {
+    key: "canDeleteQuotes",
+    label: "Eliminar cotizaciones",
+    desc: "Permiso para eliminar cotizaciones del historial permanente.",
+  },
+  {
+    key: "canAccessConfig",
+    label: "Acceso a Configuración Global",
+    desc: "Parámetros comerciales, términos fiscales e identidad empresarial.",
+  },
+  {
+    key: "canManageUsersAndRoles",
+    label: "Crear y administrar Usuarios y Credenciales",
+    desc: "Gestión de cuentas de acceso, cargos y asignación de permisos.",
+  },
+];
+
 /** Etiqueta del número: #1586 */
 export function quoteNumberLabel(n: number): string {
   return `#${String(n).padStart(4, "0")}`;

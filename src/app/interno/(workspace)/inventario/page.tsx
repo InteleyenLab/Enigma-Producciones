@@ -81,11 +81,6 @@ export default async function InventarioPage({
         initialCategories={categories}
         canEdit={role.permissions.canEditInventory}
         canViewStock={role.permissions.canViewStock}
-        settings={{
-          google_sheets_url: settings.raw.google_sheets_url ?? "",
-          google_sheets_last_sync: settings.raw.google_sheets_last_sync ?? "",
-        }}
-        defaultTab={sp?.tab === "sheets" ? "sheets" : "catalogo"}
       />
     </main>
   );
