@@ -260,26 +260,6 @@ export function QuoteTimelineDrawer({
           <ExternalLink className="h-3 w-3 text-[var(--text-muted)]" />
         </a>
       </div>
-
-      {/* Ficha Técnica Rápida */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 text-[11px] space-y-2 text-[var(--text-muted)]">
-        <div className="flex justify-between">
-          <span>Consecutivo Oficial:</span>
-          <span className="font-mono font-bold text-[var(--text-main)]">
-            {quoteNumberLabel(quote.number)}
-          </span>
-        </div>
-        <div className="flex justify-between">
-          <span>Tarifa IVA:</span>
-          <span className="font-mono text-[var(--text-main)]">19% (Ley colombiana)</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Formato Documental:</span>
-          <span className="text-[var(--text-main)] font-medium">
-            Hoja Oficio (216 × 356 mm)
-          </span>
-        </div>
-      </div>
     </div>
   );
 }

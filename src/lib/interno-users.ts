@@ -97,14 +97,72 @@ export const SALES_ADVISOR_PRESET_PERMISSIONS: RolePermissions = {
 
 export const DEFAULT_SUPERADMIN_ROLE: InternalRole = {
   id: "SUPERADMIN",
-  name: "Superadministrador",
+  name: "Gerencia General / Superadministrador",
   description:
-    "Nivel máximo de autoridad. Acceso total para crear/editar roles, gestionar usuarios, configurar la plataforma, ver stock interno de inventario y administrar la base de datos Firestore.",
+    "Nivel máximo de autoridad. Acceso total para crear/editar roles, gestionar usuarios, configurar la plataforma y administrar todas las áreas.",
   isSystemSuperAdmin: true,
   isSystem: true,
   permissions: SUPERADMIN_PERMISSIONS,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
+
+export const DEFAULT_ROLES_LIST: InternalRole[] = [
+  DEFAULT_SUPERADMIN_ROLE,
+  {
+    id: "DIR_PRODUCCION",
+    name: "Director de Producción Técnica",
+    description: "Gestión de catálogo de equipos, supervisión técnica, elaboración de propuestas y control logístico.",
+    isSystem: false,
+    permissions: {
+      canAccessConfig: false,
+      canManageUsersAndRoles: false,
+      canManageDatabase: false,
+      canViewStock: true,
+      canEditInventory: true,
+      canViewAllQuotes: true,
+      canCreateQuotes: true,
+      canDeleteQuotes: false,
+      canManageCrm: true,
+    },
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "ASESOR_VENTAS",
+    name: "Ejecutivo Comercial / Asesor de Eventos",
+    description: "Creación y seguimiento de cotizaciones para clientes, atención de prospectos y gestión de cartera comercial.",
+    isSystem: false,
+    permissions: {
+      canAccessConfig: false,
+      canManageUsersAndRoles: false,
+      canManageDatabase: false,
+      canViewStock: false,
+      canEditInventory: false,
+      canViewAllQuotes: false,
+      canCreateQuotes: true,
+      canDeleteQuotes: false,
+      canManageCrm: true,
+    },
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "COORDINADOR_LOGISTICA",
+    name: "Coordinador de Logística y Montajes",
+    description: "Consulta de fichas técnicas de eventos, inventario disponible para montajes y hojas de ruta.",
+    isSystem: false,
+    permissions: {
+      canAccessConfig: false,
+      canManageUsersAndRoles: false,
+      canManageDatabase: false,
+      canViewStock: true,
+      canEditInventory: false,
+      canViewAllQuotes: true,
+      canCreateQuotes: false,
+      canDeleteQuotes: false,
+      canManageCrm: false,
+    },
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+];
 
 export function normalizePermissions(raw: Partial<RolePermissions> | undefined | null): RolePermissions {
   const r = raw || {};
@@ -152,17 +210,26 @@ function getDefaultSuperAdminUser(): InternalUser {
   };
 }
 
-/** Carga los roles configurados. Inicialmente solo existe el rol Superadministrador. */
+/** Carga los roles configurados. Si la lista solo tiene superadmin o está vacía, provee los 4 roles corporativos */
 export async function loadInternalRoles(): Promise<InternalRole[]> {
   const row = await db.appSetting.findUnique({ where: { key: ROLES_KEY } }).catch(() => null);
   if (!row?.value) {
-    return [DEFAULT_SUPERADMIN_ROLE];
+    return DEFAULT_ROLES_LIST;
   }
   try {
     const parsed = JSON.parse(row.value);
-    if (!Array.isArray(parsed) || parsed.length === 0) return [DEFAULT_SUPERADMIN_ROLE];
-    const hasSuper = parsed.some((r) => r.id === "SUPERADMIN");
-    const list: InternalRole[] = parsed.map((r) =>
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_ROLES_LIST;
+    
+    // Si la lista guardada solo tenía SUPERADMIN, completamos con los roles corporativos por defecto
+    const existingIds = new Set(parsed.map((r: any) => r?.id));
+    const merged = [...parsed];
+    for (const def of DEFAULT_ROLES_LIST) {
+      if (!existingIds.has(def.id)) {
+        merged.push(def);
+      }
+    }
+
+    const list: InternalRole[] = merged.map((r) =>
       r.id === "SUPERADMIN"
         ? {
             ...DEFAULT_SUPERADMIN_ROLE,
@@ -174,10 +241,9 @@ export async function loadInternalRoles(): Promise<InternalRole[]> {
             permissions: normalizePermissions(r.permissions),
           }
     );
-    if (!hasSuper) list.unshift(DEFAULT_SUPERADMIN_ROLE);
     return list;
   } catch {
-    return [DEFAULT_SUPERADMIN_ROLE];
+    return DEFAULT_ROLES_LIST;
   }
 }
 
