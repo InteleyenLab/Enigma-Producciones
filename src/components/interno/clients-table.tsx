@@ -267,8 +267,10 @@ export function ClientsTable({
 
     setBusy(true);
     try {
-      const res = await authFetch(`/api/interno/clients?id=${cl.id}`, {
+      const res = await authFetch(`/api/interno/clients?id=${encodeURIComponent(cl.id)}`, {
         method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: cl.id }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Error al eliminar");
@@ -670,15 +672,18 @@ export function ClientsTable({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                    Código de Identificación
+                  <label className="mb-1.5 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                    <span>Código de Identificación</span>
+                    <span className="text-amber-500 font-semibold">(Automático · No editable)</span>
                   </label>
                   <input
                     type="text"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value.toUpperCase())}
+                    value={formCode || "CL-XXXX (Automático)"}
+                    readOnly
+                    disabled
                     placeholder="Automático (CL-XXXX)"
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2.5 text-xs font-mono font-bold text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary,#1d4ed8)] transition"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3.5 py-2.5 text-xs font-mono font-bold text-[var(--text-muted)] cursor-not-allowed select-none opacity-80"
+                    title="El código consecutivo es generado automáticamente por el sistema y no se puede modificar."
                   />
                 </div>
               </div>
@@ -724,8 +729,14 @@ export function ClientsTable({
           <div className="relative w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-bg,#121214)] p-6 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 border border-blue-500/30 text-[var(--primary,#1d4ed8)] font-bold text-sm">
-                  {activeClient.code}
+                {/* Iniciales del cliente en la esquina superior izquierda */}
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary,#1d4ed8)] text-white font-black text-base shadow-sm">
+                  {activeClient.name
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase())
+                    .join("") || "CL"}
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-bold text-[var(--text-main)]">
@@ -745,8 +756,16 @@ export function ClientsTable({
               </button>
             </div>
 
-            {/* Datos de contacto del cliente */}
+            {/* Datos de contacto y código del cliente */}
             <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 text-xs">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
+                  Código de Identificación
+                </span>
+                <p className="font-mono font-bold text-sm text-[var(--primary,#1d4ed8)] mt-0.5">
+                  {activeClient.code}
+                </p>
+              </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
                   Teléfono / WhatsApp
@@ -771,13 +790,13 @@ export function ClientsTable({
                   {new Date(activeClient.createdAt).toLocaleDateString("es-CO", { dateStyle: "long" })}
                 </p>
               </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
+              <div className="sm:col-span-2 border-t border-[var(--border-subtle)] pt-2.5 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   Total de Propuestas Históricas
                 </span>
-                <p className="font-mono font-bold text-sm text-[var(--primary,#1d4ed8)] mt-0.5">
-                  {quotes.filter((q) => q.clientCode === activeClient.code || q.clientName.trim().toLowerCase() === activeClient.name.trim().toLowerCase()).length} emitidas
-                </p>
+                <span className="font-mono font-bold text-xs text-[var(--primary,#1d4ed8)] bg-blue-500/10 px-2.5 py-0.5 rounded-full">
+                  {quotes.filter((q) => q.clientCode === activeClient.code || q.clientName.trim().toLowerCase() === activeClient.name.trim().toLowerCase()).length} cotizaciones
+                </span>
               </div>
             </div>
 

@@ -505,11 +505,13 @@ export function RecentActivity({
                 </span>
                 <div className="flex items-baseline gap-3 mt-1">
                   <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--text-main)]">
-                    ${cop(totalThisMonth || approvedTotal || 12500000)}
+                    ${cop(approvedTotal > 0 ? approvedTotal : totalThisMonth)}
                   </h3>
-                  <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <ArrowUpRight className="h-3.5 w-3.5" /> +24.4% vs mes anterior
-                  </span>
+                  {quotes.length > 0 && (
+                    <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <ArrowUpRight className="h-3.5 w-3.5" /> {conversionRate}% efectividad
+                    </span>
+                  )}
                 </div>
               </div>
 

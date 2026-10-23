@@ -156,13 +156,24 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    const { searchParams } = new URL(req.url);
-    const id = (searchParams.get("id") || "").trim();
+    let id = "";
+    try {
+      const { searchParams } = new URL(req.url);
+      id = (searchParams.get("id") || "").trim();
+    } catch {}
+
+    if (!id) {
+      try {
+        const body = await req.json().catch(() => ({}));
+        id = (body?.id || "").trim();
+      } catch {}
+    }
 
     if (!id) {
       return NextResponse.json({ error: "ID de cliente no proporcionado" }, { status: 400 });
     }
 
+    // Desasociar o mantener seguro el historial de cotizaciones
     await db.client.delete({
       where: { id },
     });
