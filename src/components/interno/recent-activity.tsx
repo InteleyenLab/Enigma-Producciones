@@ -19,6 +19,7 @@ import {
   Download,
   DollarSign,
   Users,
+  FileText,
 } from "lucide-react";
 import {
   ResponsiveContainer,
