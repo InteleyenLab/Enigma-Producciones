@@ -88,10 +88,8 @@ export function InternalSidebar() {
       await fetch("/api/interno/logout", { method: "POST", credentials: "include" });
     } catch {}
     if (typeof window !== "undefined") {
-      window.history.replaceState({}, "", "/interno");
+      window.location.href = "/interno";
     }
-    router.replace("/interno");
-    router.refresh();
   };
 
   const navGroups: { title: string; items: NavItem[] }[] = [

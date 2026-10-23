@@ -51,10 +51,12 @@ export default async function DashboardPage({
               ? "Panel Estadístico de Dirección & Analítica"
               : activeTab === "cotizaciones"
               ? "Gestión de Cotizaciones"
-              : "Directorio & Segmentación de Clientes"}
+              : "Gestión Corporativa de Clientes & Cuentas"}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            {quotes.length === 0
+            {activeTab === "clientes"
+              ? "Directorio centralizado de clientes, historial de propuestas técnicas y control de relaciones comerciales."
+              : quotes.length === 0
               ? "Gestiona las propuestas de servicio, clientes y métricas de la empresa."
               : `${quotes.length} ${
                   quotes.length === 1 ? "cotización" : "cotizaciones"
