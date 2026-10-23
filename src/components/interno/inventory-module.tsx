@@ -408,39 +408,6 @@ function InventoryCatalogTab({
             </select>
           </div>
         </div>
-
-        {/* Fila 3: Chips Rápidos de Categorías */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("ALL")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-              selectedCategory === "ALL"
-                ? "bg-[var(--primary,#1d4ed8)] text-white shadow-xs"
-                : "bg-[var(--surface-bg)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
-            }`}
-          >
-            Todas ({items.length})
-          </button>
-          {categories.map((cat) => {
-            const count = categoryCounts.get(cat.key) || 0;
-            const active = selectedCategory === cat.key;
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => setSelectedCategory(cat.key)}
-                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  active
-                    ? "bg-[var(--primary,#1d4ed8)] text-white shadow-xs"
-                    : "bg-[var(--surface-bg)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
-                }`}
-              >
-                {cat.label} ({count})
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Modal para Crear Nueva Categoría */}

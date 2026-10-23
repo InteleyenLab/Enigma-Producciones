@@ -15,11 +15,17 @@ import {
   Flame,
   ArrowRight,
   ShieldAlert,
+  Plus,
+  Download,
+  DollarSign,
+  Users,
 } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
@@ -291,130 +297,178 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
   return (
     <div className="mb-8 space-y-6">
       {/* ─── Encabezado Principal del Dashboard ─────────────────────── */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 sm:p-6 shadow-sm transition-colors duration-200">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 shadow-inner">
-              <TrendingUp className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-main)]">
-                  Dashboard de Cotizaciones & Métricas
-                </h2>
-                <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  En vivo
-                </span>
-              </div>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                Volumen comercial, tasa de conversión y análisis de inventario para{" "}
-                <span className="capitalize font-semibold text-[var(--text-main)]">
-                  {currentMonthName} {currentYear}
-                </span>
-                .
-              </p>
+      {/* ─── Encabezado Principal del Dashboard Estilo Shopeers ─────────────────────── */}
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)]">
+                Dashboard
+              </h2>
+              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                Operaciones 2026
+              </span>
             </div>
+            <p className="text-xs text-[var(--text-muted)] mt-1">
+              Rendimiento comercial, control presupuestario y evolución de cotizaciones en tiempo real.
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--card-hover)] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)]">
-              Total propuestas: <strong className="text-[var(--text-main)]">{quotes.length}</strong>
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="hidden md:flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] shadow-2xs">
+              <Calendar className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
+              <span>{currentMonthName} {currentYear}</span>
+            </div>
+
+            <Link
+              href={withInternalSession("/interno/cotizaciones/nueva", token || sessionToken)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2 text-xs font-bold text-white transition shadow-sm cursor-pointer"
+            >
+              <Plus className="h-4 w-4 stroke-[2.5]" />
+              <span>Nueva Cotización</span>
+            </Link>
+
+            <Link
+              href={withInternalSession("/interno/dashboard?tab=cotizaciones", token || sessionToken)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] hover:bg-[var(--card-hover)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] transition shadow-2xs"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <span>Ver Propuestas</span>
+            </Link>
           </div>
         </div>
 
-        {/* ─── Tarjetas de Métricas Clave (KPIs) ────────────────────────── */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* ─── Tarjetas de Métricas Clave (KPIs) Estilo Shopeers ────────────────────────── */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Métrica 1: Cotizaciones creadas este mes */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--text-main)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-main)]">
-              <span>Este mes ({currentMonthName})</span>
-              <Calendar className="h-4 w-4 text-[var(--text-muted)]" />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 transition-all shadow-2xs hover:shadow-md hover:border-[var(--primary,#1d4ed8)]/40 group">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
+              <span className="font-bold text-[11px] uppercase tracking-wider">Propuestas del Mes</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-[var(--primary,#1d4ed8)] group-hover:scale-110 transition">
+                <FileText className="h-4 w-4" />
+              </div>
             </div>
-            <div className="mt-2.5 flex items-baseline gap-2">
+            <div className="mt-3 flex items-baseline gap-2">
               <p className="font-display text-3xl font-extrabold text-[var(--text-main)]">
                 {quotesThisMonth.length}
               </p>
-              <span className="text-xs text-[var(--text-muted)] font-medium">cotizaciones</span>
+              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                +{quotes.length} total
+              </span>
             </div>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Volumen cotizado:{" "}
-              <strong className="font-mono text-xs font-bold text-[var(--text-main)]">
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
+              <span>Volumen mes:</span>
+              <strong className="font-mono font-bold text-[var(--text-main)]">
                 ${cop(totalThisMonth)}
               </strong>
-            </p>
+            </div>
           </div>
 
           {/* Métrica 2: Presupuesto Pendiente */}
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4.5 transition-all hover:border-amber-500/50">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              <span>Presupuesto Pendiente</span>
-              <Clock className="h-4 w-4" />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 transition-all shadow-2xs hover:shadow-md hover:border-amber-500/40 group">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
+              <span className="font-bold text-[11px] uppercase tracking-wider">En Negociación</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition">
+                <Clock className="h-4 w-4" />
+              </div>
             </div>
-            <div className="mt-2.5">
-              <p className="font-mono text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-300">
+            <div className="mt-3 flex items-baseline gap-2">
+              <p className="font-display text-2xl font-extrabold text-amber-600 dark:text-amber-300">
                 ${cop(pendingTotal)}
               </p>
             </div>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              En negociación: <strong className="text-[var(--text-main)]">{pendingQuotes.length}</strong> propuestas
-            </p>
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
+              <span>Pendientes:</span>
+              <strong className="font-bold text-[var(--text-main)]">
+                {pendingQuotes.length} propuestas
+              </strong>
+            </div>
           </div>
 
           {/* Métrica 3: Cartera Aprobada */}
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4.5 transition-all hover:border-emerald-500/50">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              <span>Cartera Aprobada</span>
-              <CheckCircle2 className="h-4 w-4" />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 transition-all shadow-2xs hover:shadow-md hover:border-emerald-500/40 group">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
+              <span className="font-bold text-[11px] uppercase tracking-wider">Cartera Aprobada</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
             </div>
-            <div className="mt-2.5">
-              <p className="font-mono text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-300">
+            <div className="mt-3 flex items-baseline gap-2">
+              <p className="font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-300">
                 ${cop(approvedTotal)}
               </p>
             </div>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Cerradas en firme: <strong className="text-[var(--text-main)]">{approvedQuotes.length}</strong> eventos
-            </p>
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
+              <span>Confirmadas:</span>
+              <strong className="font-bold text-[var(--text-main)]">
+                {approvedQuotes.length} eventos
+              </strong>
+            </div>
           </div>
 
           {/* Métrica 4: Tasa de Conversión */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card-hover)] p-4.5 transition-all hover:border-[var(--text-main)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--text-main)]">
-              <span>Tasa de Conversión</span>
-              <Sparkles className="h-4 w-4 text-[var(--text-muted)]" />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 transition-all shadow-2xs hover:shadow-md hover:border-purple-500/40 group">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
+              <span className="font-bold text-[11px] uppercase tracking-wider">Efectividad Comercial</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition">
+                <TrendingUp className="h-4 w-4" />
+              </div>
             </div>
-            <div className="mt-2.5 flex items-baseline gap-2">
+            <div className="mt-3 flex items-baseline gap-2">
               <p className="font-display text-3xl font-extrabold text-[var(--text-main)]">
                 {conversionRate}%
               </p>
-              <span className="text-xs text-[var(--text-muted)] font-medium">efectividad</span>
+              <span className="text-xs text-[var(--text-muted)] font-medium">conversión</span>
             </div>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Ticket promedio: <strong className="font-mono text-[var(--text-main)]">${cop(avgTicket)}</strong>
-            </p>
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs text-[var(--text-muted)]">
+              <span>Ticket promedio:</span>
+              <strong className="font-mono font-bold text-[var(--text-main)]">
+                ${cop(avgTicket)}
+              </strong>
+            </div>
           </div>
         </div>
 
-        {/* ─── Fila de Gráficos: Volumen Mensual & Tasa de Conversión ─── */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-          {/* Gráfico 1: Volumen Mensual de Cotizaciones y Presupuesto */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 sm:p-5">
-            <div className="mb-4 flex items-center justify-between">
+        {/* ─── Fila de Gráficos: Rendimiento General & Conversión (Estilo Shopeers) ─── */}
+        <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+          {/* Gráfico 1: Rendimiento Comercial en Área / Curva Suave */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 sm:p-6 shadow-2xs">
+            <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-[var(--text-muted)]" />
-                  Volumen Mensual de Cotizaciones y Presupuesto
+                  <BarChart3 className="h-4 w-4 text-[var(--primary,#1d4ed8)]" />
+                  Rendimiento y Evolución de Propuestas
                 </h3>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Evolución semestral en cantidad de propuestas y presupuesto cotizado ($ Millones COP)
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Seguimiento semestral de volumen presupuestado ($ Millones COP)
                 </p>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+                  Cotizaciones
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  $ Millones
+                </span>
               </div>
             </div>
 
             <div className="h-64 w-full">
               {mounted ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="colorQuotes" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={isLight ? "#2563eb" : "#3b82f6"} stopOpacity={0.25} />
+                        <stop offset="95%" stopColor={isLight ? "#2563eb" : "#3b82f6"} stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="colorBudget" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
                     <XAxis
                       dataKey="name"
                       stroke={isLight ? "#64748b" : "#94a3b8"}
@@ -435,43 +489,95 @@ export function RecentActivity({ quotes, ivaRate, sessionToken }: RecentActivity
                         return [`${val} propuestas`, "Cotizaciones"];
                       }}
                       contentStyle={{
-                        backgroundColor: isLight ? "#ffffff" : "#1e1e22",
+                        backgroundColor: isLight ? "#ffffff" : "#121214",
                         borderColor: isLight ? "#e5e4de" : "#2d2d32",
-                        borderRadius: "0.75rem",
+                        borderRadius: "1rem",
                         fontSize: "12px",
-                        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.2)",
+                        boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.25)",
                       }}
                     />
-                    <Bar
+                    <Area
+                      type="monotone"
                       dataKey="quotesCount"
                       name="quotesCount"
-                      fill={isLight ? "#2563eb" : "#3b82f6"}
-                      radius={[4, 4, 0, 0]}
+                      stroke={isLight ? "#2563eb" : "#3b82f6"}
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#colorQuotes)"
                     />
-                  </BarChart>
+                    <Area
+                      type="monotone"
+                      dataKey="budgetMillions"
+                      name="budgetMillions"
+                      stroke="#10b981"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#colorBudget)"
+                    />
+                  </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full animate-pulse rounded-lg bg-[var(--card-hover)]" />
+                <div className="h-full w-full animate-pulse rounded-2xl bg-[var(--card-hover)]" />
               )}
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-6 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-2.5">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#2563eb]" />
-                Cantidad de cotizaciones registradas por mes
-              </span>
             </div>
           </div>
 
-          {/* Gráfico 2: Embudo y Distribución de Estados */}
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 sm:p-5 flex flex-col justify-between">
+          {/* Gráfico 2: Embudo y Distribución de Estados (Donut) */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
             <div>
               <h3 className="font-display text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                <PieIcon className="h-4 w-4 text-[var(--text-muted)]" />
-                Distribución Comercial & Conversión
+                <PieIcon className="h-4 w-4 text-[var(--primary,#1d4ed8)]" />
+                Conversión & Estados
               </h3>
-              <p className="text-xs text-[var(--text-muted)]">
-                Porcentaje de aprobación vs negociación
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                Proporción de propuestas en curso vs aprobadas
               </p>
+
+              <div className="h-48 w-full mt-2">
+                {mounted ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={statusPieData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={75}
+                        paddingAngle={4}
+                      >
+                        {statusPieData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: isLight ? "#ffffff" : "#121214",
+                          borderColor: isLight ? "#cbd5e1" : "#2d2d32",
+                          borderRadius: "0.75rem",
+                          fontSize: "12px",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full w-full animate-pulse rounded-2xl bg-[var(--card-hover)]" />
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs pt-3 border-t border-[var(--border-subtle)]">
+              {statusPieData.map((item) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <span className="text-[var(--text-muted)] truncate">{item.name}:</span>
+                  <strong className="text-[var(--text-main)] ml-auto font-mono">{item.value}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
               <div className="h-48 w-full mt-2">
                 {mounted ? (

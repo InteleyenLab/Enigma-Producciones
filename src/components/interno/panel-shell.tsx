@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { InternalSidebar } from "./internal-sidebar";
+import { InternalTopbar } from "./internal-topbar";
 
 interface SidebarContextType {
   collapsed: boolean;
@@ -56,7 +57,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             collapsed ? "lg:pl-[72px]" : "lg:pl-[240px]"
           }`}
         >
-          {children}
+          <InternalTopbar />
+          <div className="flex-1 flex flex-col min-w-0">
+            {children}
+          </div>
         </div>
       </div>
     </SidebarContext.Provider>
