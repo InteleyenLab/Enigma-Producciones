@@ -29,19 +29,16 @@ export default async function InventarioPage({
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Encabezado del Módulo Maestro de Inventario 2026 */}
+      {/* Encabezado del Módulo de Inventario */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-main)] sm:text-3xl">
-              Inventario Maestro 2026
+              Inventario
             </h1>
-            <span className="rounded-full bg-blue-600/10 border border-blue-500/30 px-2.5 py-0.5 text-xs font-bold text-[var(--primary,#1d4ed8)]">
-              ENIGMA_Inventario_2026
-            </span>
           </div>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Gestión integral de equipos, stock interno, estados técnicos, categorías y activador de flujo hacia el Cotizador.
+            Control de equipos técnicos, disponibilidad, stock en bodega y activación hacia el cotizador.
           </p>
         </div>
 
@@ -49,7 +46,7 @@ export default async function InventarioPage({
         <div className="flex flex-wrap items-center gap-3">
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--card)] px-3.5 py-2 shadow-2xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Referencias 2026
+              Total Equipos
             </span>
             <p className="font-mono text-sm font-extrabold text-[var(--text-main)]">
               {inventory.length} ítems

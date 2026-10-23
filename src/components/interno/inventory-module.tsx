@@ -10,12 +10,14 @@ import {
   Plus,
   Search,
   FolderPlus,
-  ShieldAlert,
   CheckCircle2,
   Wrench,
   XCircle,
   Power,
   X,
+  Filter,
+  ArrowUpDown,
+  Layers,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -56,21 +58,11 @@ export function InventoryModule({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 rounded-xl bg-[var(--primary,#1d4ed8)] text-white px-4 py-2.5 text-xs font-bold shadow-xs">
             <Package className="h-4 w-4" strokeWidth={2} />
-            <span>Catálogo Maestro 2026</span>
+            <span>Catálogo de Equipos</span>
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold text-white">
               {items.length}
             </span>
           </div>
-        </div>
-
-        {/* Nota de Aislamiento de Datos Inventario vs Cotizador */}
-        <div className="flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/8 px-3.5 py-2 text-xs text-[var(--text-main)]">
-          <ShieldAlert className="h-4 w-4 text-[var(--primary,#1d4ed8)] shrink-0" />
-          <span>
-            <strong>Regla de aislamiento:</strong> El Cotizador solo transfiere el{" "}
-            <span className="underline font-bold">Nombre del equipo</span> de ítems con el switch{" "}
-            <strong>En Cotizador</strong> activo. Stock, Estado y Precio son exclusivos del inventario.
-          </span>
         </div>
       </div>
 
@@ -135,11 +127,12 @@ function InventoryCatalogTab({
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [flowFilter, setFlowFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"code" | "name" | "stock_desc" | "stock_asc" | "status" | "active">("code");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Modales de Creación (Nuevo Equipo 2026 / Nueva Categoría)
+  // Modales de Creación (Nuevo Equipo / Nueva Categoría)
   const [showNewItemModal, setShowNewItemModal] = useState(false);
   const [showNewCatModal, setShowNewCatModal] = useState(false);
   const [newCategoryLabel, setNewCategoryLabel] = useState("");
@@ -152,7 +145,7 @@ function InventoryCatalogTab({
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return items.filter((it) => {
+    const result = items.filter((it) => {
       if (selectedCategory !== "ALL" && it.category !== selectedCategory) return false;
       if (statusFilter !== "ALL" && (it.equipmentStatus || "Disponible") !== statusFilter)
         return false;
@@ -162,8 +155,6 @@ function InventoryCatalogTab({
         const hay = [
           it.itemCode,
           it.name,
-          it.originalName,
-          it.notes,
           categoryLabelMap.get(it.category) || it.category,
         ]
           .filter(Boolean)
@@ -173,7 +164,29 @@ function InventoryCatalogTab({
       }
       return true;
     });
-  }, [items, selectedCategory, statusFilter, flowFilter, searchQuery, categoryLabelMap]);
+
+    result.sort((a, b) => {
+      if (sortBy === "name") {
+        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      }
+      if (sortBy === "stock_desc") {
+        return (b.stock ?? 0) - (a.stock ?? 0);
+      }
+      if (sortBy === "stock_asc") {
+        return (a.stock ?? 0) - (b.stock ?? 0);
+      }
+      if (sortBy === "status") {
+        return (a.equipmentStatus || "Disponible").localeCompare(b.equipmentStatus || "Disponible");
+      }
+      if (sortBy === "active") {
+        return (b.active ? 1 : 0) - (a.active ? 1 : 0);
+      }
+      // default: code
+      return (a.itemCode || "").localeCompare(b.itemCode || "", undefined, { numeric: true });
+    });
+
+    return result;
+  }, [items, selectedCategory, statusFilter, flowFilter, searchQuery, sortBy, categoryLabelMap]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -290,80 +303,120 @@ function InventoryCatalogTab({
 
   return (
     <div className="space-y-4">
-      {/* Barra Superior de Filtros y Acciones de Administración */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 shadow-2xs space-y-4">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          {/* Buscador */}
+      {/* Motor de Filtrado y Control Corporativo de Inventario */}
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] p-4 shadow-2xs space-y-3">
+        {/* Fila 1: Buscador y Acciones Principales */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por código (INV-001), nombre 2026, nombre 2025 o nota técnica..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] pl-10 pr-4 py-2 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-blue-600"
+              placeholder="Buscar por código (INV-001), nombre o categoría..."
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] py-2.5 pl-10 pr-4 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary,#1d4ed8)] transition"
             />
           </div>
 
-          {/* Filtros de Estado y Activador */}
-          <div className="flex flex-wrap items-center gap-2">
+          {canEdit && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowNewCatModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-main)] transition cursor-pointer"
+              >
+                <FolderPlus className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
+                <span>Nueva Categoría</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowNewItemModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-4 py-2.5 text-xs font-bold text-white transition cursor-pointer shadow-xs"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Añadir Equipo</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Fila 2: Filtros Avanzados, Estado, Flujo y Ordenamiento */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+          {/* Filtro por Categoría Principal */}
+          <div className="flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] outline-none"
+            >
+              <option value="ALL">Todas las Categorías ({items.length})</option>
+              {categories.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label} ({categoryCounts.get(c.key) || 0})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Filtro por Estado Operativo */}
+          <div className="flex items-center gap-1.5">
+            <Filter className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] outline-none"
-              aria-label="Filtrar por estado del equipo"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] outline-none"
             >
               <option value="ALL">Estado: Todos</option>
               <option value="Disponible">Disponible</option>
               <option value="En mantenimiento">En mantenimiento</option>
               <option value="Fuera de servicio">Fuera de servicio</option>
             </select>
+          </div>
 
+          {/* Filtro por Flujo en Cotizador */}
+          <div className="flex items-center gap-1.5">
+            <Power className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <select
               value={flowFilter}
               onChange={(e) =>
                 setFlowFilter(e.target.value as "ALL" | "ACTIVE" | "INACTIVE")
               }
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] outline-none"
-              aria-label="Filtrar por visibilidad en el cotizador"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] outline-none"
             >
-              <option value="ALL">Flujo Cotizador: Todos</option>
+              <option value="ALL">Flujo: Todos</option>
               <option value="ACTIVE">Habilitados en Cotizador</option>
               <option value="INACTIVE">Deshabilitados en Cotizador</option>
             </select>
+          </div>
 
-            {canEdit && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowNewCatModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] hover:bg-[var(--card-hover)] px-3 py-2 text-xs font-bold text-[var(--text-main)] transition cursor-pointer"
-                >
-                  <FolderPlus className="h-3.5 w-3.5 text-[var(--primary,#1d4ed8)]" />
-                  <span>Nueva Categoría</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowNewItemModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary,#1d4ed8)] hover:bg-[var(--primary-hover,#1e40af)] px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer shadow-xs"
-                >
-                  <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>Añadir Equipo 2026</span>
-                </button>
-              </>
-            )}
+          {/* Ordenamiento Inteligente */}
+          <div className="flex items-center gap-1.5">
+            <ArrowUpDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text-main)] outline-none"
+            >
+              <option value="code">Código de Inventario</option>
+              <option value="name">Alfabético por Nombre (A-Z)</option>
+              <option value="stock_desc">Mayor Stock primero</option>
+              <option value="stock_asc">Menor Stock primero</option>
+              <option value="status">Estado Operativo</option>
+              <option value="active">Primero Habilitados en Cotizador</option>
+            </select>
           </div>
         </div>
 
-        {/* Filtro Nativo Preestablecido de Categorías */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {/* Fila 3: Chips Rápidos de Categorías */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5">
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
             className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
               selectedCategory === "ALL"
-                ? "bg-[var(--primary,#1d4ed8)] text-white"
+                ? "bg-[var(--primary,#1d4ed8)] text-white shadow-xs"
                 : "bg-[var(--surface-bg)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
             }`}
           >
@@ -379,7 +432,7 @@ function InventoryCatalogTab({
                 onClick={() => setSelectedCategory(cat.key)}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "bg-[var(--primary,#1d4ed8)] text-white"
+                    ? "bg-[var(--primary,#1d4ed8)] text-white shadow-xs"
                     : "bg-[var(--surface-bg)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-subtle)]"
                 }`}
               >
@@ -458,20 +511,19 @@ function InventoryCatalogTab({
         />
       )}
 
-      {/* Tabla Maestra de Equipos 2026 */}
+      {/* Tabla de Equipos */}
       <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--card)] shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                 <th className="py-3 pl-4 pr-2">ID</th>
-                <th className="py-3 px-3">Nombre del Equipo (Transferible al Cotizador)</th>
+                <th className="py-3 px-3">Nombre del Equipo</th>
                 <th className="py-3 px-3">Categoría</th>
                 {canViewStock && <th className="py-3 px-3 text-center">Cant. / Stock</th>}
-                <th className="py-3 px-3">Estado (Solo Inv.)</th>
-                {canViewStock && <th className="py-3 px-3 text-right">Precio (Solo Inv.)</th>}
-                {canViewStock && <th className="py-3 px-3">Notas Internas</th>}
-                <th className="py-3 px-3 text-center">En Cotizador (Flujo)</th>
+                <th className="py-3 px-3">Estado</th>
+                {canViewStock && <th className="py-3 px-3 text-right">Precio</th>}
+                <th className="py-3 px-3 text-center">En Cotizador</th>
                 {canEdit && <th className="py-3 pl-2 pr-4 text-right">Acciones</th>}
               </tr>
             </thead>
@@ -479,7 +531,7 @@ function InventoryCatalogTab({
               {filteredItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={8}
                     className="py-10 text-center text-xs text-[var(--text-muted)]"
                   >
                     No se encontraron equipos con los filtros seleccionados.
@@ -491,7 +543,7 @@ function InventoryCatalogTab({
                   if (isEditing) {
                     return (
                       <tr key={it.id} className="bg-[var(--surface-bg)]">
-                        <td colSpan={9} className="p-4">
+                        <td colSpan={8} className="p-4">
                           <EditMasterItemInline
                             item={it}
                             categories={categories}
@@ -514,11 +566,6 @@ function InventoryCatalogTab({
                       </td>
                       <td className="py-3 px-3">
                         <p className="font-bold text-[var(--text-main)]">{it.name}</p>
-                        {it.originalName && it.originalName !== it.name && (
-                          <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                            Ref. 2025: {it.originalName}
-                          </p>
-                        )}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-main)]">
@@ -536,13 +583,6 @@ function InventoryCatalogTab({
                       {canViewStock && (
                         <td className="py-3 px-3 text-right font-mono font-bold tabular-nums text-[var(--text-main)] whitespace-nowrap">
                           {it.unitPrice > 0 ? `$${cop(it.unitPrice)}` : "$0"}
-                        </td>
-                      )}
-                      {canViewStock && (
-                        <td className="py-3 px-3 max-w-[200px]">
-                          <p className="truncate text-[11px] text-[var(--text-muted)]" title={it.notes || ""}>
-                            {it.notes || "—"}
-                          </p>
                         </td>
                       )}
                       <td className="py-3 px-3 text-center">
@@ -642,7 +682,7 @@ function EditMasterItemInline({
         </div>
         <div className="sm:col-span-2">
           <label className={labelCls}>
-            Nombre del equipo (Único dato transferible al cotizador) *
+            Nombre del equipo *
           </label>
           <input
             value={name}
@@ -666,9 +706,9 @@ function EditMasterItemInline({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <label className={labelCls}>Cantidad / Stock (Solo inventario)</label>
+          <label className={labelCls}>Cantidad / Stock</label>
           <input
             type="number"
             min={0}
@@ -678,7 +718,7 @@ function EditMasterItemInline({
           />
         </div>
         <div>
-          <label className={labelCls}>Estado del equipo (Solo inventario)</label>
+          <label className={labelCls}>Estado del equipo</label>
           <select
             value={equipmentStatus}
             onChange={(e) => setEquipmentStatus(e.target.value as EquipmentStatus)}
@@ -690,7 +730,7 @@ function EditMasterItemInline({
           </select>
         </div>
         <div>
-          <label className={labelCls}>Precio interno COP (Solo inventario)</label>
+          <label className={labelCls}>Precio interno (COP)</label>
           <input
             value={unitPrice}
             onChange={(e) => setUnitPrice(formatCopInput(e.target.value))}
@@ -699,24 +739,6 @@ function EditMasterItemInline({
             className={inputCls}
           />
         </div>
-        <div>
-          <label className={labelCls}>Nombre original (2025)</label>
-          <input
-            value={originalName}
-            onChange={(e) => setOriginalName(e.target.value)}
-            className={inputCls}
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className={labelCls}>Notas técnicas internas (Solo inventario)</label>
-        <input
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Observaciones de bodega, conectores, seriales..."
-          className={inputCls}
-        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
@@ -814,7 +836,7 @@ function NewMasterItemModal({
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Error");
-      toast({ title: `Equipo «${name.trim()}» añadido al Inventario 2026` });
+      toast({ title: `Equipo «${name.trim()}» añadido al Inventario` });
       onCreated(d.item);
     } catch {
       toast({ title: "No se pudo crear el equipo", variant: "destructive" });
@@ -832,10 +854,10 @@ function NewMasterItemModal({
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h3 className="font-display text-base font-bold text-[var(--text-main)]">
-              Registrar Nuevo Equipo (Estructura Maestra 2026)
+              Registrar Nuevo Equipo de Inventario
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              Solo el nombre del equipo se transferirá al cotizador cuando actives su switch.
+              Añade un equipo a la base de datos técnica con su stock y categoría.
             </p>
           </div>
           <button
@@ -849,7 +871,7 @@ function NewMasterItemModal({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className={labelCls}>ID / Código 2026</label>
+            <label className={labelCls}>Código de Inventario</label>
             <input
               value={itemCode}
               onChange={(e) => setItemCode(e.target.value)}
@@ -872,34 +894,23 @@ function NewMasterItemModal({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className={labelCls}>
-              Nombre del equipo (Transferible al Cotizador) *
-            </label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ej: Cabina Activa QSC K12.2"
-              className={inputCls}
-              required
-              autoFocus
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Nombre original (2025)</label>
-            <input
-              value={originalName}
-              onChange={(e) => setOriginalName(e.target.value)}
-              placeholder="Opcional"
-              className={inputCls}
-            />
-          </div>
+        <div>
+          <label className={labelCls}>
+            Nombre del equipo *
+          </label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ej: Cabina Activa QSC K12.2"
+            className={inputCls}
+            required
+            autoFocus
+          />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className={labelCls}>Cantidad / Stock (Solo inventario)</label>
+            <label className={labelCls}>Cantidad / Stock</label>
             <input
               type="number"
               min={0}
@@ -909,7 +920,7 @@ function NewMasterItemModal({
             />
           </div>
           <div>
-            <label className={labelCls}>Estado del equipo (Solo inventario)</label>
+            <label className={labelCls}>Estado del equipo</label>
             <select
               value={equipmentStatus}
               onChange={(e) => setEquipmentStatus(e.target.value as EquipmentStatus)}
@@ -921,7 +932,7 @@ function NewMasterItemModal({
             </select>
           </div>
           <div>
-            <label className={labelCls}>Precio interno COP (Solo inventario)</label>
+            <label className={labelCls}>Precio interno (COP)</label>
             <input
               value={unitPrice}
               onChange={(e) => setUnitPrice(formatCopInput(e.target.value))}
@@ -932,15 +943,6 @@ function NewMasterItemModal({
           </div>
         </div>
 
-        <div>
-          <label className={labelCls}>Notas internas (Solo inventario)</label>
-          <input
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Especificaciones internas de bodega..."
-            className={inputCls}
-          />
-        </div>
 
         <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
           <label className="flex items-center gap-2 text-xs font-bold text-[var(--text-main)] cursor-pointer">

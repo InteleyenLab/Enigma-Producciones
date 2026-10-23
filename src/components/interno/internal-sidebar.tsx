@@ -133,7 +133,7 @@ export function InternalSidebar() {
       title: "Inventario",
       items: [
         {
-          label: "Inventario 2026",
+          label: "Inventario",
           href: "/interno/inventario",
           icon: Boxes,
           match: (p) => p.startsWith("/interno/inventario"),
