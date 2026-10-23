@@ -1,3 +1,4 @@
+import "server-only";
 // Carga la configuración del cotizador desde la BD con valores por defecto seguros.
 import { db } from "@/lib/db";
 import type { CotizadorSettings } from "@/lib/quote";
