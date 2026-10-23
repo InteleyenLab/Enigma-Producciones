@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { authFetch } from "@/lib/interno-client";
-import { DEFAULT_TERMS_TEXT } from "@/lib/interno-settings";
+import { DEFAULT_TERMS_TEXT } from "@/lib/quote";
 import type {
   InternalRole,
   InternalUserPublic,

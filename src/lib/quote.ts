@@ -25,6 +25,14 @@ export function statusMeta(s: string) {
 /** Primer número consecutivo de cotización (configurado por el usuario). */
 export const QUOTE_NUMBER_START = 1586;
 
+export const DEFAULT_TERMS_TEXT = [
+  "La propuesta se hará efectiva al cancelar el 30% inicial del valor total. El otro 70% se recibirá 7 días antes del evento.",
+  "Esta propuesta tiene validez de 15 días a partir de su fecha de expedición.",
+  "La cena de staff deberá ser suministrada por el contratante.",
+  "La propuesta cubre 8 horas de servicio.",
+  "Se requiere de un día previo de montaje.",
+].join("\n");
+
 /** Etiqueta del número: #1586 */
 export function quoteNumberLabel(n: number): string {
   return `#${String(n).padStart(4, "0")}`;

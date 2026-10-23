@@ -17,13 +17,9 @@ export const SETTING_KEYS = [
   "google_sheets_last_sync",
 ] as const;
 
-export const DEFAULT_TERMS_TEXT = [
-  "La propuesta se hará efectiva al cancelar el 30% inicial del valor total. El otro 70% se recibirá 7 días antes del evento.",
-  "Esta propuesta tiene validez de 15 días a partir de su fecha de expedición.",
-  "La cena de staff deberá ser suministrada por el contratante.",
-  "La propuesta cubre 8 horas de servicio.",
-  "Se requiere de un día previo de montaje.",
-].join("\n");
+import { DEFAULT_TERMS_TEXT } from "@/lib/quote";
+
+export { DEFAULT_TERMS_TEXT };
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
   terms_default: DEFAULT_TERMS_TEXT,
