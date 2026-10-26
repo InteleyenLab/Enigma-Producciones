@@ -45,6 +45,98 @@ export default function RootLayout({
             __html: `(function(){try{var d=document.documentElement;d.classList.remove("light");d.classList.add("dark");d.style.colorScheme="dark";localStorage.setItem("enigma-theme","dark");}catch(e){}})();`,
           }}
         />
+        {/* Datos Estructurados Schema.org (JSON-LD) para Google, Gemini, ChatGPT y Claude */}
+        <script
+          id="enigma-schema-org"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "LocalBusiness",
+              name: "ENIGMA Producciones",
+              alternateName: "ENIGMA Producciones Cartagena",
+              description:
+                "Empresa líder en producción técnica de eventos, sonido profesional, iluminación arquitectónica, pantallas LED y estructuras para bodas y eventos corporativos en Cartagena de Indias, Colombia.",
+              url: "https://www.enigmaproducciones.com",
+              logo: "https://www.enigmaproducciones.com/images/logo-e.png",
+              image: "https://www.enigmaproducciones.com/images/logo-e.png",
+              telephone: "+573001234567",
+              email: "contacto@enigmaproducciones.com",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Cartagena de Indias",
+                addressRegion: "Bolívar",
+                addressCountry: "CO",
+              },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: 10.3997,
+                longitude: -75.5144,
+              },
+              areaServed: [
+                { "@type": "City", name: "Cartagena de Indias" },
+                { "@type": "AdministrativeArea", name: "Barú" },
+                { "@type": "AdministrativeArea", name: "Islas del Rosario" },
+                { "@type": "City", name: "Barranquilla" },
+              ],
+              priceRange: "$$$",
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                  ],
+                  opens: "08:00",
+                  closes: "20:00",
+                },
+              ],
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                name: "Servicios Técnicos para Eventos",
+                itemListElement: [
+                  {
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: "Sonido Profesional Line Array",
+                      description: "Sistemas acústicos de alta fidelidad para conciertos, bodas y congresos.",
+                    },
+                  },
+                  {
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: "Iluminación Robótica & Arquitectónica",
+                      description: "Cabezas móviles Beam, bañado de fachadas coloniales y diseño lumínico para bodas.",
+                    },
+                  },
+                  {
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: "Pantallas LED de Alta Resolución",
+                      description: "Pantallas modulares P2.9 y P3.9 para proyección visual y eventos corporativos.",
+                    },
+                  },
+                  {
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: "Tarimas, Techos & Estructuras Truss",
+                      description: "Montajes aéreos certificados y tarimas modulares sobre cualquier superficie.",
+                    },
+                  },
+                ],
+              },
+            }),
+          }}
+        />
         <LangProvider>{children}</LangProvider>
         <Toaster />
       </body>
