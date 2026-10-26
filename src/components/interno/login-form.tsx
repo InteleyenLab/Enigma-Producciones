@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, User, Eye, EyeOff, Loader2, ShieldCheck, KeyRound } from "lucide-react";
+import { Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
 import { saveClientSessionToken, getClientSessionToken } from "@/lib/interno-client";
 
 export function LoginForm() {
@@ -27,12 +27,6 @@ export function LoginForm() {
         .catch(() => {});
     }
   }, [router]);
-
-  function autofill() {
-    setUser("enigma");
-    setPassword("EnigmaCotizas2026");
-    setError("");
-  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,31 +65,6 @@ export function LoginForm() {
 
   return (
     <div className="space-y-4 text-[#f4efe4]">
-      {/* Credenciales de Superadministrador con la estética oficial de la marca ENIGMA */}
-      <div className="rounded-xl border border-[#c9a227]/25 !bg-[#0d0c09] p-3.5 text-xs space-y-2.5 shadow-inner">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#c9a227] shrink-0" />
-            <span className="font-bold !text-[#f4efe4]">Acceso Privado · Superadministrador</span>
-          </div>
-          <button
-            type="button"
-            onClick={autofill}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#c9a227] px-2.5 py-1 text-[11px] font-bold text-[#0b0a08] hover:bg-[#e8cf7a] transition cursor-pointer shadow-xs active:scale-95"
-          >
-            <KeyRound className="h-3 w-3" />
-            Autocompletar
-          </button>
-        </div>
-        <div className="space-y-1 rounded-lg border border-[#c9a227]/15 !bg-[#0b0a08] p-2.5 font-mono text-[11px] !text-[#a89c82]">
-          <p>
-            Usuario: <strong className="!text-[#f4efe4] font-semibold">enigma</strong>
-          </p>
-          <p>
-            Contraseña: <strong className="!text-[#f4efe4] font-semibold">EnigmaCotizas2026</strong>
-          </p>
-        </div>
-      </div>
 
       <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" suppressHydrationWarning>
         <div className="relative" suppressHydrationWarning>
