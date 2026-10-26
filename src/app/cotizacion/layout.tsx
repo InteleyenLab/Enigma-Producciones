@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
 
 // Versión interactiva para clientes (/cotizacion/<token>): misma tipografía del
-// PDF (Poppins + Inter) para que se vea idéntica a la hoja de cotización.
-const poppins = Poppins({
-  variable: "--font-pop",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const inter = Inter({
-  variable: "--font-int",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+// PDF (Poppins + Inter con fallbacks del sistema) para que se vea idéntica a la hoja de cotización.
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
 export default function CotizacionLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${poppins.variable} ${inter.variable} min-h-screen`}>{children}</div>;
+  return (
+    <div
+      className="min-h-screen"
+      style={
+        {
+          "--font-pop": "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "--font-int": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        } as React.CSSProperties
+      }
+    >
+      {children}
+    </div>
+  );
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Inter, Poppins } from "next/font/google";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/interno-auth";
 import { loadSettings } from "@/lib/interno-settings";
@@ -13,17 +12,8 @@ import { PrintButton } from "@/components/interno/print-button";
 import { quoteNumberLabel } from "@/lib/quote";
 import { ensureShareToken, originFromHeaders } from "@/lib/share";
 
-const poppins = Poppins({
-  variable: "--font-pop",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const inter = Inter({
-  variable: "--font-int",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+// Tipografías estándar y estables para el PDF (Poppins / Inter con fallbacks del sistema)
+// Evita el crash del loader de next/font/google en entornos de build aislados sin red externa.
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +71,10 @@ export default async function QuotePdfPage({
 
       <style>{`
         @page { size: 216mm 356mm; margin: 0; }
+        :root {
+          --font-pop: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          --font-int: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
         .font-pop { font-family: var(--font-pop), ui-sans-serif, sans-serif; }
       `}</style>
       <style>{`
@@ -90,7 +84,7 @@ export default async function QuotePdfPage({
         }
       `}</style>
 
-      <div className={`${poppins.variable} ${inter.variable} flex min-h-screen justify-center bg-[#3a3a3a] px-2 py-6 print:min-h-0 print:bg-white print:p-0`}>
+      <div className="flex min-h-screen justify-center bg-[#3a3a3a] px-2 py-6 print:min-h-0 print:bg-white print:p-0" style={{ fontFamily: "var(--font-int), sans-serif" }}>
         {/* ════ HOJA ÚNICA — OFICIO 216 × 356 mm (idéntica a la del cliente) ════ */}
         <QuoteSheet quote={quote} settings={settings} variant={variant} />
       </div>
