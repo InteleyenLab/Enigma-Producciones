@@ -123,7 +123,7 @@ export function LoginForm() {
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a227] via-[#e8cf7a] to-[#c9a227] hover:brightness-110 px-4 py-2.5 text-sm font-bold text-[#0b0a08] transition active:scale-[0.98] disabled:opacity-60 cursor-pointer shadow-lg shadow-[#c9a227]/20"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-          {loading ? "Verificando credenciales…" : "Ingresar al Cotizador"}
+          {loading ? "Verificando credenciales…" : "Iniciar sesión"}
         </button>
       </form>
     </div>

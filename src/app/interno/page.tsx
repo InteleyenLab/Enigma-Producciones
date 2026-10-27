@@ -47,12 +47,9 @@ export default async function InternoLoginPage() {
             ENIGMA
           </h1>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#c9a227]">
-            PRODUCCIONES · PORTAL PRIVADO
+            PORTAL PRIVADO
           </p>
           <div className="gold-line mx-auto my-3 w-28" />
-          <p className="text-xs leading-relaxed text-[#a89c82]">
-            Ingresa tus credenciales privadas para acceder al sistema de cotizaciones, clientes e inventario 2026.
-          </p>
         </div>
 
         {/* Tarjeta del formulario con la paleta y acabado de la Página Pública de ENIGMA */}

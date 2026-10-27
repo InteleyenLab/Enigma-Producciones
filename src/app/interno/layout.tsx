@@ -13,7 +13,7 @@ export default function InternoLayout({ children }: { children: React.ReactNode 
     <InternoThemeProvider>
       {children}
       <footer className="mt-auto border-t border-[var(--border-subtle)] py-4 text-center text-[11px] font-medium tracking-wide text-[var(--text-muted)] print:hidden">
-        <span>ENIGMA Producciones · Workspace de Gestión</span>
+        <span>ENIGMA Producciones</span>
       </footer>
     </InternoThemeProvider>
   );
