@@ -25,11 +25,12 @@ export function HomeHero() {
       <motion.div style={{ y }} className="absolute inset-0 -z-10">
         <Image
           src="/images/hero/hero-main.jpg"
-          alt=""
+          alt="ENIGMA Producciones — Producción técnica de eventos Cartagena"
           fill
           priority
+          quality={80}
           className="object-cover"
-          sizes="100vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0b0a08]/78 via-[#0b0a08]/45 to-[#0b0a08]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(11,10,8,0.55)_100%)]" />

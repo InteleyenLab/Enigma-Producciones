@@ -35,6 +35,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body
         suppressHydrationWarning
         className="antialiased bg-background text-foreground min-h-screen flex flex-col"
