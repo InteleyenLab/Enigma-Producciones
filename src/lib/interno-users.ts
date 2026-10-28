@@ -226,16 +226,18 @@ export function verifyPassword(plain: string, storedHash: string): boolean {
 }
 
 function getDefaultSuperAdminUser(): InternalUser {
-  const defaultUsername = (process.env.APP_USER || "enigma").trim().toLowerCase();
-  const defaultPass = (process.env.APP_PASSWORD || "EnigmaCotizas2026").trim();
+  const defaultUsername = (process.env.APP_USER || "").trim().toLowerCase();
+  const defaultPass = (process.env.APP_PASSWORD || "").trim();
+  const hasValidCreds = Boolean(defaultUsername && defaultPass);
+
   return {
     id: "usr_superadmin_enigma",
-    username: defaultUsername,
-    passwordHash: hashPassword(defaultPass),
+    username: defaultUsername || "superadmin",
+    passwordHash: hasValidCreds ? hashPassword(defaultPass) : "",
     displayName: "Carlos Antonio Puello Castellón",
-    email: "enigmaproduccionesctg@gmail.com",
+    email: "contacto@enigmaproducciones.com",
     roleId: "SUPERADMIN",
-    active: true,
+    active: hasValidCreds,
     createdAt: "2026-01-01T00:00:00.000Z",
   };
 }

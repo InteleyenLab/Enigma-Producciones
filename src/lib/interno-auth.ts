@@ -11,9 +11,18 @@ const COOKIE_NAME = "enigma_interno_session";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
 
 function credentials() {
-  const user = (process.env.APP_USER || "enigma").trim().toLowerCase();
-  const password = (process.env.APP_PASSWORD || "EnigmaCotizas2026").trim();
-  const secret = process.env.APP_SECRET || "enigma_production_session_secret_key_2026_super_safe";
+  const user = (process.env.APP_USER || "").trim().toLowerCase();
+  const password = (process.env.APP_PASSWORD || "").trim();
+  const secret = (process.env.APP_SECRET || "").trim();
+
+  if (!user || !password || !secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "FATAL: APP_USER, APP_PASSWORD y APP_SECRET deben estar definidos como variables de entorno seguras en producción."
+      );
+    }
+  }
+
   return { user, password, secret };
 }
 
@@ -24,6 +33,8 @@ function sign(secret: string, payload: string) {
 /** Verifica credenciales síncronas del Superadministrador de manera estricta y en tiempo constante. */
 export function verifyCredentials(user: unknown, password: unknown): string | null {
   const { user: expectedUser, password: expectedPass } = credentials();
+  if (!expectedUser || !expectedPass) return null;
+
   const u = typeof user === "string" ? user.trim().toLowerCase() : "";
   const p = typeof password === "string" ? password.trim() : "";
   if (!u || !p) return null;
@@ -129,10 +140,7 @@ export const SESSION_MAX_AGE = SESSION_MS / 1000;
 /** Para server components: exige sesión o redirige al login. Devuelve el username. */
 export async function requireSession(tokenCandidate?: string | null): Promise<string> {
   const store = await cookies();
-  const token =
-    tokenCandidate ||
-    store.get(COOKIE_NAME)?.value ||
-    store.get("enigma_token")?.value;
+  const token = tokenCandidate || store.get(COOKIE_NAME)?.value;
   const user = verifySessionToken(token);
   if (!user) redirect("/interno");
   return user;
@@ -152,25 +160,9 @@ export async function apiSession(req?: any): Promise<string | null> {
         const u = verifySessionToken(xToken);
         if (u) return u;
       }
-      if (req.nextUrl?.searchParams?.get("s")) {
-        const u = verifySessionToken(req.nextUrl.searchParams.get("s"));
-        if (u) return u;
-      } else if (req.url) {
-        const urlObj = new URL(req.url, "http://localhost");
-        const s = urlObj.searchParams.get("s");
-        if (s) {
-          const u = verifySessionToken(s);
-          if (u) return u;
-        }
-      }
       const rc1 = req.cookies?.get?.(COOKIE_NAME)?.value;
       if (rc1) {
         const u = verifySessionToken(rc1);
-        if (u) return u;
-      }
-      const rc2 = req.cookies?.get?.("enigma_token")?.value;
-      if (rc2) {
-        const u = verifySessionToken(rc2);
         if (u) return u;
       }
     } catch {}
@@ -178,7 +170,7 @@ export async function apiSession(req?: any): Promise<string | null> {
 
   try {
     const store = await cookies();
-    const token = store.get(COOKIE_NAME)?.value || store.get("enigma_token")?.value;
+    const token = store.get(COOKIE_NAME)?.value;
     return verifySessionToken(token);
   } catch {
     return null;

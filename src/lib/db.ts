@@ -128,7 +128,7 @@ async function ensureInitialData(client: any) {
             { categoryKey: 'energia', itemName: 'UPS Star Tec', description: '', qty: 1, unitPrice: 20000 },
           ]),
           extras: JSON.stringify([
-            { categoryKey: 'pistas', itemName: 'Pista tablero MDF', description: 'Stock: 21 (Disponible)', qty: 1, unitPrice: 22222 },
+            { categoryKey: 'pistas', itemName: 'Pista tablero MDF', description: '', qty: 1, unitPrice: 22222 },
           ]),
           terms: [
             'La propuesta se hará efectiva al cancelar el 30% inicial del valor total. El otro 70% se recibirá 7 días antes del evento.',

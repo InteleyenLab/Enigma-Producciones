@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules
+package-lock.json
 /.pnp
 .pnp.*
 .yarn/*
@@ -55,11 +56,15 @@ prompt
 server.log
 # Skills directory
 /skills/
-# Base de datos: la exportación completa del propietario SÍ incluye db/custom.db
-# (⚠ si el repo de GitHub va a ser PÚBLICO, vuelve a ignorar /db/ y *.db)
-/db/custom.db-journal
+# Base de datos SQLite — NUNCA al repositorio Git (datos privados y credenciales)
+/db/*.db
+/db/*.db-journal
 /db/*.db-wal
 /db/*.db-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Entorno sandbox / artefactos internos (no van a GitHub)
 /upload/

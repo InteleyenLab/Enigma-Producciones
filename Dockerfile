@@ -47,5 +47,5 @@ USER enigma
 EXPOSE 3000
 VOLUME ["/app/db"]
 
-# Aplica el esquema al volumen (si la BD está vacía) y arranca
-CMD ["sh", "-c", "bunx prisma db push --skip-generate && exec bun run start"]
+# Arranca la aplicación de producción
+CMD ["bun", "run", "start"]

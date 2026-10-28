@@ -46,6 +46,14 @@
   - Aislamiento de cotizaciones por autor (`GET /api/interno/quotes`, `GET /api/interno/quotes/[id]`, `PUT`, `PATCH` validan `canViewAllQuotes` y autoría con 403 Forbidden).
   - Protección de respaldo y sincronización de base de datos (`GET / POST /api/interno/cloud-sync` exige `canManageDatabase` o `canAccessConfig`).
   - Endurecimiento de cookies y tokens de sesión: cookies con `httpOnly: true`, `sameSite: "lax"`, `secure: true` en producción, eliminación del almacenamiento de token en cookie plana legible por JavaScript (`document.cookie = enigma_token=...`).
+- [x] **Auditoría de Seguridad — Bloque 1 (Criptografía, Secretos y Tokens)**:
+  - Eliminación absoluta de secretos y contraseñas por defecto en código (`APP_USER`, `APP_PASSWORD`, `APP_SECRET` son obligatorias y arrojan error fatal si faltan en producción).
+  - Eliminación total de la aceptación y propagación de tokens en la URL (`?s=`) en `interno-auth.ts`, `interno-client.ts` y `interno-session-url.ts`, blindando logs, historial y cabeceras `Referer`.
+- [x] **Auditoría de Seguridad — Bloque 2 (Protección de Base de Datos y Build Seguro)**:
+  - Retiro de `db/custom.db` del índice de Git (`git rm --cached`) y protección exhaustiva de archivos de base de datos en `.gitignore` (`*.db`, `*.db-journal`, `*.db-wal`, `*.db-shm`).
+  - Desacople completo entre compilación y mutación de base de datos (`npm run build` corre estrictamente `next build`, sin `prisma db push --accept-data-loss`).
+  - Eliminación de ejecución de migraciones automáticas en el arranque de contenedor en `Dockerfile`.
+  - Corrección de la semilla de cotización en `src/lib/db.ts` eliminando descripciones de stock prohibidas.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.

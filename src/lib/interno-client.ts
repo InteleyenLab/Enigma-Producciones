@@ -7,32 +7,16 @@ const TOKEN_KEY = "enigma_token";
 export function getClientSessionToken(): string | null {
   if (typeof window === "undefined") return null;
 
-  // 1. URL search params actual (?s=...)
+  // 1. sessionStorage (aislado por pestaña)
   try {
-    const sp = new URLSearchParams(window.location.search);
-    const s = sp.get("s");
-    if (s) {
-      saveClientSessionToken(s);
-      return s;
-    }
+    const s = sessionStorage.getItem(TOKEN_KEY);
+    if (s) return s;
   } catch {}
 
   // 2. localStorage
   try {
     const s = localStorage.getItem(TOKEN_KEY);
     if (s) return s;
-  } catch {}
-
-  // 3. sessionStorage
-  try {
-    const s = sessionStorage.getItem(TOKEN_KEY);
-    if (s) return s;
-  } catch {}
-
-  // 4. document.cookie no-httpOnly fallback
-  try {
-    const match = document.cookie.match(/enigma_token=([^;]+)/);
-    if (match?.[1]) return decodeURIComponent(match[1]);
   } catch {}
 
   return null;
@@ -63,7 +47,7 @@ export function clearClientSessionToken() {
 
 export { withInternalSession } from "@/lib/interno-session-url";
 
-/** fetch enriquecido con el token de sesión en cabecera Authorization y parámetro de consulta */
+/** fetch enriquecido con el token de sesión en cabecera Authorization sin exponer tokens en la URL */
 export async function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const token = getClientSessionToken();
   const headers = new Headers(init?.headers || {});
@@ -77,19 +61,7 @@ export async function authFetch(input: RequestInfo | URL, init?: RequestInit): P
     }
   }
 
-  let finalUrl = input;
-  if (typeof input === "string" && token && input.startsWith("/api/interno")) {
-    try {
-      const [path, search] = input.split("?");
-      const sp = new URLSearchParams(search || "");
-      if (!sp.has("s")) {
-        sp.set("s", token);
-      }
-      finalUrl = `${path}?${sp.toString()}`;
-    } catch {}
-  }
-
-  const res = await fetch(finalUrl, {
+  const res = await fetch(input, {
     ...init,
     headers,
     credentials: "include",
