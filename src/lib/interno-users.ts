@@ -39,7 +39,6 @@ export interface InternalUser {
   id: string;
   username: string;
   passwordHash: string;
-  passwordPlainHint?: string;
   displayName: string;
   email: string;
   roleId: string;
@@ -50,7 +49,6 @@ export interface InternalUser {
 export interface InternalUserPublic {
   id: string;
   username: string;
-  passwordPlainHint?: string;
   displayName: string;
   email: string;
   roleId: string;
@@ -191,7 +189,40 @@ export function normalizePermissions(raw: Partial<RolePermissions> | undefined |
 }
 
 export function hashPassword(plain: string): string {
-  return crypto.createHash("sha256").update(`enigma_salt_2026_${plain.trim()}`).digest("hex");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derivedKey = crypto.scryptSync(plain.trim(), salt, 64);
+  return `scrypt:${salt}:${derivedKey.toString("hex")}`;
+}
+
+export function verifyPassword(plain: string, storedHash: string): boolean {
+  if (!plain || !storedHash) return false;
+  const p = plain.trim();
+
+  // Formato moderno: scrypt:salt:hash
+  if (storedHash.startsWith("scrypt:")) {
+    const parts = storedHash.split(":");
+    if (parts.length !== 3) return false;
+    const [, salt, originalHex] = parts;
+    try {
+      const derivedKey = crypto.scryptSync(p, salt, 64);
+      const a = Buffer.from(derivedKey.toString("hex"), "hex");
+      const b = Buffer.from(originalHex, "hex");
+      if (a.length !== b.length) return false;
+      return crypto.timingSafeEqual(a, b);
+    } catch {
+      return false;
+    }
+  }
+
+  // Compatibilidad con hash legacy previo (sha256)
+  const legacyHash = crypto.createHash("sha256").update(`enigma_salt_2026_${p}`).digest("hex");
+  const a = Buffer.from(legacyHash);
+  const b = Buffer.from(storedHash);
+  if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+    return true;
+  }
+
+  return false;
 }
 
 function getDefaultSuperAdminUser(): InternalUser {
@@ -201,7 +232,6 @@ function getDefaultSuperAdminUser(): InternalUser {
     id: "usr_superadmin_enigma",
     username: defaultUsername,
     passwordHash: hashPassword(defaultPass),
-    passwordPlainHint: defaultPass,
     displayName: "Carlos Antonio Puello Castellón",
     email: "enigmaproduccionesctg@gmail.com",
     roleId: "SUPERADMIN",
@@ -296,7 +326,6 @@ export async function loadPublicUsers(): Promise<InternalUserPublic[]> {
     roleId: u.roleId,
     active: u.active,
     createdAt: u.createdAt,
-    passwordPlainHint: u.passwordPlainHint,
   }));
 }
 
@@ -324,12 +353,11 @@ export async function authenticateInternalUser(
   if (!u || !p) return null;
 
   const [users, roles] = await Promise.all([loadInternalUsers(), loadInternalRoles()]);
-  const incomingHash = hashPassword(p);
 
   const matchedUser = users.find((candidate) => {
     if (!candidate.active) return false;
     if (candidate.username.toLowerCase() !== u) return false;
-    return candidate.passwordHash === incomingHash || candidate.passwordPlainHint === p;
+    return verifyPassword(p, candidate.passwordHash);
   });
 
   if (!matchedUser) return null;

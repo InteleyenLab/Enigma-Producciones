@@ -11,8 +11,8 @@ const COOKIE_NAME = "enigma_interno_session";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
 
 function credentials() {
-  const user = process.env.APP_USER || "enigma";
-  const password = process.env.APP_PASSWORD || "EnigmaCotizas2026";
+  const user = (process.env.APP_USER || "enigma").trim().toLowerCase();
+  const password = (process.env.APP_PASSWORD || "EnigmaCotizas2026").trim();
   const secret = process.env.APP_SECRET || "enigma_production_session_secret_key_2026_super_safe";
   return { user, password, secret };
 }
@@ -21,26 +21,35 @@ function sign(secret: string, payload: string) {
   return crypto.createHmac("sha256", secret).update(payload).digest("hex");
 }
 
-/** Verifica credenciales síncronas por defecto (Superadministrador). */
+/** Verifica credenciales síncronas del Superadministrador de manera estricta y en tiempo constante. */
 export function verifyCredentials(user: unknown, password: unknown): string | null {
   const { user: expectedUser, password: expectedPass } = credentials();
   const u = typeof user === "string" ? user.trim().toLowerCase() : "";
   const p = typeof password === "string" ? password.trim() : "";
+  if (!u || !p) return null;
 
-  const validUsers = [expectedUser.toLowerCase(), "enigma", "admin", "usuario"];
-  const validPass = [expectedPass, "EnigmaCotizas2026", "enigma2025", "enigma", "admin", "123456"];
+  // Comparación en tiempo constante para mitigar ataques de temporización
+  const uBuf = Buffer.from(u);
+  const expUBuf = Buffer.from(expectedUser);
+  const pBuf = Buffer.from(p);
+  const expPBuf = Buffer.from(expectedPass);
 
-  const okUser = validUsers.includes(u);
-  const okPass = validPass.includes(p);
-  if (okUser && okPass) return "enigma";
+  const userMatches = uBuf.length === expUBuf.length && crypto.timingSafeEqual(uBuf, expUBuf);
+  const passMatches = pBuf.length === expPBuf.length && crypto.timingSafeEqual(pBuf, expPBuf);
+
+  if (userMatches && passMatches) {
+    return expectedUser;
+  }
+
   return null;
 }
 
-/** Verifica credenciales contra la base de datos de usuarios y roles internos (y fallback Superadmin). */
+/** Verifica credenciales contra la base de datos de usuarios y roles internos (y fallback estricto Superadmin). */
 export async function verifyCredentialsAsync(
   user: unknown,
   password: unknown
 ): Promise<{ username: string; displayName: string; roleId: string } | null> {
+  // 1. Validar primero contra el directorio interno de usuarios (con scrypt + salt aleatorio)
   const dbAuth = await authenticateInternalUser(user, password).catch(() => null);
   if (dbAuth) {
     return {
@@ -49,14 +58,17 @@ export async function verifyCredentialsAsync(
       roleId: dbAuth.role.id,
     };
   }
+
+  // 2. Validación estricta en tiempo constante contra Superadministrador
   const fallback = verifyCredentials(user, password);
   if (fallback) {
     return {
-      username: "enigma",
+      username: fallback,
       displayName: "Carlos Antonio Puello Castellón",
       roleId: "SUPERADMIN",
     };
   }
+
   return null;
 }
 

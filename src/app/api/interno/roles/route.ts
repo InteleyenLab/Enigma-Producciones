@@ -56,10 +56,7 @@ export async function GET(req: NextRequest) {
       permissions: profile.permissions,
     },
     roles,
-    users: users.map((u) => ({
-      ...u,
-      passwordPlainHint: canManage ? u.passwordPlainHint || "" : undefined,
-    })),
+    users,
   });
 }
 
@@ -222,9 +219,6 @@ export async function POST(req: NextRequest) {
         passwordHash: plainPassword
           ? hashPassword(plainPassword)
           : prev!.passwordHash,
-        passwordPlainHint: plainPassword
-          ? plainPassword
-          : prev?.passwordPlainHint,
         createdAt: prev?.createdAt || new Date().toISOString(),
       };
 

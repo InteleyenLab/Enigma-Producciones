@@ -198,7 +198,7 @@ function RolesAndUsersTab({
     setEditingUserId(u.id);
     setDisplayName(u.displayName || "");
     setUsername(u.username || "");
-    setPassword(u.passwordPlainHint || "");
+    setPassword("");
     setEmail(u.email || "");
     setSelectedRoleId(u.roleId || "SUPERADMIN");
     const roleObj = roles.find((r) => r.id === u.roleId);
