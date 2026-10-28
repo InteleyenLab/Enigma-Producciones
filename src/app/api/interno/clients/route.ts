@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
+import { resolveUserWithRole } from "@/lib/interno-users";
 import { formatClientName, generateClientCode } from "@/lib/client-utils";
 
 export async function GET(req: NextRequest) {
@@ -101,8 +102,17 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(username);
+  if (!role.permissions.canManageCrm && !role.permissions.canCreateQuotes) {
+    return NextResponse.json(
+      { error: "No tienes permiso para modificar clientes." },
+      { status: 403 }
+    );
   }
 
   try {
@@ -151,8 +161,17 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(username);
+  if (!role.permissions.canManageCrm && !role.permissions.canDeleteQuotes) {
+    return NextResponse.json(
+      { error: "No tienes permiso para eliminar clientes del directorio." },
+      { status: 403 }
+    );
   }
 
   try {

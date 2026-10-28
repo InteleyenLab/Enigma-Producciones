@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
-      sameSite: isHttps ? "none" : "lax",
+      sameSite: "lax",
       secure: isHttps,
       path: "/",
       maxAge: SESSION_MAX_AGE,

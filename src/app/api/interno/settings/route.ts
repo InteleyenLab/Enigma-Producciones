@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
+import { resolveUserWithRole } from "@/lib/interno-users";
 import { SETTING_KEYS } from "@/lib/interno-settings";
 
 export async function GET(req: NextRequest) {
@@ -18,8 +19,16 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
+  }
+  const { role } = await resolveUserWithRole(username);
+  if (!role.permissions.canAccessConfig && !role.permissions.canManageSettings) {
+    return NextResponse.json(
+      { error: "No tienes permiso para modificar la configuración del sistema." },
+      { status: 403 }
+    );
   }
   try {
     const body = await req.json();

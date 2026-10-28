@@ -41,10 +41,8 @@ export function getClientSessionToken(): string | null {
 export function saveClientSessionToken(token: string) {
   if (typeof window === "undefined" || !token) return;
   try {
-    localStorage.setItem(TOKEN_KEY, token);
     sessionStorage.setItem(TOKEN_KEY, token);
-    // Guarda cookie legible por el cliente por 7 días
-    document.cookie = `enigma_token=${encodeURIComponent(token)}; path=/; max-age=604800; SameSite=Lax`;
+    localStorage.setItem(TOKEN_KEY, token);
   } catch {}
 }
 

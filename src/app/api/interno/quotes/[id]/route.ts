@@ -8,6 +8,7 @@ import { expiryFromDays, type QuoteItem } from "@/lib/quote";
 import { formatClientName } from "@/lib/client-utils";
 import { sanitizeQuoteDescription } from "@/lib/inventory-service";
 import { getQuoteVersions, recordNewQuoteVersion } from "@/lib/quote-versions";
+import { loadQuoteAuthorsMap } from "@/lib/quote-authors";
 
 const VALID_STATUSES = new Set(["borrador", "enviada", "aprobada", "rechazada"]);
 
@@ -38,12 +39,24 @@ async function findId(req: NextRequest): Promise<string | null> {
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   const id = await findId(req);
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   try {
+    const { role } = await resolveUserWithRole(username);
+    if (!role.permissions.canViewAllQuotes) {
+      const authorsMap = await loadQuoteAuthorsMap();
+      const author = authorsMap[id]?.authorUsername?.toLowerCase();
+      if (author && author !== username.toLowerCase()) {
+        return NextResponse.json(
+          { error: "No tienes permiso para ver esta cotización." },
+          { status: 403 }
+        );
+      }
+    }
     const quote = await db.quote.findUnique({ where: { id } });
     if (!quote) return NextResponse.json({ error: "no_encontrada" }, { status: 404 });
     const settings = await loadSettings();
@@ -64,6 +77,16 @@ export async function PUT(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   try {
     const { user: currentUser, role: currentRole } = await resolveUserWithRole(username);
+    if (!currentRole.permissions.canViewAllQuotes) {
+      const authorsMap = await loadQuoteAuthorsMap();
+      const author = authorsMap[id]?.authorUsername?.toLowerCase();
+      if (author && author !== username.toLowerCase()) {
+        return NextResponse.json(
+          { error: "No tienes permiso para editar esta cotización." },
+          { status: 403 }
+        );
+      }
+    }
     const body = await req.json();
     const rawName = str(body?.clientName, 120);
     const clientPhone = str(body?.clientPhone, 60);
@@ -168,6 +191,16 @@ export async function PATCH(req: NextRequest) {
   if (!id) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   try {
     const { user: currentUser, role: currentRole } = await resolveUserWithRole(username);
+    if (!currentRole.permissions.canViewAllQuotes) {
+      const authorsMap = await loadQuoteAuthorsMap();
+      const author = authorsMap[id]?.authorUsername?.toLowerCase();
+      if (author && author !== username.toLowerCase()) {
+        return NextResponse.json(
+          { error: "No tienes permiso para modificar esta cotización." },
+          { status: 403 }
+        );
+      }
+    }
     const body = await req.json();
     const existing = await db.quote.findUnique({ where: { id } });
     if (!existing) return NextResponse.json({ error: "no_encontrada" }, { status: 404 });

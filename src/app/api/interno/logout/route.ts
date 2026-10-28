@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
-    sameSite: isHttps ? "none" : "lax",
+    sameSite: "lax",
     secure: isHttps,
     path: "/",
     maxAge: 0,

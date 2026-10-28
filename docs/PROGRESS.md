@@ -35,8 +35,17 @@
   - Configuración de redirecciones permanentes 308 en `next.config.ts` preservando compatibilidad absoluta con enlaces antiguos (`/interno/panel/*`).
   - Actualización completa de todos los enlaces internos (`withInternalSession`) y botones de navegación.
 - [x] **Interfaz Visual Accesible y Librería de Iconos**:
-  - Tema predeterminado **Claro de Alto Contraste** en el Dashboard Privado (`/interno/*`) con conmutador a **Modo Oscuro**, conservando el modo oscuro corporativo en la portada de Login (`/interno`).
-  - Iconografía unificada con `lucide-react`.
+- [x] **Auditoría de Seguridad y Remediación Fase 1 (Mitigación Crítica)**:
+  - Eliminación absoluta de listas de usuarios/contraseñas hardcodeadas (`validUsers`/`validPass`) en `src/lib/interno-auth.ts`.
+  - Migración criptográfica a derivación de claves con función nativa `scrypt` y salt aleatorio criptográfico de 16 bytes por usuario (`scrypt:salt:hash`), con mitigación de ataques de tiempo (`crypto.timingSafeEqual`).
+  - Purga completa de cualquier pista en texto claro (`passwordPlainHint`) en esquema de base de datos, APIs de roles y vistas de configuración.
+  - Corrección de endpoints legales (`/privacidad`, `/cookies`, `/terminos`) bajo Ley 1581 / Habeas Data y unificación de líneas de contacto y correo oficial.
+- [x] **Auditoría de Seguridad y Remediación Fase 2 (Autorización BOLA / IDOR y Endurecimiento de Sesiones)**:
+  - Verificación estricta de permisos de roles en backend (`PUT /api/interno/settings` exige `canAccessConfig`/`canManageSettings`).
+  - Control BOLA en CRM (`PUT /api/interno/clients` exige `canManageCrm`/`canCreateQuotes`, `DELETE /api/interno/clients` exige `canManageCrm`/`canDeleteQuotes`).
+  - Aislamiento de cotizaciones por autor (`GET /api/interno/quotes`, `GET /api/interno/quotes/[id]`, `PUT`, `PATCH` validan `canViewAllQuotes` y autoría con 403 Forbidden).
+  - Protección de respaldo y sincronización de base de datos (`GET / POST /api/interno/cloud-sync` exige `canManageDatabase` o `canAccessConfig`).
+  - Endurecimiento de cookies y tokens de sesión: cookies con `httpOnly: true`, `sameSite: "lax"`, `secure: true` en producción, eliminación del almacenamiento de token en cookie plana legible por JavaScript (`document.cookie = enigma_token=...`).
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.

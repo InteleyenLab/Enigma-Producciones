@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
+import { resolveUserWithRole } from "@/lib/interno-users";
 import { sanitizeQuoteDescription } from "@/lib/inventory-service";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,14 @@ export async function GET(req: NextRequest) {
   const user = await apiSession(req);
   if (!user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(user);
+  if (!role.permissions.canManageDatabase && !role.permissions.canAccessConfig) {
+    return NextResponse.json(
+      { error: "No tienes permisos para acceder al respaldo de la base de datos." },
+      { status: 403 }
+    );
   }
 
   try {
@@ -46,6 +55,14 @@ export async function POST(req: NextRequest) {
   const user = await apiSession(req);
   if (!user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(user);
+  if (!role.permissions.canManageDatabase && !role.permissions.canAccessConfig) {
+    return NextResponse.json(
+      { error: "No tienes permisos para restaurar o sincronizar la base de datos." },
+      { status: 403 }
+    );
   }
 
   try {

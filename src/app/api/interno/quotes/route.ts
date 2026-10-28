@@ -9,7 +9,7 @@ import { QUOTE_NUMBER_START, expiryFromDays, bogotaNowLong, type QuoteItem } fro
 import { formatClientName, generateClientCode } from "@/lib/client-utils";
 import { sanitizeQuoteDescription } from "@/lib/inventory-service";
 import { recordNewQuoteVersion } from "@/lib/quote-versions";
-import { recordQuoteAuthor } from "@/lib/quote-authors";
+import { loadQuoteAuthorsMap, recordQuoteAuthor } from "@/lib/quote-authors";
 
 const VALID_STATUSES = new Set(["borrador", "enviada", "aprobada", "rechazada"]);
 
@@ -93,11 +93,20 @@ async function getOrCreateClient(
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
   try {
-    const quotes = await db.quote.findMany({ orderBy: [{ number: "desc" }] });
+    const { role } = await resolveUserWithRole(username);
+    let quotes = await db.quote.findMany({ orderBy: [{ number: "desc" }] });
+    if (!role.permissions.canViewAllQuotes) {
+      const authorsMap = await loadQuoteAuthorsMap();
+      quotes = quotes.filter((q) => {
+        const author = authorsMap[q.id]?.authorUsername?.toLowerCase();
+        return author === username.toLowerCase();
+      });
+    }
     return NextResponse.json({ quotes });
   } catch (e) {
     console.error("GET /api/interno/quotes", e);
@@ -112,6 +121,12 @@ export async function POST(req: NextRequest) {
   }
   try {
     const { user: currentUser, role: currentRole } = await resolveUserWithRole(username);
+    if (!currentRole.permissions.canCreateQuotes) {
+      return NextResponse.json(
+        { error: "No tienes permiso para crear cotizaciones." },
+        { status: 403 }
+      );
+    }
     const body = await req.json();
 
     // Duplicar una cotización existente (nuevo número + expedición de hoy + versión 1).
