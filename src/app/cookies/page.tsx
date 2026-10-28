@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
+
+export const metadata: Metadata = {
+  title: "Política de Cookies y Almacenamiento Local",
+  description:
+    "Información sobre el uso de tecnologías de almacenamiento local y cookies en la plataforma de ENIGMA Producciones.",
+  alternates: {
+    canonical: "/cookies",
+  },
+};
 
 export default function CookiesPage() {
   return (

@@ -61,6 +61,13 @@
   - Autorización en importación masiva de inventario (`POST /api/interno/inventory/bulk` exige `canEditInventory` o `canManageInventory`).
   - Autorización en creación de clientes (`POST /api/interno/clients` exige `canManageCrm` o `canCreateQuotes`).
   - Blindaje antispam en endpoint público de prospectos (`/api/leads`): rate limiting por IP (máx 5 envíos / 10 min), honeypot oculto contra bots, prevención de envíos duplicados inmediatos y validación sintáctica estricta de nombres, correos y teléfonos.
+- [x] **Auditoría de Seguridad y SEO — Bloque 5 (SEO, Canónicas, Sitemap y Cabeceras de Seguridad)**:
+  - Eliminación de `public/sitemap.xml` estático dañado en codificación UTF-16LE.
+  - Implementación dinámica y en UTF-8 nativo en `src/app/sitemap.ts` con inclusión de páginas raíz, legales y todas las fichas de servicios (`/servicios/[slug]`) con frecuencia y prioridades de rastreo.
+  - Estandarización de dominio canónico único en `https://enigmaproducciones.com` en `metadataBase`, `robots.ts`, `sitemap.ts` y redirección 301 permanente desde `www.enigmaproducciones.com` en `next.config.ts`.
+  - Configuración de metadatos SEO dedicados (título, descripción, canonical, OpenGraph) en cada página pública del sitio (`/`, `/servicios`, `/servicios/[slug]`, `/galeria`, `/nosotros`, `/contacto`, `/cotizador`, `/privacidad`, `/terminos`, `/cookies`, `/aviso-legal`) mediante arquitectura desacoplada de componentes de servidor + componentes de cliente (`*Content`).
+  - Ocultamiento de cabecera de fingerprint de tecnología (`poweredByHeader: false` en `next.config.ts` elimina `X-Powered-By: Next.js`).
+  - Inyección de cabeceras de seguridad estrictas en `next.config.ts` (`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`).
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.

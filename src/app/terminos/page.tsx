@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
+
+export const metadata: Metadata = {
+  title: "Términos y Condiciones de Contratación",
+  description:
+    "Términos comerciales y operativos para la cotización y contratación de servicios de producción técnica con ENIGMA Producciones en Cartagena.",
+  alternates: {
+    canonical: "/terminos",
+  },
+};
 
 export default function TerminosPage() {
   return (

@@ -4,7 +4,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
 
 export const metadata: Metadata = {
-  title: "ENIGMA Producciones | Eventos inolvidables en Cartagena",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://enigmaproducciones.com"),
+  alternates: {
+    canonical: "./",
+  },
+  title: {
+    default: "ENIGMA Producciones | Eventos inolvidables en Cartagena",
+    template: "%s | ENIGMA Producciones",
+  },
   description:
     "Producción y servicios de eventos sociales en Cartagena, Colombia: sonido profesional, iluminación, DJs, efectos especiales, pantallas LED y estructuras certificadas. Bodas, XV Años, grados y eventos corporativos.",
   keywords:
@@ -16,6 +23,7 @@ export const metadata: Metadata = {
     title: "ENIGMA Producciones | Eventos inolvidables en Cartagena",
     description:
       "Sonido profesional, iluminación, DJs, efectos especiales y pantallas LED para bodas, XV Años, grados y eventos corporativos en Cartagena.",
+    url: "https://enigmaproducciones.com",
     siteName: "ENIGMA Producciones",
     type: "website",
     locale: "es_CO",

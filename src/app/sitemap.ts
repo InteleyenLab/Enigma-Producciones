@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SERVICES } from "@/lib/services-data";
 
 /**
  * Sitemap oficial de ENIGMA Producciones.
@@ -10,9 +11,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.SITE_URL ||
-    "https://www.enigmaproducciones.com";
+    "https://enigmaproducciones.com";
 
   const currentDate = new Date();
+
+  const serviceUrls: MetadataRoute.Sitemap = SERVICES.map((s) => ({
+    url: `${baseUrl}/servicios/${s.slug}`,
+    lastModified: currentDate,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
 
   return [
     // 1. Página principal / Portafolio 2026
@@ -29,6 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    // Subpáginas de servicios dinámicos
+    ...serviceUrls,
     // 3. Galería de Eventos Reales en Cartagena
     {
       url: `${baseUrl}/galeria`,

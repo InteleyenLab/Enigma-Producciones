@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
+
+export const metadata: Metadata = {
+  title: "Aviso Legal y Titularidad",
+  description:
+    "Aviso legal, titularidad y derechos de propiedad intelectual de ENIGMA Producciones en Cartagena de Indias, Colombia.",
+  alternates: {
+    canonical: "/aviso-legal",
+  },
+};
 
 export default function AvisoLegalPage() {
   return (

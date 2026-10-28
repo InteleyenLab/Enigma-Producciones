@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { PageHero } from "@/components/site/page-hero";
+
+export const metadata: Metadata = {
+  title: "Política de Privacidad y Tratamiento de Datos Personales",
+  description:
+    "Política de tratamiento de datos personales de ENIGMA Producciones conforme a la Ley 1581 de 2012 de la República de Colombia.",
+  alternates: {
+    canonical: "/privacidad",
+  },
+};
 
 export default function PrivacidadPage() {
   return (
