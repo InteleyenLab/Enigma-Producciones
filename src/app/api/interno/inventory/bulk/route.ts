@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession } from "@/lib/interno-auth";
+import { resolveUserWithRole } from "@/lib/interno-users";
 import { INVENTORY_CATEGORIES } from "@/lib/quote";
 
 // Mapa para normalizar nombres o variaciones de categorías a su clave canónica
@@ -32,8 +33,17 @@ function normalizeCategory(raw: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(username);
+  if (!role.permissions.canEditInventory && !role.permissions.canManageInventory) {
+    return NextResponse.json(
+      { error: "No tienes permiso para modificar o importar el inventario de equipos." },
+      { status: 403 }
+    );
   }
 
   try {

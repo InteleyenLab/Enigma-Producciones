@@ -41,8 +41,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await apiSession(req))) {
+  const username = await apiSession(req);
+  if (!username) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
+  }
+
+  const { role } = await resolveUserWithRole(username);
+  if (!role.permissions.canManageCrm && !role.permissions.canCreateQuotes) {
+    return NextResponse.json(
+      { error: "No tienes permiso para registrar clientes en el directorio." },
+      { status: 403 }
+    );
   }
 
   try {
