@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export const DEFAULT_GALLERY = [
+const DEFAULT_GALLERY = [
   // Bodas
   { id: 1, url: "/images/gallery/portafolio_p1_0.jpg", category: "bodas", titleEs: "Recepción nupcial bajo las estrellas", titleEn: "Wedding reception under the stars", order: 1, active: true },
   { id: 2, url: "/images/gallery/portafolio_p3_0.jpg", category: "bodas", titleEs: "Mesa imperial con show de luces", titleEn: "Imperial table with light show", order: 2, active: true },

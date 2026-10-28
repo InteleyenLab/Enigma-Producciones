@@ -10,12 +10,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
   images: {
     formats: ["image/avif", "image/webp"],

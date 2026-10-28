@@ -247,6 +247,8 @@ export function categoryLabel(key: string, customCategories?: { key: string; lab
   return found?.label ?? key;
 }
 
+import type { EquipmentStatus } from "./inventory-2026-data";
+
 /** Entrada de inventario que recibe el módulo de inventario o el editor (desde la BD). */
 export interface InventoryEntry {
   id: string;
@@ -261,7 +263,7 @@ export interface InventoryEntry {
   itemCode?: string;
   originalName?: string;
   stock?: number;
-  equipmentStatus?: "Disponible" | "Pendiente" | "Sin stock" | "Consumible" | "Por comprar" | string;
+  equipmentStatus?: EquipmentStatus;
   inWeb?: boolean;
   notes?: string;
 }

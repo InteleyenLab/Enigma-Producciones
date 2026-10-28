@@ -16,7 +16,9 @@ export type EquipmentStatus =
   | "Pendiente"
   | "Sin stock"
   | "Consumible"
-  | "Por comprar";
+  | "Por comprar"
+  | "En mantenimiento"
+  | "Fuera de servicio";
 
 export const EQUIPMENT_STATUSES: EquipmentStatus[] = [
   "Disponible",
@@ -24,6 +26,8 @@ export const EQUIPMENT_STATUSES: EquipmentStatus[] = [
   "Sin stock",
   "Consumible",
   "Por comprar",
+  "En mantenimiento",
+  "Fuera de servicio",
 ];
 
 export interface MasterInventoryItem2026 {

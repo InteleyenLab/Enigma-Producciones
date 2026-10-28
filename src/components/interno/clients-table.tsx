@@ -45,6 +45,7 @@ export interface ClientEntry {
   phone: string;
   email: string;
   createdAt: string;
+  tier?: string;
   _count?: { quotes?: number };
 }
 

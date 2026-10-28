@@ -162,9 +162,9 @@ export async function POST(req: NextRequest) {
 
       await recordQuoteAuthor({
         quoteId: quote.id,
-        authorUsername: currentUser.username,
-        authorName: currentUser.displayName,
-        authorRole: currentRole.name,
+        username: currentUser.username,
+        displayName: currentUser.displayName,
+        roleName: currentRole.name,
       });
 
       await recordNewQuoteVersion({
@@ -250,9 +250,9 @@ export async function POST(req: NextRequest) {
 
     await recordQuoteAuthor({
       quoteId: quote.id,
-      authorUsername: currentUser.username,
-      authorName: currentUser.displayName,
-      authorRole: currentRole.name,
+      username: currentUser.username,
+      displayName: currentUser.displayName,
+      roleName: currentRole.name,
     });
 
     await recordNewQuoteVersion({

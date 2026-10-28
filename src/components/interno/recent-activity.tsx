@@ -50,7 +50,7 @@ import { formatClientName } from "@/lib/client-utils";
 interface RecentActivityProps {
   quotes: QuoteRow[];
   clients?: ClientEntry[];
-  authorsMap?: Record<string, string>;
+  authorsMap?: Record<string, any>;
   ivaRate: number;
   sessionToken?: string;
 }

@@ -54,6 +54,10 @@
   - Desacople completo entre compilación y mutación de base de datos (`npm run build` corre estrictamente `next build`, sin `prisma db push --accept-data-loss`).
   - Eliminación de ejecución de migraciones automáticas en el arranque de contenedor en `Dockerfile`.
   - Corrección de la semilla de cotización en `src/lib/db.ts` eliminando descripciones de stock prohibidas.
+- [x] **Auditoría de Seguridad — Bloque 3 (Calidad de Código y Tipos Estrictos)**:
+  - Corrección de los 10 errores de tipado reportados por `npx tsc --noEmit` (export en route handler de galería, tipos de `EquipmentStatus`, parámetros de autor en cotizaciones, interfaz de cliente y dashboard).
+  - Eliminación de `ignoreBuildErrors: true` e `ignoreDuringBuilds: true` de `next.config.ts`.
+  - Verificación exitosa de compilación: `npx tsc --noEmit`, `npm run lint` y `npm run build` corren con validación activa de tipos y ESLint con **código de salida 0**.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
