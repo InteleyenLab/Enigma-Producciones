@@ -133,8 +133,8 @@ export default function NosotrosPage() {
                 {
                   qEs: "¿Qué solvencia técnica y certificaciones tienen los equipos de ENIGMA?",
                   qEn: "What technical qualifications and certifications do ENIGMA equipment have?",
-                  aEs: "Contamos con marcas de referencia mundial en la industria del espectáculo: microfonía digital Shure SLX-D, sistemas Line Array con procesadores DSP, iluminación inteligente con protocolos DMX y consolas digitales. Nuestras estructuras Truss de aluminio cuentan con homologación F34 y nuestros técnicos cuentan con certificaciones de trabajo en alturas y seguridad eléctrica RETIE.",
-                  aEn: "We deploy world-standard brands including Shure SLX-D digital mics, line arrays with DSP processors, intelligent DMX lighting, and digital mixing consoles. Our aluminum trussing carries F34 structural ratings and our technicians hold certified safety credentials.",
+                  aEs: "Contamos con marcas de referencia mundial en la industria del espectáculo: microfonía digital Shure SLX-D, sistemas Line Array con procesadores DSP, iluminación inteligente con protocolos DMX y consolas digitales. Nuestras estructuras Truss de aluminio son modulares y certificadas para montajes aéreos seguros, operadas por personal técnico calificado con altos estándares de seguridad operativa.",
+                  aEn: "We deploy world-standard brands including Shure SLX-D digital mics, line arrays with DSP processors, intelligent DMX lighting, and digital mixing consoles. Our modular aluminum trussing is certified for secure overhead rigging, handled by trained technicians adhering to strict safety protocols.",
                 },
                 {
                   qEs: "¿Cómo garantizan que no habrá fallas de sonido o energía en mi evento?",

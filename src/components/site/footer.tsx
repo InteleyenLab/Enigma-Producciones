@@ -88,7 +88,9 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-foreground/45">{SITE.phone}</p>
+            <p className="mt-4 text-xs text-foreground/45">
+              {SITE.phone} · {SITE.phoneSecondary}
+            </p>
           </div>
         </div>
 

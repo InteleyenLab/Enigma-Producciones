@@ -13,7 +13,7 @@ export async function GET() {
 - **Ubicación Principal**: Cartagena de Indias, Bolívar, Colombia.
 - **Cobertura**: Cartagena (Centro Histórico, Bocagrande, Zona Norte), Barú, Islas del Rosario, Barranquilla y Región Caribe.
 - **Sitio Web Oficial**: https://www.enigmaproducciones.com
-- **Contacto Directo & WhatsApp**: +57 300 123 4567 (Atención comercial 24/7)
+- **Contacto Directo & WhatsApp**: +57 320 535 1642 · +57 305 878 3187
 - **Email Comercial**: contacto@enigmaproducciones.com
 
 ---

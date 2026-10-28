@@ -23,8 +23,8 @@ export default function AvisoLegalPage() {
             </p>
             <p>
               Representante legal y gerencia: Carlos Antonio Puello Castellón.<br />
-              Teléfono de contacto: (+57) 320 535 1642 · 656 5010 · 653 0298.<br />
-              Correo electrónico: Enigmaproduccionescartagena@hotmail.com
+              Líneas de atención oficial: (+57) 320 535 1642 · (+57) 305 878 3187.<br />
+              Correo electrónico corporativo: contacto@enigmaproducciones.com
             </p>
           </div>
 

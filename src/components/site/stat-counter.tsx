@@ -29,17 +29,19 @@ export function StatCounter({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, {
-      duration,
-      // Curva easeOutExpo: inicio rápido y desaceleración suave y elegante
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setDisplay(Math.round(v)),
-    });
-    return () => controls.stop();
+    // Si entra en vista, animamos desde 0 hacia el valor real para el efecto visual
+    if (inView) {
+      setDisplay(0);
+      const controls = animate(0, value, {
+        duration,
+        ease: [0.16, 1, 0.3, 1],
+        onUpdate: (v) => setDisplay(Math.round(v)),
+      });
+      return () => controls.stop();
+    }
   }, [inView, value, duration]);
 
   if (badgeMode) {

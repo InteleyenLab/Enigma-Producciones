@@ -64,7 +64,7 @@ export default function RootLayout({
               url: "https://www.enigmaproducciones.com",
               logo: "https://www.enigmaproducciones.com/images/logo-e.png",
               image: "https://www.enigmaproducciones.com/images/logo-e.png",
-              telephone: "+573001234567",
+              telephone: ["+573205351642", "+573058783187"],
               email: "contacto@enigmaproducciones.com",
               address: {
                 "@type": "PostalAddress",

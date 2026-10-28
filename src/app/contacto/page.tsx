@@ -63,24 +63,24 @@ export default function ContactoPage() {
   const channels = [
     {
       icon: MessageCircle,
-      label: "WhatsApp",
-      value: SITE.phone,
+      label: "WhatsApp Oficial",
+      value: `${SITE.phone} · ${SITE.phoneSecondary}`,
       href: waLink(lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event."),
       external: true,
     },
     {
       icon: Phone,
       label: t.contact.call,
-      value: SITE.phone,
+      value: `${SITE.phone} / ${SITE.phoneSecondary}`,
       href: `tel:${SITE.phoneRaw}`,
       external: false,
     },
     {
       icon: Instagram,
-      label: t.contact.follow,
-      value: `@${SITE.instagram}`,
-      href: SITE.instagramUrl,
-      external: true,
+      label: "Email & Instagram",
+      value: `${SITE.email} · @${SITE.instagram}`,
+      href: `mailto:${SITE.email}`,
+      external: false,
     },
   ];
 
