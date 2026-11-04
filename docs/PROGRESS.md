@@ -68,6 +68,11 @@
   - Configuración de metadatos SEO dedicados (título, descripción, canonical, OpenGraph) en cada página pública del sitio (`/`, `/servicios`, `/servicios/[slug]`, `/galeria`, `/nosotros`, `/contacto`, `/cotizador`, `/privacidad`, `/terminos`, `/cookies`, `/aviso-legal`) mediante arquitectura desacoplada de componentes de servidor + componentes de cliente (`*Content`).
   - Ocultamiento de cabecera de fingerprint de tecnología (`poweredByHeader: false` en `next.config.ts` elimina `X-Powered-By: Next.js`).
   - Inyección de cabeceras de seguridad estrictas en `next.config.ts` (`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`).
+- [x] **Integración Oficial de Meta Pixel (ID: `2371128690303585`)**:
+  - Código base oficial insertado en la etiqueta `<head>` de `src/app/layout.tsx` con fallback `<noscript><img /></noscript>`.
+  - Módulo centralizado `src/lib/meta-pixel.ts` con tipado global `window.fbq` y funciones de tracking (`pageview()`, `trackEvent()`).
+  - Componente de navegación SPA `MetaPixelTracker` para registrar automáticamente eventos `PageView` en transiciones del sitio público, excluyendo rutas internas y privadas (`/interno/*`, `/cotizacion/*`).
+  - Eventos de conversión estándar vinculados: `fbq('track', 'Lead')` en el Cotizador Interactivo (`QuoterPro`) y `fbq('track', 'Contact')` en el formulario de Contacto (`ContactoContent`).
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.

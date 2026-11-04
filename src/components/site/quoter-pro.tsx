@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { useLang } from "@/components/lang-provider";
+import { trackEvent } from "@/lib/meta-pixel";
 import { waLink } from "@/lib/site-config";
 import { EASE } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
@@ -227,6 +228,7 @@ export function QuoterPro() {
         message: summaryLines.join("\n"),
         source: "cotizador-pro",
       };
+      trackEvent("Lead", { content_name: data.eventType || "Cotización Evento", currency: "COP" });
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
