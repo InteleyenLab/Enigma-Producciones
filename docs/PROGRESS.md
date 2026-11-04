@@ -73,6 +73,10 @@
   - Módulo centralizado `src/lib/meta-pixel.ts` con tipado global `window.fbq` y funciones de tracking (`pageview()`, `trackEvent()`).
   - Componente de navegación SPA `MetaPixelTracker` para registrar automáticamente eventos `PageView` en transiciones del sitio público, excluyendo rutas internas y privadas (`/interno/*`, `/cotizacion/*`).
   - Eventos de conversión estándar vinculados: `fbq('track', 'Lead')` en el Cotizador Interactivo (`QuoterPro`) y `fbq('track', 'Contact')` en el formulario de Contacto (`ContactoContent`).
+- [x] **Remediación de Vulnerabilidad DoS en `minimatch` (GHSA-g3hv-75wg-m249 / Reid Downing)**:
+  - Mitigación de la vulnerabilidad de amplificación de patrones glob y consumo excesivo de CPU/memoria (`minimatch >=7.0.0 <11.0.1`).
+  - Se configuró override estricto en `package.json` para forzar `minimatch@11.0.4` en el submódulo `@typescript-eslint/typescript-estree`.
+  - `npm audit` reporta **0 vulnerabilidades**.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
