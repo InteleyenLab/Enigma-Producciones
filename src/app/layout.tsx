@@ -45,8 +45,24 @@ export default function RootLayout({
   return (
     <html lang="es" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
       <head>
+        {/* Google Tag (gtag.js / Google Tag Manager) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KZ5KSJRL"
+        />
+        <script
+          id="google-tag-init"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+        {/* End Google Tag */}
+
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+
         {/* Meta Pixel Code */}
         <script
           id="meta-pixel-code"
@@ -78,6 +94,17 @@ fbq('track', 'PageView');`,
         suppressHydrationWarning
         className="antialiased bg-background text-foreground min-h-screen flex flex-col"
       >
+        {/* Google Tag Manager (noscript fallback) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-KZ5KSJRL"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        {/* End Google Tag Manager (noscript) */}
+
         <script
           id="enigma-theme-script"
           dangerouslySetInnerHTML={{

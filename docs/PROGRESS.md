@@ -76,7 +76,10 @@
 - [x] **Remediación de Vulnerabilidad DoS en `minimatch` (GHSA-g3hv-75wg-m249 / Reid Downing)**:
   - Mitigación de la vulnerabilidad de amplificación de patrones glob y consumo excesivo de CPU/memoria (`minimatch >=7.0.0 <11.0.1`).
   - Se configuró override estricto en `package.json` para forzar `minimatch@11.0.4` en el submódulo `@typescript-eslint/typescript-estree`.
-  - `npm audit` reporta **0 vulnerabilidades**.
+  - Sincronización de `package-lock.json` y `bun.lock` versionados en Git con 0 vulnerabilidades en `npm audit` y `bun audit`.
+- [x] **Integración de Etiqueta de Google / Google Tag Manager (ID: `GTM-KZ5KSJRL`)**:
+  - Código oficial asíncrono `gtm.js?id=GTM-KZ5KSJRL` e inicialización de `dataLayer` y `gtag()` agregado justo después de la apertura de `<head>` en `src/app/layout.tsx`.
+  - Fallback `<noscript><iframe>` agregado al inicio del `<body>` para soporte sin JavaScript.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
