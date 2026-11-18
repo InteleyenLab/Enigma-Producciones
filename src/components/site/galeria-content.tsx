@@ -26,12 +26,21 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface Item {
-  id: number;
+  id: number | string;
   url: string;
   category: string;
   titleEs: string;
   titleEn: string;
   active?: boolean;
+  venueEs?: string | null;
+  venueEn?: string | null;
+  year?: string | null;
+  attendance?: string | null;
+  sound?: string | null;
+  lighting?: string | null;
+  video?: string | null;
+  fx?: string | null;
+  rigging?: string | null;
 }
 
 interface EventMetadata {
@@ -46,9 +55,9 @@ interface EventMetadata {
   rigging: string;
 }
 
-// Catálogo enriquecido de eventos reales para el lightbox de portafolio
-function getEventMetadata(item: Item): EventMetadata {
-  const cat = item.category.toLowerCase();
+// Fallback por defecto si el ítem no tiene ficha técnica personalizada
+function getCategoryFallback(category: string): EventMetadata {
+  const cat = (category || "").toLowerCase();
   if (cat.includes("boda")) {
     return {
       venueEs: "Baluarte San Francisco Javier · Centro Histórico, Cartagena",
@@ -99,6 +108,22 @@ function getEventMetadata(item: Item): EventMetadata {
     video: "Display LED Ultra-HD P2.9 con switchers de video profesionales para conferencias y galas.",
     fx: "Iluminación de apertura con gobos personalizados y efectos de impacto controlado.",
     rigging: "Estructuras modulares de aluminio con acabado negro mate de bajo reflejo.",
+  };
+}
+
+// Catálogo enriquecido: usa los datos específicos del ítem si existen, o el fallback según categoría
+function getEventMetadata(item: Item): EventMetadata {
+  const fallback = getCategoryFallback(item.category);
+  return {
+    venueEs: item.venueEs || fallback.venueEs,
+    venueEn: item.venueEn || fallback.venueEn,
+    year: item.year || fallback.year,
+    attendance: item.attendance || fallback.attendance,
+    sound: item.sound || fallback.sound,
+    lighting: item.lighting || fallback.lighting,
+    video: item.video || fallback.video,
+    fx: item.fx || fallback.fx,
+    rigging: item.rigging || fallback.rigging,
   };
 }
 

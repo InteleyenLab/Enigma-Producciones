@@ -25,16 +25,25 @@ model Lead {
   updatedAt DateTime @updatedAt
 }
 
-// Galería de eventos
+// Galería de eventos y portafolio con ficha técnica interactiva
 model GalleryItem {
-  id        String   @id @default(cuid())
-  url       String   @db.Text
-  category  String   // bodas | quinceaneras | corporativos
-  titleEs   String
-  titleEn   String
-  order     Int      @default(0)
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  url        String   @db.Text
+  category   String   // bodas | quinceaneras | corporativos | grados
+  titleEs    String
+  titleEn    String
+  order      Int      @default(0)
+  active     Boolean  @default(true)
+  venueEs    String?  @default("")
+  venueEn    String?  @default("")
+  year       String?  @default("")
+  attendance String?  @default("")
+  sound      String?  @default("")
+  lighting   String?  @default("")
+  video      String?  @default("")
+  fx         String?  @default("")
+  rigging    String?  @default("")
+  createdAt  DateTime @default(now())
 }
 
 // Cotizaciones internas de la empresa (app privada /interno)

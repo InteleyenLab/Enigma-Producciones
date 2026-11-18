@@ -18,6 +18,7 @@ import {
   Bell,
   Kanban,
   ShieldCheck,
+  Image as ImageIcon,
 } from "lucide-react";
 import {
   authFetch,
@@ -137,6 +138,17 @@ export function InternalSidebar() {
           href: "/interno/inventario",
           icon: Boxes,
           match: (p) => p.startsWith("/interno/inventario"),
+        },
+      ],
+    },
+    {
+      title: "Sitio Web",
+      items: [
+        {
+          label: "Galería de Fotos",
+          href: "/interno/galeria",
+          icon: ImageIcon,
+          match: (p) => p.startsWith("/interno/galeria"),
         },
       ],
     },

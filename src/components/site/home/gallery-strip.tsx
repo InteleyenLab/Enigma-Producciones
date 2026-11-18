@@ -45,7 +45,7 @@ export function GalleryStrip() {
         title={t.home.galleryTitle}
         subtitle={t.home.gallerySubtitle}
       />
-      <Stagger className="mt-12 grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[210px] md:grid-cols-4">
+      <Stagger className="mt-12 grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[210px] md:grid-cols-4 grid-flow-dense">
         {items.map((it, i) => (
           <StaggerItem key={it.id} className={`relative overflow-hidden rounded-xl ${span(i)}`}>
             <Link href="/galeria" className="group block h-full w-full" aria-label={it.titleEs}>

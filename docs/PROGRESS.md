@@ -95,6 +95,13 @@
   - Diferimiento de scripts pesados de terceros (Google Tag Manager `gtm.js` y Meta Pixel `fbevents.js`) usando `<Script strategy="lazyOnload">`, liberando el hilo principal para interactividad inmediata (TTI / FID).
   - Configuración de cabeceras de caché inmutable (`Cache-Control: public, max-age=31536000, immutable`) para imágenes, logos y favicons en `next.config.ts`, y habilitación explícita de compresión gzip/brotli (`compress: true`).
 
+- [x] **Gestor de Galería & Portafolio en Panel Interno (`/interno/galeria`)**:
+  - Creación del módulo administrativo en `/interno/galeria` integrado con el menú lateral (`InternalSidebar`).
+  - Capacidad de subida directa de imágenes desde el navegador con procesamiento optimizado WebP a 85% y límite de 1920px mediante `sharp` (`/api/interno/gallery/upload`).
+  - Edición completa de la **Ficha Técnica & Dossier de Producción** de cada foto (la descripción técnica que aparece al hacer clic en el modal de la galería pública: Venue/Lugar, Aforo, Temporada, Audio Line Array, Iluminación Beam/Par, Pantallas LED, Efectos Especiales CO2/Sparkular y Rigging Truss).
+  - Control de visibilidad con switch instantáneo (`active: true/false`), reordenamiento, edición de textos y botón de restauración del catálogo inicial de 18 montajes oficiales.
+  - Sincronización transparente con la vista pública (`/galeria` y Home `GalleryStrip` con `grid-flow-dense` para eliminar huecos en escritorio).
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 
