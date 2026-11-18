@@ -97,10 +97,13 @@
 
 - [x] **Gestor de Galería & Portafolio en Panel Interno (`/interno/galeria`)**:
   - Creación del módulo administrativo en `/interno/galeria` integrado con el menú lateral (`InternalSidebar`).
-  - Capacidad de subida directa de imágenes desde el navegador con procesamiento optimizado WebP a 85% y límite de 1920px mediante `sharp` (`/api/interno/gallery/upload`).
+  - Capacidad de subida directa de imágenes desde el navegador con procesamiento optimizado WebP a 82% y redimensionamiento inteligente mediante `sharp` (`/api/interno/gallery/upload`).
+  - **Persistencia garantizada de imágenes**: Guardado en base de datos (`AppSetting` con soporte `LONGTEXT`) y endpoint de entrega permanente `/api/gallery/image/[name]`, sobreviviendo despliegues versionados de Next.js Standalone en Hostinger sin pérdida de archivos.
   - Edición completa de la **Ficha Técnica & Dossier de Producción** de cada foto (la descripción técnica que aparece al hacer clic en el modal de la galería pública: Venue/Lugar, Aforo, Temporada, Audio Line Array, Iluminación Beam/Par, Pantallas LED, Efectos Especiales CO2/Sparkular y Rigging Truss).
   - Control de visibilidad con switch instantáneo (`active: true/false`), reordenamiento, edición de textos y botón de restauración del catálogo inicial de 18 montajes oficiales.
-  - Sincronización transparente con la vista pública (`/galeria` y Home `GalleryStrip` con `grid-flow-dense` para eliminar huecos en escritorio).
+  - Sincronización en tiempo real (`cache: "no-store"` y cabeceras `no-store`) entre `/interno/galeria` y `/galeria` pública y Home `GalleryStrip`.
+  - Renderizado directo con `unoptimized` eliminando por completo los errores HTTP 400 de `next/image` en producción.
+  - Verificación exhaustiva en navegador real: subida de fotos nuevas, edición múltiple de fotos montadas y actualización inmediata en el Lightbox público.
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
@@ -110,6 +113,7 @@
 2. **Re-login fantasma al cerrar sesión**: Si al hacer logout no se elimina `?s=<token>` de `window.location.search`, `getClientSessionToken()` vuelve a leer el token de la URL y reactiva la sesión. **Solución vigente**: `clearClientSessionToken()` y `logout()` limpian `window.history.replaceState({}, "", "/interno")` antes de navegar.
 3. **Diferencia de IVA entre Propuesta y Adicionales**: En la tabla principal (`ProposalTable`) la última columna es `Subtotal` (sin IVA, porque el IVA se suma en el recuadro inferior). En la tabla de adicionales (`ExtrasTable`), la última columna es `Total` **con el 19% de IVA ya sumado** sobre el valor unitario. No usar `ProposalTable` para renderizar adicionales.
 4. **Stock en descripciones de equipos**: Nunca importar la columna «Cant. / Stock» de Google Sheets dentro del campo `description` de `InventoryItem`.
+5. **Imágenes dinámicas en Next.js Standalone**: En producción con compilación standalone y despliegues versionados (Hostinger), los archivos subidos a `public/images/gallery/` se pierden entre versiones y `/_next/image` falla con HTTP 400. **Solución vigente**: Almacenar la imagen WebP optimizada en `AppSetting` (Base64) y servirla permanentemente mediante `/api/gallery/image/[name]` con `unoptimized` en componentes `<Image>`.
 
 ## 5. Ritual de Cierre de Sesión (Para Cualquier Agente)
 Antes de dar por terminada cualquier intervención en el repositorio:
