@@ -27,7 +27,7 @@ export function GalleryStrip() {
     fetch("/api/gallery", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (alive && d?.items) setItems((d.items as Item[]).filter((x) => x.active !== false).slice(0, 8));
+        if (alive && d?.items) setItems((d.items as Item[]).filter((x) => x.active !== false).slice(0, 12));
       })
       .catch(() => {});
     return () => {
@@ -35,8 +35,31 @@ export function GalleryStrip() {
     };
   }, []);
 
-  const span = (i: number) =>
-    i % 6 === 0 ? "md:row-span-2" : i % 6 === 3 ? "md:col-span-2" : "";
+  const span = (i: number) => {
+    switch (i) {
+      case 0:
+        // Foto vertical (Santos de Piedra)
+        return "lg:row-span-2";
+      case 1:
+        // Foto panorámica (Sofitel Barú recepción circular)
+        return "lg:col-span-2";
+      case 5:
+        // Foto vertical (Sofitel Barú ceremonia mar)
+        return "lg:row-span-2";
+      case 7:
+        // Foto panorámica (Casa Cabal pantallas LED)
+        return "lg:col-span-2";
+      case 9:
+        // Foto panorámica (Baluarte concierto)
+        return "lg:col-span-2";
+      case 10:
+        // Foto panorámica (Baluarte banquete luces)
+        return "lg:col-span-2";
+      default:
+        // Fotos estándar 1x1
+        return "";
+    }
+  };
 
   return (
     <section className="container mx-auto px-4 py-20 sm:py-24">
@@ -45,7 +68,7 @@ export function GalleryStrip() {
         title={t.home.galleryTitle}
         subtitle={t.home.gallerySubtitle}
       />
-      <Stagger className="mt-12 grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[210px] md:grid-cols-4 grid-flow-dense">
+      <Stagger className="mt-12 grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[200px] md:grid-cols-4 md:auto-rows-[210px] lg:grid-cols-6 lg:auto-rows-[220px] grid-flow-dense">
         {items.map((it, i) => (
           <StaggerItem key={it.id} className={`relative overflow-hidden rounded-xl ${span(i)}`}>
             <Link href="/galeria" className="group block h-full w-full" aria-label={it.titleEs}>

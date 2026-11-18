@@ -111,6 +111,11 @@
   - Dossier y Ficha Técnica personalizada bilingüe (ES/EN) para cada una de las 25 producciones: sistemas de audio Line Array, cabezas móviles Beam 7R, pantallas LED de alta definición, efectos de niebla Haze, chispas frías Sparkular y estructuras Truss certificadas.
   - Sincronización persistente verificada en vivo en `https://enigmaproducciones.com`: imágenes optimizadas en formato WebP con entrega `HTTP 200` y catálogo base actualizado en `src/lib/gallery-service.ts` para persistencia en despliegues e instalaciones limpias.
 
+- [x] **Mosaico Editorial Simétrico del Home (`GalleryStrip`)**:
+  - Corrección del diseño asimétrico incompleto en el Home (`/`): ampliación a **12 fotos** perfectamente encuadradas en **3 filas completas** de 6 columnas (`lg:grid-cols-6`), eliminando el vacío a la derecha.
+  - Composición balanceada tipo revista editorial: 2 fotos verticales de gran formato en esquinas (`row-span-2`), 4 fotos panorámicas horizontales (`col-span-2`) y 6 fotos estándar (1x1), alineadas armónicamente con la orientación nativa de cada producción.
+  - Adaptabilidad responsiva 100% simétrica: 2 columnas en móvil (6 filas de 2 fotos), 4 columnas en tablet (3 filas de 4 fotos) y 6 columnas en desktop (3 filas completas).
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 
