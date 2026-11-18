@@ -9,6 +9,28 @@ import {
 
 export const dynamic = "force-dynamic";
 
+async function ensureGalleryColumns() {
+  const cols = [
+    "venueEs",
+    "venueEn",
+    "year",
+    "attendance",
+    "sound",
+    "lighting",
+    "video",
+    "fx",
+    "rigging",
+  ];
+  for (const c of cols) {
+    try {
+      await (db as any).$executeRawUnsafe(`ALTER TABLE GalleryItem ADD COLUMN ${c} TEXT DEFAULT ''`);
+    } catch {}
+    try {
+      await (db as any).$executeRawUnsafe(`ALTER TABLE \`GalleryItem\` ADD COLUMN \`${c}\` TEXT NULL`);
+    } catch {}
+  }
+}
+
 /** GET: Lista todas las fotos de la galería para administración */
 export async function GET(req: NextRequest) {
   const username = await apiSession(req);
@@ -17,6 +39,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    await ensureGalleryColumns();
     const items = await getAdminGallery();
     return NextResponse.json({ items });
   } catch (e: any) {
@@ -33,6 +56,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    await ensureGalleryColumns();
     const body = await req.json();
 
     // Acción especial: sembrar fotos iniciales en la base de datos
@@ -145,6 +169,7 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
+    await ensureGalleryColumns();
     const body = await req.json();
     const id = body?.id;
 
@@ -171,6 +196,15 @@ export async function PUT(req: NextRequest) {
     if (typeof body.fx === "string") dataToUpdate.fx = body.fx.trim();
     if (typeof body.rigging === "string") dataToUpdate.rigging = body.rigging.trim();
 
+    const basicPayload: any = {
+      url: dataToUpdate.url || "/images/gallery/portafolio_p1_0.jpg",
+      category: dataToUpdate.category || "bodas",
+      titleEs: dataToUpdate.titleEs || "Evento",
+      titleEn: dataToUpdate.titleEn || "Event",
+      order: dataToUpdate.order ?? 0,
+      active: dataToUpdate.active ?? true,
+    };
+
     let updated;
     try {
       updated = await db.galleryItem.update({
@@ -182,33 +216,29 @@ export async function PUT(req: NextRequest) {
       // Si el id no existía físicamente en BD (por ejemplo foto de seed), lo creamos
       const exists = await db.galleryItem.findUnique({ where: { id } }).catch(() => null);
       if (!exists) {
-        updated = await db.galleryItem.create({
-          data: {
-            id,
-            url: dataToUpdate.url || "/images/gallery/portafolio_p1_0.jpg",
-            category: dataToUpdate.category || "bodas",
-            titleEs: dataToUpdate.titleEs || "Evento",
-            titleEn: dataToUpdate.titleEn || "Event",
-            order: dataToUpdate.order ?? 0,
-            active: dataToUpdate.active ?? true,
-            venueEs: dataToUpdate.venueEs || "",
-            venueEn: dataToUpdate.venueEn || "",
-            year: dataToUpdate.year || "2026",
-            attendance: dataToUpdate.attendance || "",
-            sound: dataToUpdate.sound || "",
-            lighting: dataToUpdate.lighting || "",
-            video: dataToUpdate.video || "",
-            fx: dataToUpdate.fx || "",
-            rigging: dataToUpdate.rigging || "",
-          },
-        });
+        try {
+          updated = await db.galleryItem.create({
+            data: {
+              id,
+              ...dataToUpdate,
+              ...basicPayload,
+            },
+          });
+        } catch {
+          updated = await db.galleryItem.create({
+            data: {
+              id,
+              ...basicPayload,
+            },
+          });
+        }
       } else {
         // Actualizar solo campos base
         const basicData: any = {};
-        if (dataToUpdate.url) basicData.url = dataToUpdate.url;
-        if (dataToUpdate.titleEs) basicData.titleEs = dataToUpdate.titleEs;
-        if (dataToUpdate.titleEn) basicData.titleEn = dataToUpdate.titleEn;
-        if (dataToUpdate.category) basicData.category = dataToUpdate.category;
+        if (dataToUpdate.url !== undefined) basicData.url = dataToUpdate.url;
+        if (dataToUpdate.titleEs !== undefined) basicData.titleEs = dataToUpdate.titleEs;
+        if (dataToUpdate.titleEn !== undefined) basicData.titleEn = dataToUpdate.titleEn;
+        if (dataToUpdate.category !== undefined) basicData.category = dataToUpdate.category;
         if (dataToUpdate.order !== undefined) basicData.order = dataToUpdate.order;
         if (dataToUpdate.active !== undefined) basicData.active = dataToUpdate.active;
         updated = await db.galleryItem.update({

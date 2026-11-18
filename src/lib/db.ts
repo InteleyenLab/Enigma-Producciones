@@ -95,6 +95,23 @@ async function ensureInitialData(client: any) {
   globalForPrisma.initialized = true;
 
   try {
+    // Auto-migración no destructiva de columnas para GalleryItem (SQLite y MySQL)
+    const galleryCols = [
+      "venueEs",
+      "venueEn",
+      "year",
+      "attendance",
+      "sound",
+      "lighting",
+      "video",
+      "fx",
+      "rigging",
+    ];
+    for (const c of galleryCols) {
+      await (client as any).$executeRawUnsafe(`ALTER TABLE GalleryItem ADD COLUMN ${c} TEXT DEFAULT ''`).catch(() => {});
+      await (client as any).$executeRawUnsafe(`ALTER TABLE \`GalleryItem\` ADD COLUMN \`${c}\` TEXT NULL`).catch(() => {});
+    }
+
     const quoteCount = await client.quote.count().catch(() => 0);
     if (quoteCount === 0) {
       console.log('[db] Inicializando datos base: cotización #1586 y cliente Carlos Puello...');
