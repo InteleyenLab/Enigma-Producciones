@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Outfit, Plus_Jakarta_Sans, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
@@ -9,25 +9,25 @@ import { SERVICES } from "@/lib/services-data";
 import { dict } from "@/lib/i18n";
 import { SITE } from "@/lib/site-config";
 
-const fontOutfit = Outfit({
-  subsets: ["latin"],
+const fontOutfit = localFont({
+  src: "./fonts/Outfit-Variable.woff2",
   variable: "--font-outfit",
   display: "swap",
-  weight: ["500", "600", "700", "800"],
+  weight: "100 900",
 });
 
-const fontPlusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const fontPlusJakarta = localFont({
+  src: "./fonts/PlusJakartaSans-Variable.woff2",
   variable: "--font-plus-jakarta",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
 });
 
-const fontInter = Inter({
-  subsets: ["latin"],
+const fontInter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
   variable: "--font-inter",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
 });
 
 const CANONICAL_URL = "https://enigmaproducciones.com";

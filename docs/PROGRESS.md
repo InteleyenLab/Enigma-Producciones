@@ -116,6 +116,12 @@
   - Composición balanceada tipo revista editorial: 2 fotos verticales de gran formato en esquinas (`row-span-2`), 4 fotos panorámicas horizontales (`col-span-2`) y 6 fotos estándar (1x1), alineadas armónicamente con la orientación nativa de cada producción.
   - Adaptabilidad responsiva 100% simétrica: 2 columnas en móvil (6 filas de 2 fotos), 4 columnas en tablet (3 filas de 4 fotos) y 6 columnas en desktop (3 filas completas).
 
+- [x] **Remediación de Build en Hostinger (Migración de Fuentes a `next/font/local`)**:
+  - Corrección del error de compilación en Hostinger: `TypeError: Cannot read properties of null (reading '1') inside next/dist/compiled/@next/font/dist/google/loader.js` provocado por la restricción de red del contenedor de build hacia `fonts.googleapis.com`.
+  - Migración completa de `next/font/google` a `next/font/local` en `src/app/layout.tsx`.
+  - Archivos locales WOFF2 variables alojados en `src/app/fonts/`: `Outfit-Variable.woff2`, `PlusJakartaSans-Variable.woff2` e `Inter-Variable.woff2`.
+  - Compilación 100% offline, autosuficiente y sin llamadas a APIs externas en tiempo de build, preservando idéntica fidelidad tipográfica y rendimiento Web Vitals.
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 
