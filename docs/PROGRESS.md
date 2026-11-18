@@ -105,6 +105,12 @@
   - Renderizado directo con `unoptimized` eliminando por completo los errores HTTP 400 de `next/image` en producción.
   - Verificación exhaustiva en navegador real: subida de fotos nuevas, edición múltiple de fotos montadas y actualización inmediata en el Lightbox público.
 
+- [x] **Renovación y Curaduría Fotográfica del Portafolio 2026 (25 Producciones Reales de Bodas en Cartagena)**:
+  - Reemplazo y ampliación total de la galería con 25 montajes reales de alta gama clasificados al 100% en la categoría exclusiva de **Bodas** (`category: "bodas"`).
+  - Cobertura fotográfica en las locaciones más prestigiosas de Cartagena de Indias: Sofitel Legend Santa Clara (Capilla con techo botánico, Claustro, Pórtico y Gran Salón con chandeliers monumentales), Casa Real Cartagena (Producción integral, Line Array, iluminación botánica y patio lounge), Museo Naval del Caribe (Banquete y Escenario con Bola de Espejos gigante), Sofitel Barú Calablanca (Ceremonia de playa y Gran Salón con pista circular), Casa 1537 (Gran Salón y Cóctel en Patio colonial), Baluarte San Francisco Javier, Casa Santos de Piedra, Casa Cabal, Club Naval Castillogrande y Hotel InterContinental.
+  - Dossier y Ficha Técnica personalizada bilingüe (ES/EN) para cada una de las 25 producciones: sistemas de audio Line Array, cabezas móviles Beam 7R, pantallas LED de alta definición, efectos de niebla Haze, chispas frías Sparkular y estructuras Truss certificadas.
+  - Sincronización persistente verificada en vivo en `https://enigmaproducciones.com`: imágenes optimizadas en formato WebP con entrega `HTTP 200` y catálogo base actualizado en `src/lib/gallery-service.ts` para persistencia en despliegues e instalaciones limpias.
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 
