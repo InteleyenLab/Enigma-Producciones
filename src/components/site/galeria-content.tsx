@@ -135,7 +135,7 @@ export function GaleriaContent() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/gallery")
+    fetch("/api/gallery", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (alive && d?.items) setItems((d.items as Item[]).filter((x) => x.active !== false));

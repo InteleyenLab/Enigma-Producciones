@@ -107,7 +107,7 @@ export function GaleriaAdmin() {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const res = await authFetch("/api/interno/gallery");
+      const res = await authFetch("/api/interno/gallery", { cache: "no-store" });
       const data = await res.json();
       if (data?.items) {
         setItems(data.items);

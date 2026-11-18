@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import path from "node:path";
+import fs from "node:fs";
 
 export interface GalleryItemData {
   id: string;
@@ -337,47 +339,122 @@ export const DEFAULT_GALLERY_ITEMS: Omit<GalleryItemData, "id" | "createdAt">[] 
   },
 ];
 
-/** Asegura que el catálogo fotográfico base esté sembrado en la base de datos */
-export async function ensureGallerySeeded(): Promise<void> {
-  try {
-    const existing = await db.galleryItem.findMany({ select: { url: true } });
-    const existingUrls = new Set(existing.map((e: any) => e.url));
+let schemaEnsured = false;
 
-    // Si la base de datos tiene menos de 10 fotos, agregamos las fotos base del catálogo oficial 2026
-    if (existing.length < 10) {
+/** Migra columnas faltantes, limpia registros huérfanos y siembra el catálogo base de 18 fotos */
+export async function ensureGallerySchemaAndSeed(): Promise<void> {
+  try {
+    // 1. Migración de columnas en GalleryItem y LONGTEXT en AppSetting (una vez por instancia)
+    if (!schemaEnsured) {
+      schemaEnsured = true;
+      const galleryCols = [
+        "venueEs",
+        "venueEn",
+        "year",
+        "attendance",
+        "sound",
+        "lighting",
+        "video",
+        "fx",
+        "rigging",
+      ];
+      for (const c of galleryCols) {
+        try {
+          await (db as any).$executeRawUnsafe(`ALTER TABLE GalleryItem ADD COLUMN ${c} TEXT DEFAULT ''`);
+        } catch {}
+        try {
+          await (db as any).$executeRawUnsafe(`ALTER TABLE \`GalleryItem\` ADD COLUMN \`${c}\` TEXT NULL`);
+        } catch {}
+      }
+      try {
+        await (db as any).$executeRawUnsafe(`ALTER TABLE AppSetting MODIFY COLUMN value LONGTEXT`);
+      } catch {}
+      try {
+        await (db as any).$executeRawUnsafe(`ALTER TABLE \`AppSetting\` MODIFY COLUMN \`value\` LONGTEXT`);
+      } catch {}
+    }
+
+    // 2. Reparación y limpieza de registros huérfanos (/images/gallery/enigma-gallery-*)
+    const currentItems = await db.galleryItem.findMany().catch(() => []);
+    for (const it of currentItems) {
+      const urlStr = String(it.url || "");
+      if (urlStr.startsWith("/images/gallery/enigma-gallery-")) {
+        const fileName = path.basename(urlStr);
+        const diskPath = path.resolve(process.cwd(), "public/images/gallery", fileName);
+        const diskExists = fs.existsSync(diskPath);
+        const dbImg = await db.appSetting
+          .findUnique({ where: { key: `gallery_img_${fileName}` } })
+          .catch(() => null);
+
+        if (dbImg?.value) {
+          await db.galleryItem
+            .update({
+              where: { id: it.id },
+              data: { url: `/api/gallery/image/${fileName}` },
+            })
+            .catch(() => {});
+        } else if (!diskExists) {
+          // Registro huérfano cuya imagen efímera ya no existe en disco ni en BD
+          await db.galleryItem.delete({ where: { id: it.id } }).catch(() => {});
+        }
+      }
+    }
+
+    // 3. Siembra garantizada de las 18 fotos oficiales si hay menos de 10 registros
+    const remaining = await db.galleryItem.findMany().catch(() => []);
+    if (remaining.length < 10) {
+      const existingUrls = new Set(remaining.map((e: any) => e.url));
+      const existingTitles = new Set(remaining.map((e: any) => e.titleEs));
+
       for (const item of DEFAULT_GALLERY_ITEMS) {
-        if (!existingUrls.has(item.url)) {
-          await db.galleryItem.create({
-            data: {
-              url: item.url,
-              category: item.category,
-              titleEs: item.titleEs,
-              titleEn: item.titleEn,
-              order: item.order,
-              active: item.active,
-              venueEs: item.venueEs || "",
-              venueEn: item.venueEn || "",
-              year: item.year || "2026",
-              attendance: item.attendance || "",
-              sound: item.sound || "",
-              lighting: item.lighting || "",
-              video: item.video || "",
-              fx: item.fx || "",
-              rigging: item.rigging || "",
-            },
-          }).catch(() => {});
+        if (!existingUrls.has(item.url) && !existingTitles.has(item.titleEs)) {
+          try {
+            await db.galleryItem.create({
+              data: {
+                url: item.url,
+                category: item.category,
+                titleEs: item.titleEs,
+                titleEn: item.titleEn,
+                order: item.order,
+                active: item.active,
+                venueEs: item.venueEs || "",
+                venueEn: item.venueEn || "",
+                year: item.year || "2026",
+                attendance: item.attendance || "",
+                sound: item.sound || "",
+                lighting: item.lighting || "",
+                video: item.video || "",
+                fx: item.fx || "",
+                rigging: item.rigging || "",
+              },
+            });
+          } catch {
+            // Fallback a campos básicos si las columnas extendidas no estuvieran listas
+            await db.galleryItem
+              .create({
+                data: {
+                  url: item.url,
+                  category: item.category,
+                  titleEs: item.titleEs,
+                  titleEn: item.titleEn,
+                  order: item.order,
+                  active: item.active,
+                },
+              })
+              .catch(() => {});
+          }
         }
       }
     }
   } catch (e) {
-    console.warn("[gallery-service] ensureGallerySeeded notice:", e);
+    console.warn("[gallery-service] ensureGallerySchemaAndSeed notice:", e);
   }
 }
 
 /** Obtiene todas las fotos para el sitio público (solo activas, ordenadas) */
 export async function getPublicGallery(): Promise<GalleryItemData[]> {
   try {
-    await ensureGallerySeeded();
+    await ensureGallerySchemaAndSeed();
     const items = await db.galleryItem.findMany({
       where: { active: true },
       orderBy: { order: "asc" },
@@ -402,7 +479,7 @@ export async function getPublicGallery(): Promise<GalleryItemData[]> {
 /** Obtiene todos los ítems para el panel interno (activos e inactivos) */
 export async function getAdminGallery(): Promise<GalleryItemData[]> {
   try {
-    await ensureGallerySeeded();
+    await ensureGallerySchemaAndSeed();
     const items = await db.galleryItem.findMany({
       orderBy: { order: "asc" },
     });
@@ -426,32 +503,9 @@ export async function getAdminGallery(): Promise<GalleryItemData[]> {
 /** Siembra las 18 fotos por defecto en la base de datos si está vacía */
 export async function seedGalleryDatabaseIfEmpty(): Promise<boolean> {
   try {
+    await ensureGallerySchemaAndSeed();
     const count = await db.galleryItem.count().catch(() => 0);
-    if (count > 0) return false;
-
-    console.log("[gallery-service] Sembrando 18 fotos enriquecidas con ficha técnica...");
-    for (const item of DEFAULT_GALLERY_ITEMS) {
-      await db.galleryItem.create({
-        data: {
-          url: item.url,
-          category: item.category,
-          titleEs: item.titleEs,
-          titleEn: item.titleEn,
-          order: item.order,
-          active: item.active,
-          venueEs: item.venueEs || "",
-          venueEn: item.venueEn || "",
-          year: item.year || "2026",
-          attendance: item.attendance || "",
-          sound: item.sound || "",
-          lighting: item.lighting || "",
-          video: item.video || "",
-          fx: item.fx || "",
-          rigging: item.rigging || "",
-        },
-      }).catch((e: any) => console.error("Error al sembrar ítem de galería:", e));
-    }
-    return true;
+    return count > 0;
   } catch (e) {
     console.error("[gallery-service] Error en seedGalleryDatabaseIfEmpty:", e);
     return false;

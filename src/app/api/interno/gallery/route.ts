@@ -41,7 +41,15 @@ export async function GET(req: NextRequest) {
   try {
     await ensureGalleryColumns();
     const items = await getAdminGallery();
-    return NextResponse.json({ items });
+    return NextResponse.json(
+      { items },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+          Pragma: "no-cache",
+        },
+      }
+    );
   } catch (e: any) {
     console.error("GET /api/interno/gallery error:", e);
     return NextResponse.json({ error: "Error al obtener galería" }, { status: 500 });
