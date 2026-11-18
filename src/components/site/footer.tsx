@@ -99,6 +99,10 @@ export function SiteFooter() {
             © 2026 ENIGMA Producciones · {t.footer.rights}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <Link href="/about" className="transition-colors hover:text-gold">
+              {lang === "es" ? "Quiénes Somos (About)" : "About Us"}
+            </Link>
+            <span>·</span>
             <Link href="/terminos" className="transition-colors hover:text-gold">Términos y Condiciones</Link>
             <span>·</span>
             <Link href="/privacidad" className="transition-colors hover:text-gold">Política de Privacidad</Link>
@@ -109,6 +113,21 @@ export function SiteFooter() {
           </div>
           <p className="text-xs text-muted-foreground">{t.footer.madeIn}</p>
         </div>
+
+        {/* Herramienta declarativa WebMCP para agentes del navegador */}
+        <form
+          action="/cotizador"
+          method="get"
+          className="sr-only"
+          {...({
+            toolname: "request_event_quote",
+            tooldescription:
+              "Solicitar cotización o consultar servicios de producción técnica de eventos en Cartagena con ENIGMA Producciones",
+          } as Record<string, string>)}
+        >
+          <input type="text" name="eventType" defaultValue="" placeholder="Tipo de evento" />
+          <button type="submit">Cotizar</button>
+        </form>
       </div>
     </footer>
   );

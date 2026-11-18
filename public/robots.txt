@@ -1,7 +1,8 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /interno/
 Disallow: /api/
 Disallow: /cotizacion/
 
-Sitemap: https://www.enigmaproducciones.com/sitemap.xml
+Sitemap: https://enigmaproducciones.com/sitemap.xml

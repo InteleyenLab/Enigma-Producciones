@@ -1,1 +1,41 @@
-﻿<!DOCTYPE html><html><head><meta charSet="utf-8" data-next-head=""/><meta name="viewport" content="width=device-width" data-next-head=""/><style data-next-hide-fouc="true">body{display:none}</style><noscript data-next-hide-fouc="true"><style>body{display:block}</style></noscript><noscript data-n-css=""></noscript><script defer="" noModule="" src="/_next/static/chunks/polyfills.js"></script><script src="/_next/static/chunks/webpack.js" defer=""></script><script src="/_next/static/chunks/main.js" defer=""></script><script src="/_next/static/chunks/pages/_app.js" defer=""></script><script src="/_next/static/chunks/pages/_error.js" defer=""></script><script src="/_next/static/development/_buildManifest.js" defer=""></script><script src="/_next/static/development/_ssgManifest.js" defer=""></script><noscript id="__next_css__DO_NOT_USE__"></noscript></head><body><div id="__next"></div><script src="/_next/static/chunks/react-refresh.js"></script><script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"statusCode":500,"hostname":"0.0.0.0"}},"page":"/_error","query":{},"buildId":"development","isFallback":false,"err":{"name":"Error","source":"server","message":"A conflicting public file and page file was found for path /llms.txt https://nextjs.org/docs/messages/conflicting-public-file-page","stack":"Error: A conflicting public file and page file was found for path /llms.txt https://nextjs.org/docs/messages/conflicting-public-file-page\n    at handleRequest (C:\\Users\\HomeLab\\Desktop\\enigma\\enigma\\node_modules\\next\\dist\\server\\lib\\router-server.js:357:60)\n    at async requestHandlerImpl (C:\\Users\\HomeLab\\Desktop\\enigma\\enigma\\node_modules\\next\\dist\\server\\lib\\router-server.js:485:13)\n    at async Server.requestListener (C:\\Users\\HomeLab\\Desktop\\enigma\\enigma\\node_modules\\next\\dist\\server\\lib\\start-server.js:226:13)"},"gip":true,"scriptLoader":[]}</script></body></html>
+# ENIGMA Producciones
+
+> Empresa líder en producción técnica de eventos, sonido profesional Line Array, iluminación robótica y arquitectónica, pantallas LED, tarimas estructurales, efectos especiales y DJs para bodas de destino, eventos corporativos y celebraciones en Cartagena de Indias, Colombia.
+
+- **Ubicación principal**: Cartagena de Indias, Bolívar, Colombia
+- **Cobertura**: Cartagena de Indias (Centro Histórico, Bocagrande, Zona Norte), Barú, Islas del Rosario, Barranquilla y región Caribe
+- **Sitio web oficial**: https://enigmaproducciones.com
+- **Teléfonos y WhatsApp**: +57 320 535 1642 · +57 305 878 3187
+- **Correo electrónico**: contacto@enigmaproducciones.com
+- **Instagram**: https://instagram.com/enigmaproduccionesctg
+
+## Páginas Principales
+
+- [Inicio](https://enigmaproducciones.com/): Portafolio oficial y presentación de ENIGMA Producciones en Cartagena de Indias.
+- [Catálogo de Servicios](https://enigmaproducciones.com/servicios): Seis líneas de producción técnica integral para bodas, XV Años, grados y eventos corporativos.
+- [Quiénes Somos (Nosotros)](https://enigmaproducciones.com/nosotros): Historia, misión, visión, valores, certificaciones y trayectoria con más de 300 eventos realizados.
+- [About Us](https://enigmaproducciones.com/about): Información corporativa y perfil de empresa (ruta equivalente a Quiénes Somos).
+- [Galería de Proyectos](https://enigmaproducciones.com/galeria): Evidencia fotográfica de bodas, XV Años, grados y eventos corporativos ejecutados.
+- [Cotizador Interactivo](https://enigmaproducciones.com/cotizador): Herramienta pública en 5 pasos para solicitar una propuesta personalizada en menos de 24 horas.
+- [Contacto](https://enigmaproducciones.com/contacto): Atención directa por WhatsApp, teléfono, correo electrónico y formulario web.
+
+## Servicios Técnicos Especializados
+
+- [Sonido Profesional](https://enigmaproducciones.com/servicios/sonido): Sistemas Line Array de tres vías, subwoofers de alto rendimiento, consolas digitales y microfonía inalámbrica Shure.
+- [Iluminación Robótica y Arquitectónica](https://enigmaproducciones.com/servicios/iluminacion): Cabezas móviles Beam, Spot y Wash, bañado arquitectónico de fachadas coloniales, guirnaldas vintage y programación DMX.
+- [Efectos Especiales](https://enigmaproducciones.com/servicios/efectos): Fuego frío (Sparkulars) sin pólvora, cryo jets de CO2, humo bajo denso para primer baile y máquinas hazer.
+- [Pantallas LED de Alta Resolución](https://enigmaproducciones.com/servicios/pantallas): Pantallas modulares P2.9 y P3.9 de alto brillo para interiores y exteriores, procesamiento de video en vivo y CCTV.
+- [Tarimas, Techos y Estructuras](https://enigmaproducciones.com/servicios/tarimas): Estructuras Truss de aluminio certificadas, tarimas modulares antideslizantes y pasarelas sobre playa, césped o adoquín.
+- [DJ y Animación](https://enigmaproducciones.com/servicios/dj): DJs profesionales con cabinas Pioneer CDJ, repertorio curado a medida y coordinación musical en vivo.
+
+## Información Legal y Políticas
+
+- [Términos y Condiciones](https://enigmaproducciones.com/terminos): Condiciones comerciales y políticas de servicio de ENIGMA Producciones.
+- [Política de Privacidad](https://enigmaproducciones.com/privacidad): Tratamiento de datos personales conforme a la Ley 1581 de 2012 (Habeas Data).
+- [Aviso Legal](https://enigmaproducciones.com/aviso-legal): Información legal y titularidad del dominio enigmaproducciones.com.
+- [Política de Cookies](https://enigmaproducciones.com/cookies): Uso de cookies técnicas y analíticas del sitio web.
+
+## Recursos para Agentes IA y MCP
+
+- [MCP Server Card](https://enigmaproducciones.com/.well-known/mcp/server-card.json): Descriptor SEP-1649 del servidor Model Context Protocol de ENIGMA Producciones.
+- [Sitemap XML](https://enigmaproducciones.com/sitemap.xml): Mapa completo de URLs públicas indexables.

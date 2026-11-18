@@ -124,13 +124,22 @@ export function ContactoContent() {
             <Reveal>
               <div className="gold-ring-card h-full rounded-2xl bg-card p-7 sm:p-9">
                 <h2 className="font-display text-2xl font-semibold">{t.contact.formTitle}</h2>
-                <form onSubmit={submit} className="mt-6 space-y-5">
+                <form
+                  onSubmit={submit}
+                  className="mt-6 space-y-5"
+                  {...({
+                    toolname: "contact_enigma_producciones",
+                    tooldescription:
+                      "Enviar mensaje directo o solicitud de cotización a ENIGMA Producciones en Cartagena",
+                  } as Record<string, string>)}
+                >
                   <div className="space-y-2">
                     <Label htmlFor="c-name" className="text-sm text-foreground/80">
                       {t.contact.formName}
                     </Label>
                     <Input
                       id="c-name"
+                      name="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="h-11 border-gold/25 bg-background/60"
@@ -143,6 +152,7 @@ export function ContactoContent() {
                     </Label>
                     <Input
                       id="c-phone"
+                      name="phone"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="h-11 border-gold/25 bg-background/60"
@@ -155,6 +165,7 @@ export function ContactoContent() {
                     </Label>
                     <Textarea
                       id="c-msg"
+                      name="message"
                       value={msg}
                       onChange={(e) => setMsg(e.target.value)}
                       rows={5}

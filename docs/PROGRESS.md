@@ -80,6 +80,13 @@
 - [x] **Integración de Etiqueta de Google / Google Tag Manager (ID: `GTM-KZ5KSJRL`)**:
   - Código oficial asíncrono `gtm.js?id=GTM-KZ5KSJRL` e inicialización de `dataLayer` y `gtag()` agregado justo después de la apertura de `<head>` en `src/app/layout.tsx`.
   - Fallback `<noscript><iframe>` agregado al inicio del `<body>` para soporte sin JavaScript.
+- [x] **Optimización para Agentes IA, SEO Estructurado, WebMCP y MCP Server Card (SEP-1649)**:
+  - Unificación de `public/robots.txt` (eliminando conflicto con `src/app/robots.ts`) agregando directiva `Content-Signal: search=yes, ai-input=yes, ai-train=no`.
+  - Corrección definitiva de `public/llms.txt` en Markdown válido UTF-8 (eliminando conflicto de ruta con `src/app/llms.txt`).
+  - Publicación de MCP Server Card (`public/.well-known/mcp/server-card.json`) y endpoint JSON-RPC 2.0 (`/api/mcp`).
+  - Implementación de negociación `Accept: text/markdown` (`src/middleware.ts` + `src/lib/markdown-pages.ts`) y cabeceras HTTP `Link` RFC 8288 en respuestas y `<head>`.
+  - Ampliación de datos estructurados JSON-LD con `sameAs` y múltiples esquemas (`LocalBusiness`, `Organization`, `WebSite`, `Service` y `FAQPage`) en `src/app/layout.tsx`.
+  - Creación de ruta `/about` enlazada en el pie de página (`SiteFooter`) y registro de herramientas WebMCP imperativas (`navigator.modelContext.registerTool`) y declarativas (`toolname` / `tooldescription`).
 
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.

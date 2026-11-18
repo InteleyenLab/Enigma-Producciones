@@ -13,6 +13,11 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
+  {
+    key: "Link",
+    value:
+      '</llms.txt>; rel="llms-txt"; type="text/plain", </llms.txt>; rel="alternate"; type="text/markdown"; title="LLM Context", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
+  },
 ];
 
 const nextConfig: NextConfig = {
@@ -27,6 +32,21 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/llms.txt",
+        headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+      },
+      {
+        source: "/robots.txt",
+        headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+      },
+      {
+        source: "/.well-known/mcp/server-card.json",
+        headers: [
+          { key: "Content-Type", value: "application/json; charset=utf-8" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+        ],
+      },
       {
         source: "/images/:path*",
         headers: [

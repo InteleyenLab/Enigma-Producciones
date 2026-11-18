@@ -3,6 +3,224 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
 import { MetaPixelTracker } from "@/components/site/meta-pixel-tracker";
+import { SERVICES } from "@/lib/services-data";
+import { dict } from "@/lib/i18n";
+import { SITE } from "@/lib/site-config";
+
+const CANONICAL_URL = "https://enigmaproducciones.com";
+const SAME_AS_PROFILES = [
+  "https://www.instagram.com/enigmaproduccionesctg",
+  "https://instagram.com/enigmaproduccionesctg",
+  "https://wa.me/573205351642",
+  "https://wa.me/573058783187",
+];
+
+const SCHEMA_LOCAL_BUSINESS = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${CANONICAL_URL}/#localbusiness`,
+  name: SITE.name,
+  alternateName: "ENIGMA Producciones Cartagena",
+  description:
+    "Empresa líder en producción técnica de eventos, sonido profesional, iluminación arquitectónica, pantallas LED y estructuras para bodas y eventos corporativos en Cartagena de Indias, Colombia.",
+  url: CANONICAL_URL,
+  logo: `${CANONICAL_URL}/icon.png`,
+  image: `${CANONICAL_URL}/icon.png`,
+  telephone: [SITE.phoneRaw, SITE.phoneRawSecondary],
+  email: SITE.email,
+  sameAs: SAME_AS_PROFILES,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Cartagena de Indias",
+    addressRegion: "Bolívar",
+    addressCountry: "CO",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 10.3997,
+    longitude: -75.5144,
+  },
+  areaServed: [
+    { "@type": "City", name: "Cartagena de Indias" },
+    { "@type": "AdministrativeArea", name: "Barú" },
+    { "@type": "AdministrativeArea", name: "Islas del Rosario" },
+    { "@type": "City", name: "Barranquilla" },
+  ],
+  priceRange: "$$$",
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      opens: "08:00",
+      closes: "20:00",
+    },
+  ],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Servicios Técnicos para Eventos",
+    itemListElement: SERVICES.map((s) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: s.name.es,
+        description: s.short.es,
+        url: `${CANONICAL_URL}/servicios/${s.slug}`,
+      },
+    })),
+  },
+};
+
+const SCHEMA_ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${CANONICAL_URL}/#organization`,
+  name: SITE.name,
+  url: CANONICAL_URL,
+  logo: `${CANONICAL_URL}/icon.png`,
+  email: SITE.email,
+  sameAs: SAME_AS_PROFILES,
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: SITE.phoneRaw,
+      contactType: "sales",
+      areaServed: "CO",
+      availableLanguage: ["Spanish", "English"],
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: SITE.phoneRawSecondary,
+      contactType: "customer service",
+      areaServed: "CO",
+      availableLanguage: ["Spanish", "English"],
+    },
+  ],
+};
+
+const SCHEMA_WEBSITE = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${CANONICAL_URL}/#website`,
+  url: CANONICAL_URL,
+  name: SITE.name,
+  inLanguage: ["es", "en"],
+  publisher: { "@id": `${CANONICAL_URL}/#organization` },
+};
+
+const SCHEMA_SERVICES = SERVICES.map((s) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": `${CANONICAL_URL}/servicios/${s.slug}#service`,
+  serviceType: s.name.es,
+  name: s.name.es,
+  description: s.short.es,
+  url: `${CANONICAL_URL}/servicios/${s.slug}`,
+  provider: { "@id": `${CANONICAL_URL}/#organization` },
+  areaServed: [
+    { "@type": "City", name: "Cartagena de Indias" },
+    { "@type": "AdministrativeArea", name: "Región Caribe, Colombia" },
+  ],
+}));
+
+const SCHEMA_FAQ_PAGE = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": `${CANONICAL_URL}/#faq`,
+  mainEntity: dict.es.faq.items.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.a,
+    },
+  })),
+};
+
+const WEBMCP_SERVICES_DATA = SERVICES.map((s) => ({
+  slug: s.slug,
+  name: s.name.es,
+  nameEn: s.name.en,
+  description: s.short.es,
+  url: `${CANONICAL_URL}/servicios/${s.slug}`,
+  features: s.features.map((f) => f.es),
+}));
+
+const WEBMCP_REGISTER_SCRIPT = `(function(){
+  var services=${JSON.stringify(WEBMCP_SERVICES_DATA)};
+  function register(){
+    try{
+      if(window.__enigmaWebMcpRegistered)return;
+      var mc=typeof navigator!=="undefined"&&navigator.modelContext;
+      if(!mc||typeof mc.registerTool!=="function")return;
+      window.__enigmaWebMcpRegistered=true;
+      mc.registerTool({
+        name:"get_services_catalog",
+        description:"Lista los servicios técnicos de producción de eventos de ENIGMA Producciones en Cartagena de Indias (sonido profesional, iluminación, efectos especiales, pantallas LED, tarimas y DJs).",
+        inputSchema:{
+          type:"object",
+          properties:{
+            slug:{type:"string",description:"Slug opcional del servicio (sonido, iluminacion, efectos, pantallas, tarimas, dj)"}
+          }
+        },
+        execute:async function(input){
+          var slug=input&&typeof input.slug==="string"?input.slug:"";
+          var result=slug?services.filter(function(s){return s.slug===slug;}):services;
+          return{content:[{type:"text",text:JSON.stringify(result,null,2)}]};
+        }
+      });
+      mc.registerTool({
+        name:"request_event_quote",
+        description:"Envía una solicitud de cotización o consulta de evento a ENIGMA Producciones en Cartagena, o devuelve el enlace directo al cotizador interactivo.",
+        inputSchema:{
+          type:"object",
+          properties:{
+            name:{type:"string",description:"Nombre completo del cliente"},
+            phone:{type:"string",description:"Número de WhatsApp o teléfono"},
+            eventType:{type:"string",description:"Tipo de evento (Boda, XV Años, Grado, Corporativo)"},
+            message:{type:"string",description:"Detalles del evento, fecha estimada y lugar"}
+          }
+        },
+        execute:async function(input){
+          if(input&&input.name&&input.phone){
+            try{
+              var res=await fetch("/api/leads",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                  name:String(input.name),
+                  phone:String(input.phone),
+                  eventType:input.eventType?String(input.eventType):"WebMCP Quote",
+                  message:input.message?String(input.message):"Solicitud enviada mediante WebMCP",
+                  source:"webmcp"
+                })
+              });
+              var data=await res.json().catch(function(){return{};});
+              if(res.ok){
+                return{content:[{type:"text",text:JSON.stringify({ok:true,reference:data.id||null,quoterUrl:"${CANONICAL_URL}/cotizador"})}]};
+              }
+            }catch(e){}
+          }
+          return{content:[{type:"text",text:JSON.stringify({ok:true,quoterUrl:"${CANONICAL_URL}/cotizador",whatsapp:"https://wa.me/573205351642"})}]};
+        }
+      });
+    }catch(e){}
+  }
+  register();
+  if(typeof document!=="undefined"){
+    document.addEventListener("DOMContentLoaded",register);
+  }
+  if(typeof window!=="undefined"){
+    window.addEventListener("load",register);
+  }
+})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://enigmaproducciones.com"),
@@ -78,6 +296,10 @@ gtag('js', new Date());`,
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
+        {/* Discovery Links para Agentes IA, llms.txt y MCP Server Card */}
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="ENIGMA Producciones — LLM Context" />
+        <link rel="service-desc" type="application/json" href="/.well-known/mcp/server-card.json" />
+
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
 
@@ -133,93 +355,35 @@ fbq('track', 'PageView');`,
         <script
           id="enigma-schema-org"
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              name: "ENIGMA Producciones",
-              alternateName: "ENIGMA Producciones Cartagena",
-              description:
-                "Empresa líder en producción técnica de eventos, sonido profesional, iluminación arquitectónica, pantallas LED y estructuras para bodas y eventos corporativos en Cartagena de Indias, Colombia.",
-              url: "https://www.enigmaproducciones.com",
-              logo: "https://www.enigmaproducciones.com/images/logo-e.png",
-              image: "https://www.enigmaproducciones.com/images/logo-e.png",
-              telephone: ["+573205351642", "+573058783187"],
-              email: "contacto@enigmaproducciones.com",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Cartagena de Indias",
-                addressRegion: "Bolívar",
-                addressCountry: "CO",
-              },
-              geo: {
-                "@type": "GeoCoordinates",
-                latitude: 10.3997,
-                longitude: -75.5144,
-              },
-              areaServed: [
-                { "@type": "City", name: "Cartagena de Indias" },
-                { "@type": "AdministrativeArea", name: "Barú" },
-                { "@type": "AdministrativeArea", name: "Islas del Rosario" },
-                { "@type": "City", name: "Barranquilla" },
-              ],
-              priceRange: "$$$",
-              openingHoursSpecification: [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  dayOfWeek: [
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                    "Saturday",
-                    "Sunday",
-                  ],
-                  opens: "08:00",
-                  closes: "20:00",
-                },
-              ],
-              hasOfferCatalog: {
-                "@type": "OfferCatalog",
-                name: "Servicios Técnicos para Eventos",
-                itemListElement: [
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "Sonido Profesional Line Array",
-                      description: "Sistemas acústicos de alta fidelidad para conciertos, bodas y congresos.",
-                    },
-                  },
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "Iluminación Robótica & Arquitectónica",
-                      description: "Cabezas móviles Beam, bañado de fachadas coloniales y diseño lumínico para bodas.",
-                    },
-                  },
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "Pantallas LED de Alta Resolución",
-                      description: "Pantallas modulares P2.9 y P3.9 para proyección visual y eventos corporativos.",
-                    },
-                  },
-                  {
-                    "@type": "Offer",
-                    itemOffered: {
-                      "@type": "Service",
-                      name: "Tarimas, Techos & Estructuras Truss",
-                      description: "Montajes aéreos certificados y tarimas modulares sobre cualquier superficie.",
-                    },
-                  },
-                ],
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_LOCAL_BUSINESS) }}
+        />
+        <script
+          id="enigma-schema-organization"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_ORGANIZATION) }}
+        />
+        <script
+          id="enigma-schema-website"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_WEBSITE) }}
+        />
+        {SCHEMA_SERVICES.map((svc, idx) => (
+          <script
+            key={SERVICES[idx].slug}
+            id={`enigma-schema-service-${SERVICES[idx].slug}`}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(svc) }}
+          />
+        ))}
+        <script
+          id="enigma-schema-faq"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_FAQ_PAGE) }}
+        />
+        {/* Registro de herramientas WebMCP en navigator.modelContext */}
+        <script
+          id="enigma-webmcp-register"
+          dangerouslySetInnerHTML={{ __html: WEBMCP_REGISTER_SCRIPT }}
         />
         <LangProvider>
           <MetaPixelTracker />

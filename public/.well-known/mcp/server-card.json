@@ -1,0 +1,75 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/v1.json",
+  "name": "enigma-producciones-mcp",
+  "title": "ENIGMA Producciones — Event Production & Quoter MCP",
+  "version": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "description": "Servidor MCP oficial de ENIGMA Producciones en Cartagena de Indias, Colombia. Expone el catálogo técnico de servicios para eventos (sonido profesional Line Array, iluminación robótica y estructural, efectos especiales, pantallas LED, tarimas y DJs profesionales) y los canales oficiales de contacto y cotización.",
+  "homepageUrl": "https://enigmaproducciones.com",
+  "documentationUrl": "https://enigmaproducciones.com/llms.txt",
+  "url": "https://enigmaproducciones.com/api/mcp",
+  "endpoint": "https://enigmaproducciones.com/api/mcp",
+  "endpoints": {
+    "streamableHttp": "https://enigmaproducciones.com/api/mcp",
+    "http": "https://enigmaproducciones.com/api/mcp"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://enigmaproducciones.com/api/mcp",
+    "endpoint": "https://enigmaproducciones.com/api/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://enigmaproducciones.com/api/mcp"
+    }
+  ],
+  "authentication": {
+    "type": "none",
+    "required": false
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "get_services_catalog",
+      "description": "Obtiene el catálogo técnico de servicios de producción de eventos de ENIGMA Producciones en Cartagena de Indias (sonido, iluminación, efectos especiales, pantallas LED, tarimas y DJs), en español o inglés.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": ["es", "en"],
+            "default": "es",
+            "description": "Idioma del catálogo devuelto (es o en)."
+          },
+          "slug": {
+            "type": "string",
+            "enum": ["sonido", "iluminacion", "efectos", "pantallas", "tarimas", "dj"],
+            "description": "Slug opcional para consultar un servicio específico."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_company_contact_info",
+      "description": "Obtiene la información institucional, ubicación, cobertura geográfica, enlaces de cotización, WhatsApp y perfiles oficiales de ENIGMA Producciones.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}
