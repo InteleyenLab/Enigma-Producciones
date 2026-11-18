@@ -337,9 +337,47 @@ export const DEFAULT_GALLERY_ITEMS: Omit<GalleryItemData, "id" | "createdAt">[] 
   },
 ];
 
+/** Asegura que el catálogo fotográfico base esté sembrado en la base de datos */
+export async function ensureGallerySeeded(): Promise<void> {
+  try {
+    const existing = await db.galleryItem.findMany({ select: { url: true } });
+    const existingUrls = new Set(existing.map((e: any) => e.url));
+
+    // Si la base de datos tiene menos de 10 fotos, agregamos las fotos base del catálogo oficial 2026
+    if (existing.length < 10) {
+      for (const item of DEFAULT_GALLERY_ITEMS) {
+        if (!existingUrls.has(item.url)) {
+          await db.galleryItem.create({
+            data: {
+              url: item.url,
+              category: item.category,
+              titleEs: item.titleEs,
+              titleEn: item.titleEn,
+              order: item.order,
+              active: item.active,
+              venueEs: item.venueEs || "",
+              venueEn: item.venueEn || "",
+              year: item.year || "2026",
+              attendance: item.attendance || "",
+              sound: item.sound || "",
+              lighting: item.lighting || "",
+              video: item.video || "",
+              fx: item.fx || "",
+              rigging: item.rigging || "",
+            },
+          }).catch(() => {});
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("[gallery-service] ensureGallerySeeded notice:", e);
+  }
+}
+
 /** Obtiene todas las fotos para el sitio público (solo activas, ordenadas) */
 export async function getPublicGallery(): Promise<GalleryItemData[]> {
   try {
+    await ensureGallerySeeded();
     const items = await db.galleryItem.findMany({
       where: { active: true },
       orderBy: { order: "asc" },
@@ -364,6 +402,7 @@ export async function getPublicGallery(): Promise<GalleryItemData[]> {
 /** Obtiene todos los ítems para el panel interno (activos e inactivos) */
 export async function getAdminGallery(): Promise<GalleryItemData[]> {
   try {
+    await ensureGallerySeeded();
     const items = await db.galleryItem.findMany({
       orderBy: { order: "asc" },
     });

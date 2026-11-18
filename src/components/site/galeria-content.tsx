@@ -237,6 +237,7 @@ export function GaleriaContent() {
                       src={it.url}
                       alt={lang === "es" ? it.titleEs : it.titleEn}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
@@ -334,6 +335,7 @@ export function GaleriaContent() {
                     src={currentItem.url}
                     alt={lang === "es" ? currentItem.titleEs : currentItem.titleEn}
                     fill
+                    unoptimized
                     sizes="(max-width: 1024px) 100vw, 60vw"
                     className="object-cover"
                     priority
