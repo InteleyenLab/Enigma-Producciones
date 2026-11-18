@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Outfit, Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
@@ -6,6 +8,27 @@ import { MetaPixelTracker } from "@/components/site/meta-pixel-tracker";
 import { SERVICES } from "@/lib/services-data";
 import { dict } from "@/lib/i18n";
 import { SITE } from "@/lib/site-config";
+
+const fontOutfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+  weight: ["500", "600", "700", "800"],
+});
+
+const fontPlusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const fontInter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
 
 const CANONICAL_URL = "https://enigmaproducciones.com";
 const SAME_AS_PROFILES = [
@@ -272,23 +295,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark" style={{ colorScheme: "dark" }} suppressHydrationWarning>
+    <html
+      lang="es"
+      className={`dark ${fontOutfit.variable} ${fontPlusJakarta.variable} ${fontInter.variable}`}
+      style={{ colorScheme: "dark" }}
+      suppressHydrationWarning
+    >
       <head>
-        {/* Google Tag (gtag.js / Google Tag Manager) */}
-        <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-KZ5KSJRL"
-        />
-        <script
-          id="google-tag-init"
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
-        {/* End Google Tag */}
-
         {/* Favicons & App Icons */}
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -300,12 +313,10 @@ gtag('js', new Date());`,
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="ENIGMA Producciones — LLM Context" />
         <link rel="service-desc" type="application/json" href="/.well-known/mcp/server-card.json" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
-        {/* Meta Pixel Code */}
-        <script
+        {/* Meta Pixel Code (diferido con lazyOnload para no bloquear FCP ni LCP) */}
+        <Script
           id="meta-pixel-code"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `!function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -329,6 +340,23 @@ fbq('track', 'PageView');`,
           />
         </noscript>
         {/* End Meta Pixel Code */}
+
+        {/* Google Tag (gtag.js / Google Tag Manager) diferido con lazyOnload */}
+        <Script
+          id="google-tag-manager"
+          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KZ5KSJRL"
+        />
+        <Script
+          id="google-tag-init"
+          strategy="lazyOnload"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+        {/* End Google Tag */}
       </head>
       <body
         suppressHydrationWarning

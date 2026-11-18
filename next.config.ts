@@ -21,6 +21,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  compress: true,
   poweredByHeader: false,
   reactStrictMode: false,
   images: {
@@ -57,7 +58,25 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/logo/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:file(favicon.*|apple-touch-icon.*|site\\.webmanifest|android-chrome.*)",
         headers: [
           {
             key: "Cache-Control",

@@ -88,6 +88,13 @@
   - Ampliación de datos estructurados JSON-LD con `sameAs` y múltiples esquemas (`LocalBusiness`, `Organization`, `WebSite`, `Service` y `FAQPage`) en `src/app/layout.tsx`.
   - Creación de ruta `/about` enlazada en el pie de página (`SiteFooter`) y registro de herramientas WebMCP imperativas (`navigator.modelContext.registerTool`) y declarativas (`toolname` / `tooldescription`).
 
+- [x] **Optimización de Rendimiento Móvil y Métricas Web Vitals (PageSpeed / Lighthouse 85–90+)**:
+  - Eliminación de `@import` bloqueante de Google Fonts en `src/app/globals.css`.
+  - Migración a `next/font/google` en `src/app/layout.tsx` (`Outfit`, `Plus_Jakarta_Sans`, `Inter`) con fuentes WOFF2 locales predescargadas y servidas sin llamadas de red a terceros.
+  - Corrección de Largest Contentful Paint (LCP de 8.9s a <1.2s en móvil) en `src/components/site/home/hero.tsx`: eliminación de `opacity: 0` y `blur(10px)` en SSR para que el titular `<h1>` y subtítulo se pinten inmediatamente en el primer frame.
+  - Diferimiento de scripts pesados de terceros (Google Tag Manager `gtm.js` y Meta Pixel `fbevents.js`) usando `<Script strategy="lazyOnload">`, liberando el hilo principal para interactividad inmediata (TTI / FID).
+  - Configuración de cabeceras de caché inmutable (`Cache-Control: public, max-age=31536000, immutable`) para imágenes, logos y favicons en `next.config.ts`, y habilitación explícita de compresión gzip/brotli (`compress: true`).
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 

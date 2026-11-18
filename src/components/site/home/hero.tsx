@@ -17,7 +17,6 @@ export function HomeHero() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
     <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -28,7 +27,7 @@ export function HomeHero() {
           alt="ENIGMA Producciones — Producción técnica de eventos Cartagena"
           fill
           priority
-          quality={80}
+          quality={75}
           className="object-cover"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
         />
@@ -36,46 +35,26 @@ export function HomeHero() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(11,10,8,0.55)_100%)]" />
       </motion.div>
 
-      {/* Contenido */}
-      <motion.div
-        style={{ opacity: contentOpacity }}
+      {/* Contenido principal (LCP optimizado para SSR inmediato sin opacidad cero) */}
+      <div
         className="container mx-auto flex flex-1 flex-col items-center justify-center px-4 pt-28 pb-16 text-center"
       >
-
-
         <h1 className="max-w-4xl font-display text-[2.7rem] leading-[1.05] font-semibold text-scene-fg sm:text-6xl lg:text-7xl">
-          {["1", "2"].map((line, li) => (
-            <motion.span
-              key={line}
-              className="block"
-              initial={{ opacity: 0, y: 36, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.9, delay: 0.22 + li * 0.14, ease: EASE }}
-            >
-              {li === 0 ? (
-                <>
-                  {t.hero.title1} <span className="text-gradient-gold on-scene animate-gold-shimmer">{t.hero.title2}</span>
-                </>
-              ) : (
-                t.hero.title3 || ""
-              )}
-            </motion.span>
-          ))}
+          <span className="block">
+            {t.hero.title1}{" "}
+            <span className="text-gradient-gold on-scene animate-gold-shimmer">{t.hero.title2}</span>
+          </span>
+          {t.hero.title3 && <span className="block">{t.hero.title3}</span>}
         </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          className="mt-6 max-w-2xl text-base leading-relaxed text-scene-fg/80 sm:text-lg"
-        >
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-scene-fg/80 sm:text-lg">
           {t.hero.subtitle}
-        </motion.p>
+        </p>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.64, ease: EASE }}
+          transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
           className="mt-9 flex flex-col items-center gap-3 sm:flex-row"
         >
           <Button
@@ -97,7 +76,7 @@ export function HomeHero() {
             <Link href="/servicios">{t.hero.ctaSecondary}</Link>
           </Button>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Stats strip */}
       <motion.div
