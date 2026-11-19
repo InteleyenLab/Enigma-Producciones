@@ -4,17 +4,22 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 function getDatabaseUrl(): string {
-  // 1. Si DATABASE_URL está definida y tiene protocolo file:, validar y resolver
   if (process.env.DATABASE_URL) {
     const url = process.env.DATABASE_URL.trim();
+    if (
+      url.startsWith('mysql:') ||
+      url.startsWith('mysql2:') ||
+      url.startsWith('postgresql:') ||
+      url.startsWith('postgres:')
+    ) {
+      return url;
+    }
     if (url.startsWith('file:')) {
       const rawPath = url.replace(/^file:/, '');
       const absPath = path.isAbsolute(rawPath) ? rawPath : path.resolve(process.cwd(), rawPath);
-      const dir = path.dirname(absPath);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
+      if (fs.existsSync(absPath)) {
+        return `file:${absPath}`;
       }
-      return `file:${absPath}`;
     }
   }
 

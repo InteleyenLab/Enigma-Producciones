@@ -24,7 +24,7 @@ export async function GET() {
     latencyMs: Date.now() - startTime,
     database: {
       status: dbStatus,
-      engine: "sqlite",
+      engine: process.env.DATABASE_URL?.startsWith("mysql") ? "mysql" : "sqlite",
       error: dbError,
     },
     memory: {
