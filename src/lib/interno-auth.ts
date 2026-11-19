@@ -118,19 +118,7 @@ export function verifySessionToken(token: string | undefined | null): string | n
     }
   }
 
-  // Formato v1 (retrocompatible): expires.mac
-  if (parts.length === 2) {
-    const [expiresRaw, mac] = parts;
-    const expires = Number(expiresRaw);
-    if (!expiresRaw || !mac || !Number.isFinite(expires)) return null;
-    if (Date.now() > expires) return null;
-    const expected = sign(secret, `${defaultUser}.${expires}`);
-    const a = Buffer.from(mac);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-    return defaultUser;
-  }
-
+  // Tokens legados de 2 partes (formato v1) quedan revocados por seguridad (SEC-02)
   return null;
 }
 

@@ -12,6 +12,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
+import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { apiSession, SESSION_COOKIE } from "@/lib/interno-auth";
 import { pdfFileName } from "@/lib/share";
@@ -97,15 +98,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       120_000,
     );
     if (print.code !== 0 || !existsSync(raw)) {
-      console.error("[download] falló la impresión:\n", print.stdout, "\n", print.stderr);
-      return Response.json(
-        {
-          error:
-            "La descarga por servidor requiere Chromium (no disponible en este hosting). Usa la página PDF → botón Imprimir → «Guardar como PDF».",
-          hint: "/interno/cotizaciones/" + id + "/pdf",
-        },
-        { status: 503 },
-      );
+      console.warn("[download] Impresión por Chromium no disponible en este entorno; redirigiendo a impresión nativa");
+      const redirectUrl = new URL(`/interno/cotizaciones/${id}/pdf?autoPrint=1`, req.url);
+      return NextResponse.redirect(redirectUrl, 307);
     }
 
     // 2) Post-proceso: capas OCG (solo modo interactivo)

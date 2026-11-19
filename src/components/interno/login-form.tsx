@@ -68,11 +68,15 @@ export function LoginForm() {
 
       <form onSubmit={onSubmit} className="space-y-4" autoComplete="off" suppressHydrationWarning>
         <div className="relative" suppressHydrationWarning>
+          <label htmlFor="login-username" className="sr-only">
+            Usuario asignado
+          </label>
           <User
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c9a227]"
             aria-hidden
           />
           <input
+            id="login-username"
             type="text"
             value={user}
             onChange={(e) => setUser(e.target.value)}
@@ -80,29 +84,34 @@ export function LoginForm() {
             className={inputCls}
             required
             autoFocus
+            aria-label="Usuario asignado"
             suppressHydrationWarning
           />
         </div>
         <div className="relative" suppressHydrationWarning>
+          <label htmlFor="login-password" className="sr-only">
+            Contraseña
+          </label>
           <Lock
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c9a227]"
             aria-hidden
           />
           <input
+            id="login-password"
             type={show ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Contraseña"
             className={inputCls + " pr-10"}
             required
+            aria-label="Contraseña"
             suppressHydrationWarning
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a89c82] hover:text-[#f4efe4] transition cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a89c82] hover:text-[#f4efe4] focus:outline-none focus:ring-2 focus:ring-[#c9a227] rounded transition cursor-pointer"
             aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
-            tabIndex={-1}
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>

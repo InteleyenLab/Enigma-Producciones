@@ -13,6 +13,19 @@ const MAX_FAILS = 5;
 const LOCK_MS = 10 * 60 * 1000; // 10 minutos
 const attempts = new Map<string, { fails: number; lockedUntil: number }>();
 
+// Limpieza periódica para evitar fugas de memoria en el mapa de IPs (SEC-03)
+if (typeof setInterval !== "undefined") {
+  const cleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [ip, a] of attempts.entries()) {
+      if (a.lockedUntil > 0 && a.lockedUntil <= now) {
+        attempts.delete(ip);
+      }
+    }
+  }, 10 * 60 * 1000);
+  cleanupTimer.unref?.();
+}
+
 function clientIp(req: NextRequest): string {
   return (
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -44,17 +57,19 @@ export async function POST(req: NextRequest) {
   try {
     const ip = clientIp(req);
     const lockedFor = isLocked(ip);
-    const body = await req.json().catch(() => ({}));
 
+    // Bloqueo temprano por IP sin procesar credenciales ni consumir CPU
+    if (lockedFor > 0) {
+      return NextResponse.json(
+        { error: `Demasiados intentos. Espera ${Math.ceil(lockedFor / 60)} min.` },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
     const authResult = await verifyCredentialsAsync(body?.user, body?.password);
 
     if (!authResult) {
-      if (lockedFor > 0) {
-        return NextResponse.json(
-          { error: `Demasiados intentos. Espera ${Math.ceil(lockedFor / 60)} min.` },
-          { status: 429 }
-        );
-      }
       registerFail(ip);
       return NextResponse.json({ error: "Usuario o contraseña incorrectos" }, { status: 401 });
     }

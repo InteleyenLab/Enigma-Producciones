@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -16,9 +16,9 @@ model Lead {
   eventType String   // bodas | quinceaneras | corporativos | otros
   guests    Int?
   eventDate String?
-  services  String   @default("[]") @db.Text // JSON array de ids de servicios
+  services  String   @default("[]") // JSON array de ids de servicios
   package   String?  // paquete recomendado por el cotizador
-  message   String?  @db.Text
+  message   String?
   source    String   @default("cotizador") // cotizador | contacto
   status    String   @default("nuevo") // nuevo | contactado | cerrado
   createdAt DateTime @default(now())
@@ -28,7 +28,7 @@ model Lead {
 // Galería de eventos y portafolio con ficha técnica interactiva
 model GalleryItem {
   id         String   @id @default(cuid())
-  url        String   @db.Text
+  url        String
   category   String   // bodas | quinceaneras | corporativos | grados
   titleEs    String
   titleEn    String
@@ -59,10 +59,10 @@ model Quote {
   venue       String   // lugar del evento
   issueDate   String   // fecha/hora de expedición (texto es-CO, hora Bogotá)
   dueDate     String?  // fecha de expiración de la cotización (texto es-CO)
-  items       String   @default("[]") @db.Text // JSON: [{categoryKey, itemName, description, qty, unitPrice}]
-  extras      String   @default("[]") @db.Text // JSON: adicionales (misma forma, hoja 2 del PDF)
-  terms       String?  @db.Text // términos y condiciones (bullets separados por \n)
-  notes       String?  @db.Text // notas internas (no salen en el PDF)
+  items       String   @default("[]") // JSON: [{categoryKey, itemName, description, qty, unitPrice}]
+  extras      String   @default("[]") // JSON: adicionales (misma forma, hoja 2 del PDF)
+  terms       String?  // términos y condiciones (bullets separados por \n)
+  notes       String?  // notas internas (no salen en el PDF)
   status      String   @default("borrador") // borrador | enviada | aprobada | rechazada
   shareToken  String?  @unique // enlace público de solo lectura /cotizacion/<token>
   createdAt   DateTime @default(now())
@@ -74,7 +74,7 @@ model InventoryItem {
   id          String   @id @default(cuid())
   category    String // clave de categoría (ilum-ambiental, sonido-profesional, …)
   name        String // nombre del ítem que se despliega
-  description String   @default("") @db.Text // descripción sugerida para la propuesta
+  description String   @default("") // descripción sugerida para la propuesta
   unitPrice   Float    @default(0) // precio unitario sugerido (0 = por definir)
   unit        String   @default("unidad")
   order       Int      @default(0)
@@ -88,7 +88,7 @@ model InventoryItem {
 // Configuración editable del cotizador (términos, IVA, validez, datos de empresa)
 model AppSetting {
   key       String   @id
-  value     String   @db.Text
+  value     String
   updatedAt DateTime @updatedAt
 }
 

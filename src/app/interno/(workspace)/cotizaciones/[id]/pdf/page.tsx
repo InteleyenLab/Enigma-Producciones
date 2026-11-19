@@ -33,7 +33,7 @@ export default async function QuotePdfPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ layers?: string; s?: string }>;
+  searchParams: Promise<{ layers?: string; s?: string; autoPrint?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   await requireSession(sp.s);
@@ -88,6 +88,14 @@ export default async function QuotePdfPage({
         {/* ════ HOJA ÚNICA — OFICIO 216 × 356 mm (idéntica a la del cliente) ════ */}
         <QuoteSheet quote={quote} settings={settings} variant={variant} />
       </div>
+
+      {sp.autoPrint === "1" && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if (typeof window !== 'undefined') { window.addEventListener('DOMContentLoaded', () => { setTimeout(() => window.print(), 400); }); }`,
+          }}
+        />
+      )}
     </>
   );
 }

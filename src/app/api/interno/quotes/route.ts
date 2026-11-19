@@ -41,9 +41,32 @@ async function nextQuoteNumber(): Promise<number> {
   return Math.max(QUOTE_NUMBER_START, (last?.number ?? 0) + 1);
 }
 
+/** Creación de cotización con reintento automático si colisiona el consecutivo único */
+async function createQuoteWithRetry(dataWithoutNumber: any) {
+  let attempt = 0;
+  while (attempt < 3) {
+    attempt++;
+    const number = await nextQuoteNumber();
+    try {
+      return await db.quote.create({
+        data: {
+          ...dataWithoutNumber,
+          number,
+        },
+      });
+    } catch (e: any) {
+      if (attempt >= 3 || (!String(e?.message).includes("Unique constraint") && !String(e?.message).includes("UNIQUE"))) {
+        throw e;
+      }
+    }
+  }
+  throw new Error("No fue posible generar un número consecutivo único para la cotización.");
+}
+
 /**
  * Identificador automático de cliente:
- * Obtiene o crea el código consecutivo CL-0001, CL-0002... desde la base de datos de Clientes
+ * Búsqueda jerárquica estricta: Código CL-XXXX > Email > Teléfono.
+ * Nunca fusiona clientes por simple coincidencia de nombre para evitar sobreescritura de homónimos.
  */
 async function getOrCreateClient(
   name: string,
@@ -51,43 +74,63 @@ async function getOrCreateClient(
   email: string,
   preferredCode?: string
 ): Promise<string> {
-  const client = await db.client.findFirst({
-    where: {
-      OR: [
-        ...(preferredCode ? [{ code: preferredCode }] : []),
-        ...(phone ? [{ phone }] : []),
-        ...(email ? [{ email }] : []),
-        { name },
-      ],
-    },
-  });
+  const cleanPhone = (phone || "").trim();
+  const cleanEmail = (email || "").trim().toLowerCase();
+  const cleanName = (name || "").trim();
+
+  let client: any = null;
+  if (preferredCode && preferredCode.startsWith("CL-")) {
+    client = await db.client.findUnique({ where: { code: preferredCode } }).catch(() => null);
+  }
+  if (!client && cleanEmail) {
+    client = await db.client.findFirst({ where: { email: cleanEmail } }).catch(() => null);
+  }
+  if (!client && cleanPhone) {
+    client = await db.client.findFirst({ where: { phone: cleanPhone } }).catch(() => null);
+  }
 
   if (client) {
-    await db.client.update({
-      where: { id: client.id },
-      data: {
-        name,
-        phone: phone || client.phone,
-        email: email || client.email,
-      },
-    });
+    await db.client
+      .update({
+        where: { id: client.id },
+        data: {
+          name: cleanName || client.name,
+          phone: cleanPhone || client.phone,
+          email: cleanEmail || client.email,
+        },
+      })
+      .catch(() => {});
     return client.code;
   }
 
   const count = await db.client.count();
-  const newCode =
+  let newCode =
     preferredCode && preferredCode.startsWith("CL-")
       ? preferredCode
       : generateClientCode(count + 1);
 
-  await db.client.create({
-    data: {
-      code: newCode,
-      name,
-      phone,
-      email,
-    },
-  });
+  try {
+    await db.client.create({
+      data: {
+        code: newCode,
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+      },
+    });
+  } catch {
+    newCode = generateClientCode(count + 2);
+    await db.client
+      .create({
+        data: {
+          code: newCode,
+          name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+        },
+      })
+      .catch(() => {});
+  }
 
   return newCode;
 }
@@ -140,24 +183,21 @@ export async function POST(req: NextRequest) {
         src.clientEmail ?? "",
         src.clientCode
       );
-      const quote = await db.quote.create({
-        data: {
-          number: await nextQuoteNumber(),
-          clientCode,
-          clientName: src.clientName,
-          clientPhone: src.clientPhone,
-          clientEmail: src.clientEmail,
-          eventType: src.eventType,
-          eventDate: src.eventDate,
-          venue: src.venue,
-          issueDate: bogotaNowLong(),
-          dueDate: expiryFromDays(settings.validityDays),
-          items: src.items,
-          extras: src.extras,
-          terms: src.terms,
-          notes: src.notes,
-          status: "borrador",
-        },
+      const quote = await createQuoteWithRetry({
+        clientCode,
+        clientName: src.clientName,
+        clientPhone: src.clientPhone,
+        clientEmail: src.clientEmail,
+        eventType: src.eventType,
+        eventDate: src.eventDate,
+        venue: src.venue,
+        issueDate: bogotaNowLong(),
+        dueDate: expiryFromDays(settings.validityDays),
+        items: src.items,
+        extras: src.extras,
+        terms: src.terms,
+        notes: src.notes,
+        status: "borrador",
       });
 
       await recordQuoteAuthor({
@@ -228,24 +268,21 @@ export async function POST(req: NextRequest) {
     const settings = await loadSettings();
     const dueDate = str(body?.dueDate, 80) || expiryFromDays(settings.validityDays);
 
-    const quote = await db.quote.create({
-      data: {
-        number: await nextQuoteNumber(),
-        clientCode,
-        clientName,
-        clientPhone,
-        clientEmail,
-        eventType: str(body?.eventType, 60) || null,
-        eventDate,
-        venue,
-        issueDate: bogotaNowLong(),
-        dueDate,
-        items: JSON.stringify(itemsArray(body?.items)),
-        extras: JSON.stringify(itemsArray(body?.extras)),
-        terms: str(body?.terms, 4000) || null,
-        notes: str(body?.notes, 4000) || null,
-        status,
-      },
+    const quote = await createQuoteWithRetry({
+      clientCode,
+      clientName,
+      clientPhone,
+      clientEmail,
+      eventType: str(body?.eventType, 60) || null,
+      eventDate,
+      venue,
+      issueDate: bogotaNowLong(),
+      dueDate,
+      items: JSON.stringify(itemsArray(body?.items)),
+      extras: JSON.stringify(itemsArray(body?.extras)),
+      terms: str(body?.terms, 4000) || null,
+      notes: str(body?.notes, 4000) || null,
+      status,
     });
 
     await recordQuoteAuthor({

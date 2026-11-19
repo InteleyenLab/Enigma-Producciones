@@ -453,38 +453,37 @@ export const DEFAULT_GALLERY_ITEMS: Omit<GalleryItemData, "id" | "createdAt">[] 
 
 let schemaEnsured = false;
 
-/** Migra columnas faltantes, limpia registros huérfanos y siembra el catálogo base de 18 fotos */
+/** Migra columnas faltantes, limpia registros huérfanos y siembra el catálogo base de 18 fotos (ejecuta una sola vez por instancia) */
 export async function ensureGallerySchemaAndSeed(): Promise<void> {
+  if (schemaEnsured) return;
+  schemaEnsured = true;
   try {
-    // 1. Migración de columnas en GalleryItem y LONGTEXT en AppSetting (una vez por instancia)
-    if (!schemaEnsured) {
-      schemaEnsured = true;
-      const galleryCols = [
-        "venueEs",
-        "venueEn",
-        "year",
-        "attendance",
-        "sound",
-        "lighting",
-        "video",
-        "fx",
-        "rigging",
-      ];
-      for (const c of galleryCols) {
-        try {
-          await (db as any).$executeRawUnsafe(`ALTER TABLE GalleryItem ADD COLUMN ${c} TEXT DEFAULT ''`);
-        } catch {}
-        try {
-          await (db as any).$executeRawUnsafe(`ALTER TABLE \`GalleryItem\` ADD COLUMN \`${c}\` TEXT NULL`);
-        } catch {}
-      }
+    // 1. Migración de columnas en GalleryItem y LONGTEXT en AppSetting
+    const galleryCols = [
+      "venueEs",
+      "venueEn",
+      "year",
+      "attendance",
+      "sound",
+      "lighting",
+      "video",
+      "fx",
+      "rigging",
+    ];
+    for (const c of galleryCols) {
       try {
-        await (db as any).$executeRawUnsafe(`ALTER TABLE AppSetting MODIFY COLUMN value LONGTEXT`);
+        await (db as any).$executeRawUnsafe(`ALTER TABLE GalleryItem ADD COLUMN ${c} TEXT DEFAULT ''`);
       } catch {}
       try {
-        await (db as any).$executeRawUnsafe(`ALTER TABLE \`AppSetting\` MODIFY COLUMN \`value\` LONGTEXT`);
+        await (db as any).$executeRawUnsafe(`ALTER TABLE \`GalleryItem\` ADD COLUMN \`${c}\` TEXT NULL`);
       } catch {}
     }
+    try {
+      await (db as any).$executeRawUnsafe(`ALTER TABLE AppSetting MODIFY COLUMN value LONGTEXT`);
+    } catch {}
+    try {
+      await (db as any).$executeRawUnsafe(`ALTER TABLE \`AppSetting\` MODIFY COLUMN \`value\` LONGTEXT`);
+    } catch {}
 
     // 2. Reparación y limpieza de registros huérfanos (/images/gallery/enigma-gallery-*)
     const currentItems = await db.galleryItem.findMany().catch(() => []);

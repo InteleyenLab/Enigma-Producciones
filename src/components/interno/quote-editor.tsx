@@ -193,7 +193,10 @@ function ItemsEditor({
   accent?: boolean;
   isExtras?: boolean;
 }) {
-  const totals = useMemo(() => quoteTotals(list, ivaRate), [list, ivaRate]);
+  const totals = useMemo(
+    () => (isExtras ? extrasTotalsHelper(list, ivaRate) : quoteTotals(list, ivaRate)),
+    [isExtras, list, ivaRate]
+  );
 
   return (
     <section className={`rounded-xl border ${accent ? "border-blue-500/40" : "border-[var(--border-subtle)]"} bg-[var(--card)] shadow-2xs`}>
@@ -381,7 +384,9 @@ function ItemsEditor({
         </span>
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-[var(--text-muted)]">Total {title}:</span>
-          <span className="font-mono text-base font-bold text-blue-600 dark:text-blue-400">{cop(totals.subtotal)}</span>
+          <span className="font-mono text-base font-bold text-blue-600 dark:text-blue-400">
+            {cop(isExtras ? totals.total : totals.subtotal)}
+          </span>
         </div>
       </div>
     </section>
