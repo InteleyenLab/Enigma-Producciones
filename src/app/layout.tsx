@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LangProvider } from "@/components/lang-provider";
 import { MetaPixelTracker } from "@/components/site/meta-pixel-tracker";
+import { FloatingWhatsApp } from "@/components/site/floating-whatsapp";
 import { SERVICES } from "@/lib/services-data";
 import { dict } from "@/lib/i18n";
 import { SITE } from "@/lib/site-config";
@@ -416,6 +417,7 @@ gtag('js', new Date());`,
         <LangProvider>
           <MetaPixelTracker />
           {children}
+          <FloatingWhatsApp />
         </LangProvider>
         <Toaster />
       </body>

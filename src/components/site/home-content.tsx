@@ -40,7 +40,7 @@ export function HomeContent() {
                 <p className="mt-4 leading-relaxed text-foreground/70">{t.home.introText2}</p>
                 <Link
                   href="/nosotros"
-                  className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-gold transition-colors hover:text-gold-light"
+                  className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all hover:text-gold-light active:scale-[0.98]"
                 >
                   {t.home.introCta}
                   <ArrowRight className="h-4 w-4" aria-hidden />
@@ -50,11 +50,12 @@ export function HomeContent() {
             <Reveal delay={0.15} className="relative">
               <div className="gold-ring-card relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
-                  src="/images/gallery/portafolio_p5_1.jpg"
-                  alt="ENIGMA Producciones en acción"
+                  src="/images/gallery/sofitel_baru_boda.webp"
+                  alt="ENIGMA Producciones en acción — Sofitel Barú Calablanca"
                   fill
+                  unoptimized
                   sizes="(max-width:1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/45 to-transparent" />
               </div>

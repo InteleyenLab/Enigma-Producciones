@@ -53,7 +53,7 @@ export function CtaBanner({
               <Button
                 asChild
                 size="lg"
-                className="h-12 rounded-full bg-gold px-8 text-ink font-semibold hover:bg-gold-light"
+                className="h-12 rounded-full bg-gold px-8 text-ink font-semibold shadow-[0_4px_24px_rgba(201,162,39,0.35)] transition-all duration-150 hover:bg-gold-light active:scale-[0.98]"
               >
                 <Link href={primaryHref}>{primaryLabel}</Link>
               </Button>
@@ -61,7 +61,7 @@ export function CtaBanner({
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-full border-gold/40 px-8 text-gold hover:bg-gold/10"
+                className="h-12 rounded-full border-gold/40 px-8 text-gold transition-all duration-150 hover:bg-gold/10 active:scale-[0.98]"
               >
                 <a
                   href={waLink(

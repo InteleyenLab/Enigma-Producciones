@@ -122,6 +122,14 @@
   - Archivos locales WOFF2 variables alojados en `src/app/fonts/`: `Outfit-Variable.woff2`, `PlusJakartaSans-Variable.woff2` e `Inter-Variable.woff2`.
   - Compilación 100% offline, autosuficiente y sin llamadas a APIs externas en tiempo de build, preservando idéntica fidelidad tipográfica y rendimiento Web Vitals.
 
+- [x] **Auditoría y Optimización Frontend Anti-Slop (`design-taste-frontend` / Calidad Figma & X.ai)**:
+  - **Componente Global `FloatingWhatsApp`**: Desacoplado de `HomeHero` hacia `layout.tsx`, presente de forma coherente en todo el sitio público y oculto automáticamente en `/interno`. Incluye área táctil de 56×56px y margen de seguridad responsivo.
+  - **Corrección de Bugs de Maquetación**: Subsanado el kicker duplicado en `/nosotros` (`kicker={t.about.kicker}`).
+  - **Curaduría Visual 2026**: Reemplazo de fotografías de stock residuales en cabeceras de `/nosotros`, `/servicios` y `/contacto` por fotos reales de alta resolución de las producciones en Cartagena.
+  - **Micro-interacciones y Feedback Táctil**: Implementación de zoom editorial suave (`scale-[1.03]` en lugar de `scale-110`), micro-elevación controlada (`hover:-translate-y-1`) y feedback al clic/tap (`active:scale-[0.98]`) en botones, tarjetas de servicios y wizard del cotizador.
+  - **Accesibilidad y Contraste (WCAG AA)**: Ajuste de token `--muted-foreground` a `#c2b79e` (> 5:1 contra fondo carbón `#0b0a08`), optimización de contrastes de texto secundario y soporte para `@media (prefers-reduced-motion: reduce)`.
+  - **Filtros Dinámicos en Galería**: Cálculo automático de categorías activas para no mostrar pestañas vacías ni pantallas en blanco.
+
 ## 3. Lo que está Pendiente (Próximas Fases)
 - [ ] **Fase 3 (v1.2)**: Creación manual de cuentas de Asesores de Ventas desde `/interno/panel/config` y activación progresiva de ítems en `/interno/panel/inventario` por parte del Superadministrador.
 

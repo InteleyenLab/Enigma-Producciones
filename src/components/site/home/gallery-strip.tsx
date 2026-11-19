@@ -78,7 +78,7 @@ export function GalleryStrip() {
                 fill
                 unoptimized
                 sizes="(max-width:768px) 50vw, 25vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/75 via-transparent to-transparent opacity-70 transition-opacity group-hover:opacity-100" />
               <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
@@ -96,7 +96,7 @@ export function GalleryStrip() {
       <Reveal className="mt-10 text-center" delay={0.1}>
         <Link
           href="/galeria"
-          className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-ink"
+          className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3 text-sm font-medium text-gold transition-all hover:bg-gold hover:text-ink active:scale-[0.98]"
         >
           {t.home.galleryCta}
           <ArrowRight className="h-4 w-4" aria-hidden />

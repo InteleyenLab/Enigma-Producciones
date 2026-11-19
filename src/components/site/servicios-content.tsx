@@ -21,7 +21,7 @@ export function ServiciosContent() {
           kicker={t.services.kicker}
           title={t.services.title}
           subtitle={t.services.subtitle}
-          image="/images/equipment/par-led.jpg"
+          image="/images/gallery/sofitel_baru_boda.webp"
         />
 
         <section className="container mx-auto px-4 py-16 sm:py-20">

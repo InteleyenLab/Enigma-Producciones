@@ -89,8 +89,9 @@ export function ServiceDetail({ slug }: { slug: string }) {
               {service.equipment.map((eq) => (
                 <StaggerItem key={eq.img} className="h-full">
                   <motion.article
-                    whileHover={{ y: -6 }}
-                    transition={{ duration: 0.35, ease: EASE }}
+                    whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.99 }}
+                    transition={{ duration: 0.25, ease: EASE }}
                     className="gold-ring-card flex h-full flex-col overflow-hidden rounded-2xl bg-card"
                   >
                     <div className="relative h-52 overflow-hidden">
@@ -99,13 +100,13 @@ export function ServiceDetail({ slug }: { slug: string }) {
                         alt={pick(eq.name, lang)}
                         fill
                         sizes="(max-width:768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 hover:scale-110"
+                        className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
                       <h3 className="font-display text-lg font-semibold leading-snug">{pick(eq.name, lang)}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-foreground/65">{pick(eq.desc, lang)}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-foreground/75">{pick(eq.desc, lang)}</p>
                       <div className="mt-4 rounded-xl border border-gold/15 bg-background/60 p-4">
                         <p className="mb-2.5 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.24em] text-gold">
                           <Cpu className="h-3.5 w-3.5" aria-hidden />

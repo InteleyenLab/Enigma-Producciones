@@ -4,10 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/lang-provider";
-import { waLink } from "@/lib/site-config";
 import { StatCounter } from "@/components/site/stat-counter";
 import { EASE } from "@/components/site/reveal";
 
@@ -42,7 +41,7 @@ export function HomeHero() {
         <h1 className="max-w-4xl font-display text-[2.7rem] leading-[1.05] font-semibold text-scene-fg sm:text-6xl lg:text-7xl">
           <span className="block">
             {t.hero.title1}{" "}
-            <span className="text-gradient-gold on-scene animate-gold-shimmer">{t.hero.title2}</span>
+            <span className="text-gradient-gold on-scene">{t.hero.title2}</span>
           </span>
           {t.hero.title3 && <span className="block">{t.hero.title3}</span>}
         </h1>
@@ -60,7 +59,7 @@ export function HomeHero() {
           <Button
             asChild
             size="lg"
-            className="h-12 rounded-full bg-gold px-8 text-ink font-semibold shadow-[0_6px_30px_rgba(201,162,39,0.35)] hover:bg-gold-light hover:shadow-[0_6px_36px_rgba(201,162,39,0.5)]"
+            className="h-12 rounded-full bg-gold px-8 text-ink font-semibold shadow-[0_6px_30px_rgba(201,162,39,0.35)] transition-transform duration-150 hover:bg-gold-light hover:shadow-[0_6px_36px_rgba(201,162,39,0.5)] active:scale-[0.98]"
           >
             <Link href="/cotizador">
               {t.hero.ctaPrimary}
@@ -71,7 +70,7 @@ export function HomeHero() {
             asChild
             size="lg"
             variant="outline"
-            className="h-12 rounded-full border-scene-fg/25 bg-[#0b0a08]/30 px-8 text-scene-fg backdrop-blur-sm hover:border-gold/60 hover:text-gold"
+            className="h-12 rounded-full border-scene-fg/25 bg-[#0b0a08]/30 px-8 text-scene-fg backdrop-blur-sm transition-transform duration-150 hover:border-gold/60 hover:text-gold active:scale-[0.98]"
           >
             <Link href="/servicios">{t.hero.ctaSecondary}</Link>
           </Button>
@@ -91,22 +90,6 @@ export function HomeHero() {
           <StatCounter value={24} suffix="h" label={t.hero.stat3} compact onScene />
         </div>
       </motion.div>
-
-      {/* WhatsApp flotante */}
-      <motion.a
-        href={waLink(
-          lang === "es" ? "¡Hola ENIGMA! Quiero cotizar un evento." : "Hi ENIGMA! I'd like a quote for an event."
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp"
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.4, type: "spring", stiffness: 260, damping: 16 }}
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-ink shadow-[0_4px_24px_rgba(201,162,39,0.45)] transition-all hover:scale-105 hover:bg-gold-light"
-      >
-        <MessageCircle className="h-7 w-7" aria-hidden />
-      </motion.a>
     </section>
   );
 }

@@ -24,8 +24,9 @@ export function ServiceCard({
 }) {
   return (
     <motion.div
-      whileHover={{ y: -8 }}
-      transition={{ duration: 0.35, ease: EASE }}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ duration: 0.25, ease: EASE }}
       className="gold-ring-card group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card"
     >
       <Link href={`/servicios/${service.slug}`} className="flex h-full flex-col" aria-label={pick(service.tagline, lang)}>
@@ -35,7 +36,7 @@ export function ServiceCard({
             alt={pick(service.tagline, lang)}
             fill
             sizes="(max-width:768px) 100vw, 33vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
         </div>
@@ -44,7 +45,7 @@ export function ServiceCard({
             {pick(service.name, lang)}
           </h3>
           <p className="mt-1 text-sm text-gold/80">{pick(service.tagline, lang)}</p>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/65">{pick(service.short, lang)}</p>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/75">{pick(service.short, lang)}</p>
           <ul className="mt-4 space-y-1.5">
             {service.features.slice(0, 3).map((f, i) => (
               <li key={i} className="flex items-start gap-2 text-xs text-foreground/60">

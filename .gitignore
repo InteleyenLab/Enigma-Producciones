@@ -55,6 +55,8 @@ prompt
 server.log
 # Skills directory
 /skills/
+/.agents/
+skills-lock.json
 # Base de datos SQLite — NUNCA al repositorio Git (datos privados y credenciales)
 /db/*.db
 /db/*.db-journal

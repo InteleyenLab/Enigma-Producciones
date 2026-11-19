@@ -94,7 +94,7 @@ export function ContactoContent() {
           kicker={t.contact.kicker}
           title={t.contact.title}
           subtitle={t.contact.subtitle}
-          image="/images/gallery/portafolio_p6_1.jpg"
+          image="/images/gallery/sofitel_baru_boda.webp"
           backHref="/"
           backLabel={t.nav.home}
         />
@@ -107,7 +107,7 @@ export function ContactoContent() {
                   href={c.href}
                   target={c.external ? "_blank" : undefined}
                   rel={c.external ? "noopener noreferrer" : undefined}
-                  className="gold-ring-card group flex h-full flex-col items-center gap-3 rounded-2xl bg-card p-7 text-center transition-transform hover:-translate-y-1.5"
+                  className="gold-ring-card group flex h-full flex-col items-center gap-3 rounded-2xl bg-card p-7 text-center transition-all duration-300 hover:-translate-y-1 active:scale-[0.99]"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-ink">
                     <c.icon className="h-5 w-5" aria-hidden />
@@ -176,7 +176,7 @@ export function ContactoContent() {
                   <Button
                     type="submit"
                     disabled={sending}
-                    className="h-12 w-full rounded-full bg-gold font-semibold text-ink hover:bg-gold-light"
+                    className="h-12 w-full rounded-full bg-gold font-semibold text-ink shadow-[0_4px_20px_rgba(201,162,39,0.3)] transition-all duration-150 hover:bg-gold-light active:scale-[0.98]"
                   >
                     {sending ? (
                       t.contact.sending

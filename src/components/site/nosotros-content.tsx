@@ -31,7 +31,7 @@ export function NosotrosContent() {
           kicker={t.about.kicker}
           title={t.about.title}
           subtitle={t.about.lead}
-          image="/images/gallery/portafolio_p4_1.jpg"
+          image="/images/gallery/sofitel_baru_boda.webp"
           backHref="/"
           backLabel={t.nav.home}
         />
@@ -40,11 +40,11 @@ export function NosotrosContent() {
         <section className="container mx-auto px-4 py-16 sm:py-20">
           <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
             <div>
-              <SectionHeading align="left" kicker={t.about.storyTitle} title={t.about.storyTitle} />
+              <SectionHeading align="left" kicker={t.about.kicker} title={t.about.storyTitle} />
               <div className="mt-2 space-y-5">
                 {t.about.story.map((p, i) => (
                   <Reveal key={i} delay={0.06 * i}>
-                    <p className="leading-relaxed text-foreground/75">{p}</p>
+                    <p className="leading-relaxed text-foreground/85">{p}</p>
                   </Reveal>
                 ))}
               </div>
@@ -52,11 +52,12 @@ export function NosotrosContent() {
             <Reveal delay={0.15} className="space-y-4 lg:sticky lg:top-24">
               <div className="gold-ring-card relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
-                  src="/images/gallery/portafolio_p7_2.jpg"
-                  alt="ENIGMA Producciones"
+                  src="/images/gallery/sofitel_baru_boda.webp"
+                  alt="ENIGMA Producciones — Producción técnica en Cartagena"
                   fill
+                  unoptimized
                   sizes="(max-width:1024px) 100vw, 40vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/50 to-transparent" />
               </div>
@@ -65,13 +66,13 @@ export function NosotrosContent() {
                   <Eye className="h-5 w-5 text-gold" aria-hidden />
                   {t.about.mission.title}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/65">{t.about.mission.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/80">{t.about.mission.text}</p>
                 <div className="my-4 h-px bg-gold/15" />
                 <p className="flex items-center gap-2.5 font-display text-lg font-semibold">
                   <Target className="h-5 w-5 text-gold" aria-hidden />
                   {t.about.vision.title}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/65">{t.about.vision.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/80">{t.about.vision.text}</p>
               </div>
             </Reveal>
           </div>
@@ -86,7 +87,7 @@ export function NosotrosContent() {
                 const Icon = VALUE_ICONS[i % VALUE_ICONS.length];
                 return (
                   <StaggerItem key={v.title} className="h-full">
-                    <div className="gold-ring-card group h-full rounded-2xl bg-card p-7 text-center transition-transform hover:-translate-y-1.5">
+                    <div className="gold-ring-card group h-full rounded-2xl bg-card p-7 text-center transition-all duration-300 hover:-translate-y-1 active:scale-[0.99]">
                       <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold transition-colors group-hover:bg-gold group-hover:text-ink">
                         <Icon className="h-5 w-5" aria-hidden />
                       </span>

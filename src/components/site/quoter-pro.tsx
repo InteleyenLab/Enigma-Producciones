@@ -103,7 +103,7 @@ function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-full border px-4 py-2 text-sm transition-all",
+        "rounded-full border px-4 py-2 text-sm transition-all duration-150 active:scale-95 cursor-pointer",
         active
           ? "border-gold bg-gold font-semibold text-ink shadow-[0_2px_16px_rgba(201,162,39,0.3)]"
           : "border-gold/25 text-foreground/70 hover:border-gold/60 hover:text-gold"
@@ -703,7 +703,7 @@ export function QuoterPro() {
                 {step < stepKeys.length - 1 ? (
                   <Button
                     onClick={nextStep}
-                    className="h-11 rounded-full bg-gold px-7 font-semibold text-ink hover:bg-gold-light"
+                    className="h-11 rounded-full bg-gold px-7 font-semibold text-ink shadow-[0_2px_16px_rgba(201,162,39,0.3)] transition-all duration-150 hover:bg-gold-light active:scale-[0.98]"
                   >
                     {t.quoter.next}
                     <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
@@ -712,7 +712,7 @@ export function QuoterPro() {
                   <Button
                     onClick={submit}
                     disabled={sending}
-                    className="h-11 rounded-full bg-gold px-6 font-semibold text-ink hover:bg-gold-light"
+                    className="h-11 rounded-full bg-gold px-6 font-semibold text-ink shadow-[0_2px_16px_rgba(201,162,39,0.3)] transition-all duration-150 hover:bg-gold-light active:scale-[0.98]"
                   >
                     {sending ? (
                       t.quoter.sending

@@ -105,7 +105,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setLang(lang === "es" ? "en" : "es")}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-colors hover:bg-gold/10 cursor-pointer"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold transition-all duration-150 hover:bg-gold/10 active:scale-95 cursor-pointer"
             aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}
           >
             <Languages className="h-4 w-4" aria-hidden />
@@ -115,7 +115,7 @@ export function SiteHeader() {
           {/* CTA directo al cotizador público */}
           <Button
             asChild
-            className="hidden h-9 rounded-full bg-gold px-4 text-xs font-bold text-ink hover:bg-gold-light sm:inline-flex shadow-sm"
+            className="hidden h-9 rounded-full bg-gold px-4 text-xs font-bold text-ink shadow-sm transition-transform duration-150 hover:bg-gold-light active:scale-95 sm:inline-flex"
           >
             <Link href="/cotizador">
               {t.nav.cta}
@@ -127,7 +127,7 @@ export function SiteHeader() {
             asChild
             variant="ghost"
             className={cn(
-              "hidden h-9 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold/80 hover:bg-gold/10 hover:text-gold md:inline-flex",
+              "hidden h-9 rounded-full border border-gold/30 px-3 text-xs font-medium text-gold/80 transition-transform duration-150 hover:bg-gold/10 hover:text-gold active:scale-95 md:inline-flex",
               sessionOk && "border-gold bg-gold/15 text-gold font-semibold"
             )}
             title={sessionOk ? "Panel privado de cotizaciones" : "Acceso administrativo /interno"}

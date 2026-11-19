@@ -146,16 +146,24 @@ export function GaleriaContent() {
     };
   }, []);
 
-  const filters = useMemo(
-    () => [
-      { key: "todos", label: t.gallery.all },
-      { key: "bodas", label: t.gallery.bodas },
-      { key: "quinceaneras", label: t.gallery.quinceaneras },
-      { key: "grados", label: t.gallery.grados },
-      { key: "corporativos", label: t.gallery.corporativos },
-    ],
-    [t]
-  );
+  const filters = useMemo(() => {
+    const counts = items.reduce<Record<string, number>>((acc, it) => {
+      const cat = (it.category || "").toLowerCase();
+      acc[cat] = (acc[cat] || 0) + 1;
+      return acc;
+    }, {});
+
+    const baseFilters = [
+      { key: "todos", label: `${t.gallery.all} (${items.length})` },
+      { key: "bodas", label: `${t.gallery.bodas} (${counts["bodas"] || 0})` },
+      { key: "quinceaneras", label: `${t.gallery.quinceaneras} (${counts["quinceaneras"] || 0})` },
+      { key: "grados", label: `${t.gallery.grados} (${counts["grados"] || 0})` },
+      { key: "corporativos", label: `${t.gallery.corporativos} (${counts["corporativos"] || 0})` },
+    ];
+
+    // Mostrar solo filtros que tengan al menos 1 foto, manteniendo 'todos' siempre visible
+    return baseFilters.filter((f) => f.key === "todos" || (counts[f.key] && counts[f.key] > 0));
+  }, [items, t]);
 
   const shown = filter === "todos" ? items : items.filter((i) => i.category === filter);
 
@@ -194,7 +202,7 @@ export function GaleriaContent() {
           kicker={t.gallery.kicker}
           title={t.gallery.title}
           subtitle={t.gallery.subtitle}
-          image="/images/gallery/portafolio_p8_3.jpg"
+          image="/images/gallery/sofitel_baru_boda.webp"
           backHref="/"
           backLabel={t.nav.home}
         />
@@ -230,7 +238,7 @@ export function GaleriaContent() {
                 <div
                   key={it.id}
                   onClick={() => setSelectedIdx(idx)}
-                  className="group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/20 bg-card transition-all duration-500 hover:border-gold hover:shadow-2xl hover:-translate-y-1"
+                  className="group relative cursor-pointer overflow-hidden rounded-2xl border border-gold/20 bg-card transition-all duration-300 hover:border-gold hover:shadow-xl hover:-translate-y-1 active:scale-[0.99]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-background">
                     <Image
@@ -239,7 +247,7 @@ export function GaleriaContent() {
                       fill
                       unoptimized
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a08]/85 via-[#0b0a08]/20 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90" />
                   </div>
